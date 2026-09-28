@@ -2,6 +2,27 @@
 __pycache__/
 *.py[cod]
 .idea/
+.venv/
+
+# Unity generated state and local application data
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Builds/
+/artifacts/
+/data/
+**/bin/
+**/obj/
+*.csproj.user
+*.sln
+*.slnx
+/*.csproj
+*.db
+*.db-shm
+*.db-wal
+*.log
 
 # Local builds and generated executables
 build/

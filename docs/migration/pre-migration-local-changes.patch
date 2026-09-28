@@ -1,0 +1,24 @@
+diff --git a/config_experiment.yml b/config_experiment.yml
+index f494d87..f0833cf 100644
+--- a/config_experiment.yml
++++ b/config_experiment.yml
+@@ -1,5 +1,5 @@
+ experiment:
+-  experiment: "lidar_sensor_test_199"
++  experiment: "lidar_sensor_test_301"
+ 
+   name_load_model: "model"
+   path_run: 1
+diff --git a/config_game.py b/config_game.py
+index 1c2c39d..6a107c5 100644
+--- a/config_game.py
++++ b/config_game.py
+@@ -7,7 +7,7 @@ import shutil
+ 
+ from icecream import ic
+ #lidar_sensor_test_199
+-experiment = "test_1"
++experiment = "lidar_sensor_test_301"
+ model_folder_path = 'saves'
+ model_saves_path = "saves"
+ 

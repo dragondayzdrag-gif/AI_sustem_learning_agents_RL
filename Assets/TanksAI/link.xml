@@ -1,0 +1,4 @@
+<linker>
+  <assembly fullname="TanksAI.Core" preserve="all" />
+  <assembly fullname="System.Runtime.Serialization" preserve="all" />
+</linker>

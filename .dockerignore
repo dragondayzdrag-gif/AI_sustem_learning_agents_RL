@@ -1,0 +1,9 @@
+**
+!NuGet.Config
+!Assets/
+!Assets/TanksAI/
+!Assets/TanksAI/Core/
+!Assets/TanksAI/Core/*.cs
+!Worker/
+!Worker/*.cs
+!Worker/*.csproj

@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.Serialization.Json;
+using System.Text;
+
+namespace TanksAI.Core
+{
+    [AttributeUsage(AttributeTargets.Field)]
+    public sealed class SettingAttribute : Attribute
+    {
+        public readonly string Group, Label, Help;
+        public readonly double Min, Max;
+        public SettingAttribute(string group, string label, string help, double min = -1e9, double max = 1e9)
+        { Group = group; Label = label; Help = help; Min = min; Max = max; }
+    }
+    public enum SensorKind { Coordinates, AngleDistance, Lidar, Grid }
+    public enum ActionPolicy { EpsilonGreedy, Greedy, FixedRandom, LinearRandom, Softmax }
+    public enum ActivationKind { Relu, LeakyRelu, Tanh }
+    [Serializable]
+    public sealed class WallSpec
+    {
+        public float X, Y, Width, Height;
+        public WallSpec() { }
+        public WallSpec(float x, float y, float w, float h) { X = x; Y = y; Width = w; Height = h; }
+    }
+    [Serializable]
+    public sealed class ExperimentSettings
+    {
+        public const int CurrentVersion = 1;
+        public int SchemaVersion = CurrentVersion;
+        [Setting("Эксперимент", "Название", "Уникальный идентификатор создаётся автоматически.")]
+        public string Name = "Новый эксперимент";
+        [Setting("Эксперимент", "Описание", "Гипотеза эксперимента и примечания.")]
+        public string Notes = "";
+        [Setting("Эксперимент", "Seed", "Начальное состояние генераторов. Сервер может переопределить seed запуска.", 1, int.MaxValue)]
+        public int Seed = 42;
+        [Setting("Эксперимент", "Шагов обучения", "Общее число переходов по всем средам.", 1, 1000000000)]
+        public int TotalSteps = 100000;
+        [Setting("Эксперимент", "Число сред", "Независимые среды собирают опыт в общий replay; один learner.", 1, 64)]
+        public int EnvironmentCount = 4;
+        [Setting("Эксперимент", "Checkpoint каждые N шагов", "Полное состояние обучения, включая replay и Adam, сжимается в БД.", 100, 1000000000)]
+        public int CheckpointInterval = 25000;
+        [Setting("Среда", "Ширина", "Размер арены в единицах симуляции.", 128, 8192)] public float Width = 1200;
+        [Setting("Среда", "Высота", "Размер арены в единицах симуляции.", 128, 8192)] public float Height = 800;
+        [Setting("Среда", "Планировка Python L1", "Точная планировка стен исходной Python-среды. Выключите для ручного списка стен.")] public bool UsePythonL1Layout = true;
+        [Setting("Среда", "Случайный старт танка", "В исходной среде танк начинает в точке (600, 400), лицом вверх.")] public bool RandomTankSpawn = false;
+        [Setting("Среда", "Спрайт танка", "Номер исходного спрайта: 1–4. Python-эксперименты использовали tank_2.", 1, 4)] public int TankSprite = 2;
+        [Setting("Среда", "Размер танка", "Квадратный корпус для столкновений. Исходный спрайт 16×16 масштабировался в 96×96.", 4, 128)] public float TankSize = 96;
+        [Setting("Среда", "Скорость танка", "Расстояние за одно действие.", 1, 128)] public float MoveSpeed = 10;
+        [Setting("Среда", "Целей", "Количество одновременно доступных целей.", 1, 32)] public int TargetCount = 1;
+        [Setting("Среда", "Размер цели", "Квадрат захвата. В Python это блок 4×16 = 64.", 4, 128)] public float TargetSize = 64;
+        [Setting("Среда", "Шагов в эпизоде", "Лимит времени: truncation с bootstrap, затем сброс среды.", 1, 1000000)] public int EpisodeSteps = 1000;
+        [Setting("Среда", "Завершать при захвате", "Истинный terminal: целевая Q не переносится за захват.")] public bool EndOnCapture = false;
+        [Setting("Среда", "Стрельба", "Добавляет пятое действие и признаки ориентации/перезарядки.")] public bool Shooting = false;
+        [Setting("Среда", "Скорость пули", "За шаг; используется непрерывная проверка пересечений.", 1, 1000)] public float BulletSpeed = 20;
+        [Setting("Среда", "Размер пули", "Ширина и высота.", 1, 32)] public float BulletSize = 8;
+        [Setting("Среда", "Перезарядка, шаги", "Интервал между выстрелами.", 1, 1000)] public int FireCooldown = 4;
+        public List<WallSpec> Walls = new List<WallSpec>();
+        [Setting("Сенсоры", "Тип входа", "Размер сети рассчитывается из сенсора автоматически.")] public SensorKind Sensor = SensorKind.Coordinates;
+        [Setting("Сенсоры", "Уровень лидара", "1 + 2 × level лучей спереди.", 1, 32)] public int LidarLevel = 4;
+        [Setting("Сенсоры", "Лидар сзади", "Добавить зеркальный веер; совпадающие лучи исключаются.")] public bool LidarMirrored = true;
+        [Setting("Сенсоры", "Вращать лидар", "Относительно ориентации танка.")] public bool LidarRotate = false;
+        [Setting("Сенсоры", "Дальность лидара", "Расстояния нормализованы на дальность.", 1, 12000)] public float LidarDistance = 300;
+        [Setting("Сенсоры", "Полуугол лидара", "От центрального луча до края веера, в градусах.", 1, 90)] public float LidarAngle = 90;
+        [Setting("Сенсоры", "Размер клетки", "Grid покрывает всю арену, включая неполные крайние клетки.", 4, 1024)] public int GridCellSize = 100;
+        [Setting("Нейросеть", "Скрытые слои", "Размер каждого скрытого слоя; от 1 до 6 слоёв.", 4, 512)] public int[] HiddenLayers = { 64, 64 };
+        [Setting("Нейросеть", "Активация", "Нелинейность скрытых слоёв.")] public ActivationKind Activation = ActivationKind.Relu;
+        [Setting("Нейросеть", "Dueling DQN", "Отдельные линейные value и advantage головы.")] public bool Dueling = true;
+        [Setting("Нейросеть", "Double DQN", "Online выбирает действие, target оценивает его.")] public bool DoubleDqn = true;
+        [Setting("Нейросеть", "NoisyNet", "Обучаемый факторизованный шум в выходных головах; при оценке отключён.")] public bool Noisy = false;
+        [Setting("Нейросеть", "Начальная sigma шума", "Масштаб обучаемого шума NoisyNet.", 0.001, 2)] public float NoiseSigma = 0.5f;
+        [Setting("Обучение", "Learning rate", "Шаг оптимизатора Adam.", 0.000001, 0.1)] public float LearningRate = 0.0003f;
+        [Setting("Обучение", "Gamma", "Дисконтирование будущих наград.", 0, 1)] public float Gamma = 0.99f;
+        [Setting("Обучение", "Batch size", "Размер минибатча.", 1, 1024)] public int BatchSize = 64;
+        [Setting("Обучение", "Replay capacity", "Кольцевой буфер переходов.", 64, 1000000)] public int ReplayCapacity = 50000;
+        [Setting("Обучение", "Прогрев, шаги", "Переходов до первой оптимизации.", 1, 1000000)] public int WarmupSteps = 1000;
+        [Setting("Обучение", "Обновлять каждые N шагов", "Отношение сбора данных к обучению.", 1, 10000)] public int TrainEvery = 4;
+        [Setting("Обучение", "Обновлений за итерацию", "Количество минибатчей на один момент обновления.", 1, 32)] public int GradientSteps = 1;
+        [Setting("Обучение", "N-step return", "Награда на нескольких последовательных шагах одной среды.", 1, 32)] public int NStep = 3;
+        [Setting("Обучение", "Huber delta", "Порог устойчивой к выбросам функции ошибки.", 0.01, 100)] public float HuberDelta = 1;
+        [Setting("Обучение", "Ограничение градиента", "Максимальная глобальная L2-норма градиента.", 0.01, 1000)] public float GradientClip = 10;
+        [Setting("Обучение", "Target каждые N обновлений", "Период копирования/смешивания target-сети.", 1, 100000)] public int TargetUpdateInterval = 250;
+        [Setting("Обучение", "Target tau", "1 = полное копирование; меньше 1 = Polyak averaging.", 0.0001, 1)] public float TargetTau = 1;
+        [Setting("Обучение", "Приоритетный replay", "Sum/min tree и importance sampling; выключение даёт uniform replay.")] public bool PrioritizedReplay = true;
+        [Setting("Обучение", "PER alpha", "Степень влияния TD-error на приоритет.", 0, 1)] public float PriorityAlpha = 0.6f;
+        [Setting("Обучение", "PER beta start", "Компенсация смещения; линейно возрастает до 1.", 0, 1)] public float PriorityBeta = 0.4f;
+        [Setting("Обучение", "PER epsilon", "Минимальная добавка к приоритету.", 0.000001, 1)] public float PriorityEpsilon = 0.00001f;
+        [Setting("Стратегия", "Выбор действия", "Greedy, epsilon, фиксированная/линейная случайность или softmax.")] public ActionPolicy Policy = ActionPolicy.EpsilonGreedy;
+        [Setting("Стратегия", "Epsilon start", "Начальная вероятность случайного действия.", 0, 1)] public float EpsilonStart = 1;
+        [Setting("Стратегия", "Epsilon end", "Конечная вероятность случайного действия.", 0, 1)] public float EpsilonEnd = 0.05f;
+        [Setting("Стратегия", "Epsilon decay steps", "Длина линейного спада; учитываются переходы всех сред.", 1, 1000000000)] public int EpsilonDecaySteps = 50000;
+        [Setting("Стратегия", "Фиксированная случайность", "Вероятность для FixedRandom.", 0, 1)] public float RandomProbability = 0.05f;
+        [Setting("Стратегия", "Температура softmax", "Меньше — ближе к жадной стратегии.", 0.001, 100)] public float Temperature = 0.1f;
+        [Setting("Награды", "Захват корпусом", "Награда за касание цели.", -1000, 1000)] public float CaptureReward = 1;
+        [Setting("Награды", "Попадание пулей", "Награда в момент попадания.", -1000, 1000)] public float HitReward = 1;
+        [Setting("Награды", "Шаг", "Награда за каждый переход.", -1000, 1000)] public float StepReward = -0.001f;
+        [Setting("Награды", "Столкновение", "Штраф за стену/границу; позиция откатывается.", -1000, 1000)] public float CollisionReward = -0.01f;
+        [Setting("Награды", "Выстрел", "Применяется только когда выстрел действительно произошёл.", -1000, 1000)] public float ShotReward = -0.01f;
+        [Setting("Награды", "Лимит эпизода", "Награда при истечении лимита шагов.", -1000, 1000)] public float TimeoutReward = 0;
+        [Setting("Награды", "Приближение", "Добавлять награду за сокращение расстояния до прежней цели.")] public bool ApproachReward = false;
+        [Setting("Награды", "Коэффициент приближения", "Множитель изменения расстояния.", 0, 100)] public float ApproachScale = 0.00009f;
+        [Setting("Награды", "Минимум приближения", "Нижняя граница изменения расстояния до умножения.", -10000, 0)] public float ApproachMinimum = -1;
+        [Setting("Оценка", "Оценивать каждые N шагов", "Отдельные среды и RNG; 0 отключает периодическую оценку.", 0, 1000000000)] public int EvaluationInterval = 10000;
+        [Setting("Оценка", "Эпизодов оценки", "Оценка жадной политики без replay, шума и обновлений.", 1, 1000)] public int EvaluationEpisodes = 5;
+        [Setting("Оценка", "Seed оценки", "Одинаковый набор начальных состояний для сравнения запусков.", 1, int.MaxValue)] public int EvaluationSeed = 10001;
+
+        public int ActionCount { get { return Shooting ? 5 : 4; } }
+        public List<WallSpec> EffectiveWalls()
+        {
+            return UsePythonL1Layout ? PythonL1Walls(Width, Height) : (Walls ?? new List<WallSpec>()).Select(w => new WallSpec(w.X, w.Y, w.Width, w.Height)).ToList();
+        }
+        public static List<WallSpec> PythonL1Walls(float width = 1200, float height = 800)
+        {
+            // create_L_1 from q_agent.py: exact tile sequence scaled from the original 1200×800 arena.
+            float sx = width / 1200f, sy = height / 800f;
+            var result = new List<WallSpec>();
+            Action<float, float> tile = (x, y) => result.Add(new WallSpec(x * sx, y * sy, 64 * sx, 64 * sy));
+            for (int i = 0; i < 4; i++) tile(320, 64 * i);
+            for (int i = 0; i < 5; i++) tile(128 + 64 * i, 192);
+            for (int i = 0; i < 5; i++) tile(816, 64 * i);
+            for (int i = 0; i < 6; i++) tile(1008 - 64 * i, 192);
+            for (int i = 0; i < 5; i++) tile(320, 736 - 64 * i);
+            for (int i = 0; i < 6; i++) tile(128 + 64 * i, 544);
+            for (int i = 0; i < 4; i++) tile(816, 736 - 64 * i);
+            for (int i = 0; i < 5; i++) tile(1008 - 64 * i, 544);
+            return result;
+        }
+        public float[] LidarAngles()
+        {
+            var values = new List<float> { 0 };
+            for (int i = 1; i <= LidarLevel; i++) { values.Add(LidarAngle * i / LidarLevel); values.Add(-LidarAngle * i / LidarLevel); }
+            if (LidarMirrored)
+            {
+                // Mirrors generate_lidars exactly: the rear centre ray plus every rear pair
+                // except the duplicate ±90° pair when the fan is 180° wide.
+                values.Add(-180);
+                for (int i = 1; i <= LidarLevel; i++)
+                {
+                    if (Math.Abs(LidarAngle) == 90 && i == LidarLevel) continue;
+                    float offset = LidarAngle * i / LidarLevel;
+                    values.Add(180 + offset); values.Add(180 - offset);
+                }
+            }
+            return values.ToArray();
+        }
+        public int ObservationSize
+        {
+            get
+            {
+                int count = Sensor == SensorKind.Coordinates ? 4 : Sensor == SensorKind.AngleDistance ? 3 :
+                    Sensor == SensorKind.Lidar ? LidarAngles().Length * 2 : (int)Math.Ceiling(Width / GridCellSize) * (int)Math.Ceiling(Height / GridCellSize);
+                return count + (Shooting || (Sensor == SensorKind.Lidar && LidarRotate) ? 4 : 0) + (Shooting ? 1 : 0);
+            }
+        }
+        public static IEnumerable<FieldInfo> Fields { get { return typeof(ExperimentSettings).GetFields().Where(f => f.GetCustomAttribute<SettingAttribute>() != null); } }
+        public List<string> Validate()
+        {
+            var errors = new List<string>();
+            if (SchemaVersion != CurrentVersion) errors.Add("Неподдерживаемая версия настроек.");
+            foreach (var f in Fields)
+            {
+                var a = f.GetCustomAttribute<SettingAttribute>(); var v = f.GetValue(this);
+                if (f.FieldType == typeof(int) || f.FieldType == typeof(float))
+                { double n = Convert.ToDouble(v); if (double.IsNaN(n) || double.IsInfinity(n) || n < a.Min || n > a.Max) errors.Add(a.Label + ": допустимо " + a.Min + " … " + a.Max); }
+                if (f.FieldType.IsEnum && !Enum.IsDefined(f.FieldType, v)) errors.Add(a.Label + ": неизвестное значение.");
+            }
+            if (string.IsNullOrWhiteSpace(Name) || Name.Length > 200) errors.Add("Название: 1–200 символов.");
+            if ((Notes ?? "").Length > 10000) errors.Add("Описание: не более 10000 символов.");
+            if (HiddenLayers == null || HiddenLayers.Length < 1 || HiddenLayers.Length > 6 || HiddenLayers.Any(n => n < 4 || n > 512)) errors.Add("Сеть: от 1 до 6 слоёв по 4–512 нейронов.");
+            if (ReplayCapacity < BatchSize || WarmupSteps > ReplayCapacity || WarmupSteps < BatchSize) errors.Add("Batch ≤ прогрев ≤ replay capacity.");
+            if (EpsilonEnd > EpsilonStart) errors.Add("Epsilon end должен быть ≤ start.");
+            if (TankSize * 2 >= Math.Min(Width, Height) || TargetSize * 2 >= Math.Min(Width, Height)) errors.Add("Арена слишком мала для танка/цели.");
+            if (MoveSpeed > TankSize) errors.Add("Скорость танка должна быть ≤ его размера.");
+            if (GridCellSize > 0 && LidarLevel > 0 && Width > 0 && Height > 0)
+            {
+                if (ObservationSize > 8192) errors.Add("Максимум 8192 входных признака; увеличьте размер клетки.");
+                if ((long)ObservationSize * ReplayCapacity * 8 > 1024L * 1024 * 1024) errors.Add("Replay превышает 1 GiB: уменьшите ёмкость или число признаков.");
+            }
+            if (TankSprite < 1 || TankSprite > 4) errors.Add("Спрайт танка: допустимы номера 1–4.");
+            if (Walls == null) errors.Add("Список стен отсутствует.");
+            else
+            {
+                var effectiveWalls = EffectiveWalls();
+                if (effectiveWalls.Count > 128) errors.Add("Максимум 128 стен.");
+                foreach (var w in effectiveWalls)
+                    if (w == null || !Finite(w.X) || !Finite(w.Y) || !Finite(w.Width) || !Finite(w.Height) || w.X < 0 || w.Y < 0 || w.Width <= 0 || w.Height <= 0 || w.X + w.Width > Width || w.Y + w.Height > Height) errors.Add("Стена должна находиться внутри арены и иметь положительный размер.");
+            }
+            return errors;
+        }
+        public static bool Finite(float v) { return !float.IsNaN(v) && !float.IsInfinity(v); }
+        public void RequireValid() { var errors = Validate(); if (errors.Count != 0) throw new ArgumentException(string.Join("\n", errors)); }
+        public string ToJson() { using (var s = new MemoryStream()) { new DataContractJsonSerializer(typeof(ExperimentSettings)).WriteObject(s, this); return Encoding.UTF8.GetString(s.ToArray()); } }
+        public static ExperimentSettings FromJson(string json)
+        { using (var s = new MemoryStream(Encoding.UTF8.GetBytes(json))) { var value = (ExperimentSettings)new DataContractJsonSerializer(typeof(ExperimentSettings)).ReadObject(s); value.RequireValid(); return value; } }
+        public ExperimentSettings Copy() { return FromJson(ToJson()); }
+    }
+}

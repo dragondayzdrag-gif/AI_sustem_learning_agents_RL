@@ -1,0 +1,6 @@
+{
+  "name": "TanksAI.Editor",
+  "rootNamespace": "TanksAI.Editor",
+  "references": ["TanksAI.Core", "TanksAI.Runtime"],
+  "includePlatforms": ["Editor"]
+}

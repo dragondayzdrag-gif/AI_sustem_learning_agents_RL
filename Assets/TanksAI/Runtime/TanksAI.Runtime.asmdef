@@ -1,0 +1,5 @@
+{
+  "name": "TanksAI.Runtime",
+  "rootNamespace": "TanksAI.Runtime",
+  "references": ["TanksAI.Core"]
+}

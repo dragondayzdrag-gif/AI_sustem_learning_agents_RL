@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using TanksAI.Core;
+
+internal static class Program
+{
+    private static int passed;
+    private static string root;
+    private static void Assert(bool condition, string message) { if (!condition) throw new Exception(message); }
+    private static void Near(double a, double b, double tolerance, string message) { Assert(Math.Abs(a - b) <= tolerance, message + " : " + a + " vs " + b); }
+    private static void Test(string name, Action action) { var sw = Stopwatch.StartNew(); action(); Console.WriteLine("PASS " + name + " (" + sw.ElapsedMilliseconds + " ms)"); passed++; }
+    private static ExperimentSettings Small()
+    {
+        return new ExperimentSettings { Name = "Тест ' Unicode", HiddenLayers = new[] { 8, 12 }, BatchSize = 8, ReplayCapacity = 128, WarmupSteps = 16, TotalSteps = 500, EnvironmentCount = 2, NStep = 3, EpisodeSteps = 30, EvaluationEpisodes = 2, EvaluationInterval = 0, CheckpointInterval = 100 };
+    }
+    public static int Main(string[] args)
+    {
+        root = Path.GetFullPath(Path.Combine("artifacts", "tests-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"))); Directory.CreateDirectory(root);
+        try
+        {
+            Test("settings roundtrip, dimensions, validation", Settings);
+            Test("environment seeds, sensors and episodes", EnvironmentTest);
+            Test("terminal vs truncated N-step returns", NStep);
+            Test("PER sampling and ring overwrite", Replay);
+            Test("finite-difference MLP / dueling / noisy gradients", Gradients);
+            Test("Adam learns supervised Q targets", Optimizer);
+            Test("checkpoint exact continuation incl NoisyNet, replay, Adam", Checkpoint);
+            Test("SQLite Unicode, snapshots, import, metrics and checkpoints", Database);
+            Test("background run, resume, evaluation isolation", Session);
+            Test("worker argument parsing", Arguments);
+            if (args.Contains("--benchmark")) Benchmark();
+            if (args.Contains("--learning")) LearningBenchmark();
+            Console.WriteLine("ALL " + passed + " TESTS PASSED. Artifacts: " + root); return 0;
+        }
+        catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+    }
+    private static void Settings()
+    {
+        var s = Small(); s.Notes = "Описание 🚀"; s.Shooting = true; s.Sensor = SensorKind.Lidar; s.HiddenLayers = new[] { 8, 16, 12 };
+        var restored = ExperimentSettings.FromJson(s.ToJson()); Assert(restored.ToJson() == s.ToJson(), "JSON roundtrip"); Assert(s.ObservationSize == 37, "16 rays * 2 + direction + cooldown");
+        Assert(s.LidarAngles().Length == 16, "Python mirrored lidar ray count"); Assert(s.EffectiveWalls().Count == 40, "Python L1 wall sequence");
+        s.Sensor = SensorKind.Grid; s.Width = 1250; Assert(s.ObservationSize == 13 * 8 + 5, "Partial grid cells");
+        s.BatchSize = 1024; Assert(s.Validate().Count > 0, "Invalid batch accepted"); s = Small(); s.LearningRate = float.NaN; Assert(s.Validate().Count > 0, "NaN accepted");
+    }
+    private static void EnvironmentTest()
+    {
+        foreach (SensorKind kind in Enum.GetValues(typeof(SensorKind)))
+        {
+            var s = Small(); s.UsePythonL1Layout = false; s.Sensor = kind; s.Shooting = true; s.Walls.Add(new WallSpec(400, 200, 8, 200));
+            var a = new TankEnvironment(s, 3); var b = new TankEnvironment(s, 3); var x = new float[s.ObservationSize]; var y = new float[x.Length];
+            for (int i = 0; i < 400; i++)
+            {
+                a.Observe(x); b.Observe(y); Assert(x.SequenceEqual(y), "Seed drift"); Assert(x.All(v => ExperimentSettings.Finite(v) && Math.Abs(v) <= 1), "Invalid observation " + kind + ": " + string.Join(",", x.Select(v => v.ToString("F4"))));
+                var one = a.Step(i % 5); var two = b.Step(i % 5); Near(one.Reward, two.Reward, 0, "Rewards");
+                if (one.Done) { Assert(one.Truncated, "Expected time limit"); a.Reset(); b.Reset(); }
+                Assert(a.Tank.X >= 0 && a.Tank.X + a.Tank.W <= s.Width, "Out of bounds");
+            }
+        }
+        var python = new ExperimentSettings { Sensor = SensorKind.Lidar }; var pythonEnvironment = new TankEnvironment(python, 3); var world = pythonEnvironment.Snapshot();
+        Assert(world.Walls.Length == 40 && world.Tank.X == 600 && world.Tank.Y == 400 && world.Direction == 0 && world.LidarRays.Length == 16, "Python-compatible L1 reset");
+        Assert(TankEnvironment.RayBox(0, 5, 1, 0, new Box(4, 0, 1, 10), out float distance) && distance == 4, "Swept collision");
+        var impossible = Small(); impossible.UsePythonL1Layout = false; impossible.Walls.Add(new WallSpec(0, 0, impossible.Width, impossible.Height));
+        bool rejected = false; try { new TankEnvironment(impossible, 1); } catch (InvalidOperationException) { rejected = true; } Assert(rejected, "Crowded layout must fail boundedly");
+    }
+    private static void NStep()
+    {
+        var replay = new ReplayBuffer(8, 1); var n = new NStepAccumulator(3, 1, 0.5f);
+        n.Push(new[] { 0f }, 0, 1, new[] { 1f }, false, false, replay);
+        n.Push(new[] { 1f }, 0, 2, new[] { 2f }, true, false, replay);
+        Assert(replay.Count == 2, "Terminal flush"); var state = new float[1]; var next = new float[1]; var rng = new RandomSource(7);
+        for (int i = 0; i < 20; i++) { var t = replay.Sample(rng, false, 0, 0, 1, state, next); Near(t.Reward, 2, 0, "Return"); Near(t.Discount, 0, 0, "Terminal bootstrap"); Near(next[0], 2, 0, "Terminal observation"); }
+        replay = new ReplayBuffer(8, 1); n = new NStepAccumulator(3, 1, 0.5f); n.Push(new[] { 0f }, 0, 1, new[] { 7f }, false, true, replay);
+        var sample = replay.Sample(rng, false, 0, 0, 1, state, next); Near(sample.Discount, 0.5, 0, "Truncation retains bootstrap"); Near(next[0], 7, 0, "No reset observation leak");
+    }
+    private static void Replay()
+    {
+        var r = new ReplayBuffer(4, 1); for (int i = 0; i < 8; i++) r.Add(new[] { (float)i }, i % 4, i, new[] { i + 1f }, 0.9f);
+        Assert(r.Count == 4, "Ring count"); r.SetPriority(0, 100); int selected = 0; var rng = new RandomSource(10); var s = new float[1]; var next = new float[1];
+        for (int i = 0; i < 1000; i++) { var v = r.Sample(rng, true, 0.6f, 0, 1, s, next); Assert(s[0] >= 4, "Overwritten transition sampled"); Assert(v.Weight > 0 && v.Weight <= 1, "IS weights"); if (v.Index == 0) selected++; }
+        Assert(selected > 900, "Priorities do not affect sampling");
+    }
+    private static void Gradients()
+    {
+        foreach (bool dueling in new[] { false, true }) foreach (bool noisy in new[] { false, true }) foreach (ActivationKind activation in Enum.GetValues(typeof(ActivationKind)))
+        {
+            var s = Small(); s.HiddenLayers = new[] { 4, 5 }; s.Dueling = dueling; s.Noisy = noisy; s.Activation = activation;
+            var q = new QNetwork(s, new RandomSource(11)); var input = new[] { 0.2f, 0.4f, 0.6f, 0.8f }; q.ResetNoise(new RandomSource(12), noisy); q.ZeroGradients(); q.Forward(input); q.BackwardAction(2, 1);
+            foreach (var block in q.ParameterBlocks) for (int i = 0; i < block.Value.Length; i++)
+            {
+                float saved = block.Value[i], analytic = block.Gradient[i]; const float delta = 0.001f;
+                block.Value[i] = saved + delta; q.ResetNoise(new RandomSource(12), noisy); float plus = q.Forward(input)[2];
+                block.Value[i] = saved - delta; q.ResetNoise(new RandomSource(12), noisy); float minus = q.Forward(input)[2];
+                block.Value[i] = saved;
+                Near(analytic, (plus - minus) / (2 * delta), 0.004, "Gradient " + activation + "/" + dueling + "/" + noisy);
+            }
+        }
+    }
+    private static void Optimizer()
+    {
+        var s = Small(); var q = new QNetwork(s, new RandomSource(8)); var state = new[] { 0.1f, 0.2f, 0.3f, 0.4f };
+        double before = Math.Abs(q.Forward(state)[1] - 2);
+        for (int i = 0; i < 300; i++) { q.ZeroGradients(); float error = q.Forward(state)[1] - 2; q.BackwardAction(1, error); q.Optimize(0.01f, 10); }
+        Assert(Math.Abs(q.Forward(state)[1] - 2) < before * 0.01, "Adam failed to fit");
+    }
+    private static void Checkpoint()
+    {
+        var s = Small(); s.Noisy = true; var engine = new TrainingEngine(s); for (int i = 0; i < 91; i++) engine.Step();
+        var resumed = TrainingEngine.Restore(engine.Checkpoint());
+        for (int i = 0; i < 100; i++) { engine.Step(); resumed.Step(); Near(engine.LastLoss, resumed.LastLoss, 0, "Resume loss drift"); }
+        Assert(engine.Checkpoint().SequenceEqual(resumed.Checkpoint()), "Full state diverged after resume");
+        var isolated = TrainingEngine.Restore(engine.Checkpoint()); engine.Evaluate();
+        for (int i = 0; i < 20; i++) { engine.Step(); isolated.Step(); Near(engine.LastLoss, isolated.LastLoss, 0, "Evaluation changed training RNG or state"); }
+    }
+    private static void Database()
+    {
+        string db = Path.Combine(root, "эксперименты.db"), backup = Path.Combine(root, "backup.db"), merge = Path.Combine(root, "merged.db");
+        using (var repo = new ExperimentRepository(db))
+        {
+            var s = Small(); string id = repo.CreateExperiment(s); Assert(repo.LoadExperiment(id).Name == s.Name, "Unicode/quote corruption"); string run = repo.StartRun(id, s.Seed, "test");
+            var engine = new TrainingEngine(s); var list = new List<EpisodeRecord>(); engine.EpisodeCompleted += e => list.Add(e); for (int i = 0; i < 80; i++) engine.Step(); engine.Evaluate();
+            repo.Flush(run, engine, list, 123.4, "running"); Assert(list.Count == 0, "Flush did not clear records"); string cp = repo.SaveCheckpoint(run, engine); Assert(repo.LoadCheckpoint(cp).Steps == engine.Steps, "Stored checkpoint");
+            repo.Finish(run, "completed", engine.Steps); Assert(repo.EpisodeCurve(run, "eval").Count > 0, "Evaluation metrics missing");
+            repo.ExportEpisodes(run, Path.Combine(root, "episodes.csv")); repo.Database.Backup(backup);
+            Assert((string)repo.Database.Scalar("PRAGMA integrity_check") == "ok", "Integrity");
+        }
+        using (var repo = new ExperimentRepository(merge)) { repo.Merge(backup); repo.Merge(backup); Assert(repo.Experiments().Count == 1, "Idempotent import"); Assert(repo.Comparison().Count == 1, "Comparison"); }
+        bool blocked = false; try { SqliteDatabase.WritablePath(Path.Combine(root, "saves", "bad.db")); } catch (IOException) { blocked = true; } Assert(blocked, "saves write guard");
+    }
+    private static void Session()
+    {
+        string path = Path.Combine(root, "session.db"), id;
+        using (var r = new ExperimentRepository(path)) id = r.CreateExperiment(Small());
+        var session = new TrainingSession(); session.Start(path, id, additionalSteps: 120, codeVersion: "tests"); session.Completion.GetAwaiter().GetResult(); Assert(session.Snapshot.Status == "completed", session.Snapshot.Error ?? "Session did not complete");
+        string cp; using (var r = new ExperimentRepository(path)) cp = (string)r.Checkpoints(session.Snapshot.RunId)[0]["id"];
+        session.Start(path, id, cp, additionalSteps: 20); session.Completion.GetAwaiter().GetResult(); Assert(session.Snapshot.Steps == 140 && session.Snapshot.Status == "completed", session.Snapshot.Error ?? "Resume budget");
+    }
+    private static void Arguments()
+    {
+        var a = WorkerArguments.Parse(new[] { "--db", "example.db", "--experiment", "abc", "--seed", "42", "--steps", "100" }, "fallback.db");
+        Assert(a.Database == "example.db" && a.Experiment == "abc" && a.Seed == 42 && a.Steps == 100, "Worker values");
+        bool failed = false; try { WorkerArguments.Parse(new[] { "--seed", "-1" }, "a.db"); } catch (ArgumentException) { failed = true; } Assert(failed, "Invalid seed accepted");
+    }
+    private static void Benchmark()
+    {
+        var s = new ExperimentSettings { TotalSteps = 4000, EvaluationInterval = 0, EvaluationEpisodes = 1 }; var engine = new TrainingEngine(s); var sw = Stopwatch.StartNew();
+        for (int i = 0; i < s.TotalSteps; i++) engine.Step(); sw.Stop();
+        string line = "CPU benchmark: " + s.TotalSteps + " steps, " + engine.Online.Updates + " updates, " + (s.TotalSteps / sw.Elapsed.TotalSeconds).ToString("F1") + " steps/s, " + engine.Online.ParameterCount + " parameters";
+        Console.WriteLine(line); File.WriteAllText(Path.Combine(root, "benchmark.txt"), line);
+    }
+    private static void LearningBenchmark()
+    {
+        var lines = new List<string> { "variant,seed,steps,initial_return,final_return,success_rate,seconds" };
+        foreach (bool optimized in new[] { false, true }) foreach (int seed in new[] { 11, 22, 33 })
+        {
+            var s = new ExperimentSettings
+            {
+                Name = "Learning regression", Seed = seed, Width = 256, Height = 192, TankSize = 16, TargetSize = 24, MoveSpeed = 16,
+                EpisodeSteps = 100, EndOnCapture = true, HiddenLayers = new[] { 32, 32 }, EnvironmentCount = 4,
+                BatchSize = 32, ReplayCapacity = 10000, WarmupSteps = 256, TotalSteps = 12000, EpsilonDecaySteps = 9000, LearningRate = 0.001f,
+                EvaluationInterval = 0, EvaluationEpisodes = 50, EvaluationSeed = 90001,
+                ApproachReward = true, ApproachScale = 0.01f, ApproachMinimum = -16,
+                Dueling = optimized, DoubleDqn = optimized, NStep = optimized ? 3 : 1, PrioritizedReplay = optimized
+            };
+            var engine = new TrainingEngine(s); double before = engine.Evaluate().Average(e => e.Return); var sw = Stopwatch.StartNew();
+            for (int i = 0; i < s.TotalSteps; i++) engine.Step(); sw.Stop();
+            var results = engine.Evaluate(); double after = results.Average(e => e.Return), success = results.Average(e => e.Success ? 1 : 0);
+            string line = string.Join(",", optimized ? "double-dueling-per-n3" : "dqn-uniform-n1", seed, s.TotalSteps, before.ToString("F6", System.Globalization.CultureInfo.InvariantCulture), after.ToString("F6", System.Globalization.CultureInfo.InvariantCulture), success.ToString("F4", System.Globalization.CultureInfo.InvariantCulture), sw.Elapsed.TotalSeconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
+            lines.Add(line); Console.WriteLine(line);
+            Assert(!double.IsNaN(after) && !float.IsNaN(engine.LastLoss), "Training became non-finite");
+        }
+        File.WriteAllLines(Path.Combine(root, "learning-benchmark.csv"), lines);
+    }
+}

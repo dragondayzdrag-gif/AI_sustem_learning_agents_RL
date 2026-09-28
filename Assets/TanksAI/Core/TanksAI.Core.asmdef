@@ -1,0 +1,5 @@
+{
+  "name": "TanksAI.Core",
+  "rootNamespace": "TanksAI.Core",
+  "noEngineReferences": true
+}

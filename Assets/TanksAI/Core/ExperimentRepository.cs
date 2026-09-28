@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace TanksAI.Core
+{
+    public sealed class ExperimentRepository : IDisposable
+    {
+        public const int SchemaVersion = 1;
+        public readonly SqliteDatabase Database;
+        public string Path { get { return Database.Path; } }
+        public static string Utc { get { return DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture); } }
+        public ExperimentRepository(string path)
+        {
+            Database = new SqliteDatabase(path);
+            try
+            {
+                int version = Convert.ToInt32(Database.Scalar("PRAGMA user_version"));
+                if (version != 0 && version != SchemaVersion) throw new InvalidDataException("Неподдерживаемая версия БД: " + version);
+                if (version == 0 && Convert.ToInt64(Database.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")) > 0) throw new InvalidDataException("Этот файл не является базой tanksAI.");
+                Database.Execute("PRAGMA foreign_keys=ON"); Database.Execute("PRAGMA journal_mode=WAL"); Database.Execute("PRAGMA synchronous=FULL");
+                Database.Transaction(() =>
+                {
+                    Database.Execute("CREATE TABLE IF NOT EXISTS experiments(id TEXT PRIMARY KEY, name TEXT NOT NULL, notes TEXT NOT NULL, created_utc TEXT NOT NULL, settings_json TEXT NOT NULL, settings_hash TEXT NOT NULL)");
+                    Database.Execute("CREATE TABLE IF NOT EXISTS parameters(experiment_id TEXT NOT NULL REFERENCES experiments(id), name TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(experiment_id,name))");
+                    Database.Execute("CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES experiments(id), seed INTEGER NOT NULL, status TEXT NOT NULL, started_utc TEXT NOT NULL, ended_utc TEXT, heartbeat_utc TEXT NOT NULL, host TEXT NOT NULL, runtime TEXT NOT NULL, code_version TEXT NOT NULL, parent_run_id TEXT REFERENCES runs(id), parent_checkpoint_id TEXT, steps INTEGER NOT NULL DEFAULT 0, error TEXT)");
+                    Database.Execute("CREATE TABLE IF NOT EXISTS episodes(run_id TEXT NOT NULL REFERENCES runs(id), sequence INTEGER NOT NULL, step INTEGER NOT NULL, phase TEXT NOT NULL, environment INTEGER NOT NULL, length INTEGER NOT NULL, score INTEGER NOT NULL, return_value REAL NOT NULL, success INTEGER NOT NULL, PRIMARY KEY(run_id,sequence))");
+                    Database.Execute("CREATE TABLE IF NOT EXISTS metrics(run_id TEXT NOT NULL REFERENCES runs(id), step INTEGER NOT NULL, loss REAL NOT NULL, td_error REAL NOT NULL, epsilon REAL NOT NULL, replay_count INTEGER NOT NULL, updates INTEGER NOT NULL, steps_per_second REAL NOT NULL, utc TEXT NOT NULL, PRIMARY KEY(run_id,step))");
+                    Database.Execute("CREATE TABLE IF NOT EXISTS checkpoints(id TEXT PRIMARY KEY, run_id TEXT NOT NULL REFERENCES runs(id), step INTEGER NOT NULL, created_utc TEXT NOT NULL, sha256 TEXT NOT NULL, payload BLOB NOT NULL)");
+                    Database.Execute("CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, run_id TEXT REFERENCES runs(id), utc TEXT NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL)");
+                    Database.Execute("CREATE INDEX IF NOT EXISTS episodes_analysis ON episodes(run_id,phase,step)");
+                    Database.Execute("CREATE INDEX IF NOT EXISTS checkpoints_latest ON checkpoints(run_id,step DESC)");
+                    Database.Execute("CREATE INDEX IF NOT EXISTS runs_experiment ON runs(experiment_id,started_utc)");
+                    Database.Execute("PRAGMA user_version=1");
+                });
+            }
+            catch { Database.Dispose(); throw; }
+        }
+        public static string Hash(byte[] bytes) { using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
+        public string CreateExperiment(ExperimentSettings settings)
+        {
+            settings.RequireValid(); var probe = new TankEnvironment(settings, settings.Seed); // Detect invalid layouts before saving.
+            string id = Guid.NewGuid().ToString("N"), json = settings.ToJson();
+            Database.Transaction(() =>
+            {
+                Database.Execute("INSERT INTO experiments VALUES(?,?,?,?,?,?)", id, settings.Name, settings.Notes ?? "", Utc, json, Hash(Encoding.UTF8.GetBytes(json)));
+                foreach (var f in ExperimentSettings.Fields)
+                {
+                    object value = f.GetValue(settings); string text = value is int[] array ? string.Join(",", array) : Convert.ToString(value, CultureInfo.InvariantCulture);
+                    Database.Execute("INSERT INTO parameters VALUES(?,?,?)", id, f.Name, text ?? "");
+                }
+            });
+            return id;
+        }
+        public ExperimentSettings LoadExperiment(string id)
+        {
+            var rows = Database.Query("SELECT settings_json,settings_hash FROM experiments WHERE id=?", id);
+            if (rows.Count == 0) throw new KeyNotFoundException("Эксперимент не найден: " + id);
+            string json = (string)rows[0]["settings_json"];
+            if (Hash(Encoding.UTF8.GetBytes(json)) != (string)rows[0]["settings_hash"]) throw new InvalidDataException("Повреждены настройки эксперимента.");
+            return ExperimentSettings.FromJson(json);
+        }
+        public List<Dictionary<string, object>> Experiments()
+        { return Database.Query("SELECT e.id,e.name,e.created_utc,COUNT(r.id) AS runs FROM experiments e LEFT JOIN runs r ON r.experiment_id=e.id GROUP BY e.id ORDER BY e.created_utc DESC"); }
+        public List<Dictionary<string, object>> Runs(string experimentId)
+        { return Database.Query("SELECT r.*, (SELECT AVG(return_value) FROM episodes p WHERE p.run_id=r.id AND phase='eval' AND step=(SELECT MAX(step) FROM episodes WHERE run_id=r.id AND phase='eval')) AS eval_return FROM runs r WHERE experiment_id=? ORDER BY started_utc DESC", experimentId); }
+        public string StartRun(string experiment, int seed, string codeVersion, string parentRun = null, string parentCheckpoint = null)
+        {
+            string id = Guid.NewGuid().ToString("N"), now = Utc;
+            Database.Execute("INSERT INTO runs(id,experiment_id,seed,status,started_utc,heartbeat_utc,host,runtime,code_version,parent_run_id,parent_checkpoint_id) VALUES(?,?,?,'running',?,?,?,?,?,?,?)", id, experiment, seed, now, now, Environment.MachineName, Environment.Version.ToString(), codeVersion, parentRun, parentCheckpoint);
+            Event(id, "started", parentRun == null ? "Новый запуск" : "Восстановление из checkpoint " + parentCheckpoint); return id;
+        }
+        public void Event(string runId, string kind, string message)
+        { Database.Execute("INSERT INTO events VALUES(?,?,?,?,?)", Guid.NewGuid().ToString("N"), runId, Utc, kind, message); }
+        public void RecordEpisodes(string runId, List<EpisodeRecord> records)
+        {
+            foreach (var e in records) Database.Execute("INSERT INTO episodes VALUES(?,?,?,?,?,?,?,?,?)", runId, e.Sequence, e.Step, e.Phase, e.Environment, e.Length, e.Score, e.Return, e.Success);
+        }
+        public void Flush(string runId, TrainingEngine engine, List<EpisodeRecord> records, double throughput, string status)
+        {
+            Database.Transaction(() =>
+            {
+                RecordEpisodes(runId, records);
+                Database.Execute("INSERT OR REPLACE INTO metrics VALUES(?,?,?,?,?,?,?,?,?)", runId, engine.Steps, engine.LastLoss, engine.LastTdError, engine.Epsilon, engine.Replay.Count, engine.Online.Updates, throughput, Utc);
+                Database.Execute("UPDATE runs SET steps=?,heartbeat_utc=?,status=? WHERE id=?", engine.Steps, Utc, status, runId);
+            });
+            records.Clear();
+        }
+        public string SaveCheckpoint(string runId, TrainingEngine engine)
+        {
+            byte[] payload = engine.Checkpoint(); string id = Guid.NewGuid().ToString("N");
+            Database.Execute("INSERT INTO checkpoints VALUES(?,?,?,?,?,?)", id, runId, engine.Steps, Utc, Hash(payload), payload); return id;
+        }
+        public List<Dictionary<string, object>> Checkpoints(string runId)
+        { return Database.Query("SELECT id,step,created_utc,length(payload) AS bytes FROM checkpoints WHERE run_id=? ORDER BY step DESC,created_utc DESC", runId); }
+        public TrainingEngine LoadCheckpoint(string id)
+        {
+            var row = Database.Query("SELECT sha256,payload FROM checkpoints WHERE id=?", id).FirstOrDefault();
+            if (row == null) throw new KeyNotFoundException("Checkpoint не найден.");
+            var payload = (byte[])row["payload"]; if (Hash(payload) != (string)row["sha256"]) throw new InvalidDataException("Checkpoint повреждён: SHA-256 не совпал.");
+            return TrainingEngine.Restore(payload);
+        }
+        public string CheckpointRun(string checkpointId)
+        { return Database.Scalar("SELECT run_id FROM checkpoints WHERE id=?", checkpointId) as string ?? throw new KeyNotFoundException("Checkpoint не найден."); }
+        public string RunExperiment(string runId)
+        { return Database.Scalar("SELECT experiment_id FROM runs WHERE id=?", runId) as string ?? throw new KeyNotFoundException("Запуск не найден."); }
+        public void Finish(string run, string status, long steps, string error = null)
+        { Database.Execute("UPDATE runs SET status=?,steps=?,ended_utc=?,heartbeat_utc=?,error=? WHERE id=?", status, steps, Utc, Utc, error, run); Event(run, status, error ?? status); }
+        public void MarkInterrupted(string run)
+        {
+            Database.Execute("UPDATE runs SET status='interrupted',ended_utc=? WHERE id=? AND status IN ('running','paused') AND heartbeat_utc < ?", Utc, run, DateTime.UtcNow.AddMinutes(-5).ToString("O"));
+        }
+        public List<Dictionary<string, object>> EpisodeCurve(string run, string phase)
+        { return Database.Query("SELECT step,AVG(return_value) AS mean_return,AVG(score) AS mean_score,AVG(success) AS success_rate,COUNT(*) AS episodes FROM episodes WHERE run_id=? AND phase=? GROUP BY step ORDER BY step", run, phase); }
+        public List<Dictionary<string, object>> Comparison()
+        {
+            return Database.Query("SELECT e.id,e.name,r.seed,r.id AS run_id,r.steps,r.status,AVG(p.return_value) AS eval_return,AVG(p.success) AS success_rate FROM experiments e JOIN runs r ON r.experiment_id=e.id LEFT JOIN episodes p ON p.run_id=r.id AND p.phase='eval' AND p.step=(SELECT MAX(step) FROM episodes WHERE run_id=r.id AND phase='eval') GROUP BY r.id ORDER BY e.name,r.seed");
+        }
+        private static string Csv(object value)
+        {
+            string s = Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+            if (value is string && s.Length > 0 && "=+-@\t\r".IndexOf(s[0]) >= 0) s = "'" + s;
+            return "\"" + s.Replace("\"", "\"\"") + "\"";
+        }
+        public void ExportEpisodes(string run, string destination)
+        {
+            var path = SqliteDatabase.WritablePath(destination);
+            var rows = Database.Query("SELECT * FROM episodes WHERE run_id=? ORDER BY sequence", run);
+            using (var writer = new StreamWriter(new FileStream(path, FileMode.CreateNew), new UTF8Encoding(true)))
+            {
+                writer.WriteLine("run_id,sequence,step,phase,environment,length,score,return_value,success");
+                foreach (var row in rows) writer.WriteLine(string.Join(",", new[] { "run_id", "sequence", "step", "phase", "environment", "length", "score", "return_value", "success" }.Select(k => Csv(row[k]))));
+            }
+        }
+        public void Merge(string source)
+        {
+            string path = System.IO.Path.GetFullPath(source);
+            if (!File.Exists(path) || string.Equals(path, Path, StringComparison.OrdinalIgnoreCase)) throw new IOException("Выберите другой существующий файл БД.");
+            // The source is attached read-only; copied result packages should have completed/stopped runs.
+            Database.Execute("ATTACH DATABASE ? AS incoming", new Uri(path).AbsoluteUri + "?mode=ro");
+            try
+            {
+                if (Convert.ToInt32(Database.Scalar("PRAGMA incoming.user_version")) != SchemaVersion) throw new InvalidDataException("Версия импортируемой БД не поддерживается.");
+                Database.Transaction(() =>
+                {
+                    if (Convert.ToInt64(Database.Scalar("SELECT COUNT(*) FROM incoming.experiments i JOIN main.experiments e ON e.id=i.id WHERE e.settings_hash<>i.settings_hash")) > 0) throw new InvalidDataException("Конфликт настроек эксперимента.");
+                    // Refuse changed duplicate runs: repeated import is idempotent, never silently overwrite data.
+                    if (Convert.ToInt64(Database.Scalar("SELECT COUNT(*) FROM incoming.runs i JOIN main.runs r ON r.id=i.id WHERE r.steps<>i.steps OR r.status<>i.status")) > 0) throw new InvalidDataException("Обновлённый запуск с таким ID уже существует. Импортируйте в отдельную БД для сравнения.");
+                    foreach (string table in new[] { "experiments", "parameters", "runs", "episodes", "metrics", "checkpoints", "events" })
+                        Database.Execute("INSERT OR IGNORE INTO main." + table + " SELECT * FROM incoming." + table);
+                }, false);
+            }
+            finally { Database.Execute("DETACH DATABASE incoming"); }
+        }
+        public void Dispose() { Database.Dispose(); }
+    }
+}

@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Numerics;
+
+namespace TanksAI.Core
+{
+    public static class BinaryArrays
+    {
+        public static void Write(BinaryWriter w, float[] a) { w.Write(a.Length); foreach (float v in a) w.Write(v); }
+        public static void Read(BinaryReader r, float[] a)
+        { if (r.ReadInt32() != a.Length) throw new InvalidDataException("Checkpoint array shape mismatch."); for (int i = 0; i < a.Length; i++) { a[i] = r.ReadSingle(); if (!ExperimentSettings.Finite(a[i])) throw new InvalidDataException("Non-finite checkpoint value."); } }
+    }
+    public sealed class Parameters
+    {
+        public readonly float[] Value, Gradient, FirstMoment, SecondMoment;
+        public Parameters(int length) { Value = new float[length]; Gradient = new float[length]; FirstMoment = new float[length]; SecondMoment = new float[length]; }
+        public void Write(BinaryWriter w) { BinaryArrays.Write(w, Value); BinaryArrays.Write(w, FirstMoment); BinaryArrays.Write(w, SecondMoment); }
+        public void Read(BinaryReader r) { BinaryArrays.Read(r, Value); BinaryArrays.Read(r, FirstMoment); BinaryArrays.Read(r, SecondMoment); }
+    }
+    internal sealed class DenseLayer
+    {
+        public readonly int InputSize, OutputSize;
+        public readonly Parameters Mean, Sigma;
+        public readonly float[] Output, InputGradient;
+        private readonly float[] effective, noise, inputNoise, outputNoise;
+        private float[] input;
+        private readonly bool hidden;
+        private readonly ActivationKind activation;
+        private bool usingNoise;
+        public DenseLayer(int inputSize, int outputSize, bool hidden, bool noisy, ActivationKind activation, float sigma, RandomSource rng)
+        {
+            InputSize = inputSize; OutputSize = outputSize; this.hidden = hidden; this.activation = activation;
+            Mean = new Parameters(inputSize * outputSize + outputSize); if (noisy) Sigma = new Parameters(Mean.Value.Length);
+            Output = new float[outputSize]; InputGradient = new float[inputSize]; effective = new float[Mean.Value.Length];
+            noise = new float[Mean.Value.Length]; inputNoise = new float[inputSize]; outputNoise = new float[outputSize];
+            float scale = (float)Math.Sqrt((hidden && activation != ActivationKind.Tanh ? 2.0 : 1.0) / inputSize);
+            for (int i = 0; i < inputSize * outputSize; i++) Mean.Value[i] = rng.Normal() * scale;
+            if (noisy)
+            {
+                for (int i = 0; i < inputSize * outputSize; i++) Sigma.Value[i] = sigma / (float)Math.Sqrt(inputSize);
+                for (int i = inputSize * outputSize; i < Sigma.Value.Length; i++) Sigma.Value[i] = sigma / (float)Math.Sqrt(outputSize);
+            }
+        }
+        private static float Factor(float x) { return Math.Sign(x) * (float)Math.Sqrt(Math.Abs(x)); }
+        public void ResetNoise(RandomSource rng, bool enabled)
+        {
+            usingNoise = Sigma != null && enabled;
+            if (!usingNoise) return;
+            for (int i = 0; i < InputSize; i++) inputNoise[i] = Factor(rng.Normal());
+            for (int o = 0; o < OutputSize; o++) outputNoise[o] = Factor(rng.Normal());
+            for (int o = 0; o < OutputSize; o++)
+            {
+                for (int i = 0; i < InputSize; i++) noise[o * InputSize + i] = outputNoise[o] * inputNoise[i];
+                noise[InputSize * OutputSize + o] = outputNoise[o];
+            }
+            Refresh();
+        }
+        public void Refresh() { if (usingNoise) for (int i = 0; i < effective.Length; i++) effective[i] = Mean.Value[i] + Sigma.Value[i] * noise[i]; }
+        public float[] Forward(float[] x)
+        {
+            input = x; var weights = usingNoise ? effective : Mean.Value; int vectorWidth = Vector<float>.Count;
+            for (int o = 0; o < OutputSize; o++)
+            {
+                int offset = o * InputSize, i = 0; float sum = weights[InputSize * OutputSize + o];
+                if (Vector.IsHardwareAccelerated)
+                {
+                    var v = Vector<float>.Zero;
+                    for (; i <= InputSize - vectorWidth; i += vectorWidth) v += new Vector<float>(x, i) * new Vector<float>(weights, offset + i);
+                    sum += Vector.Dot(v, Vector<float>.One);
+                }
+                for (; i < InputSize; i++) sum += x[i] * weights[offset + i];
+                Output[o] = !hidden ? sum : activation == ActivationKind.Tanh ? (float)Math.Tanh(sum) : sum >= 0 ? sum : activation == ActivationKind.LeakyRelu ? sum * 0.01f : 0;
+            }
+            return Output;
+        }
+        public float[] Backward(float[] upstream)
+        {
+            Array.Clear(InputGradient, 0, InputGradient.Length); var weights = usingNoise ? effective : Mean.Value;
+            for (int o = 0; o < OutputSize; o++)
+            {
+                float derivative = !hidden ? 1 : activation == ActivationKind.Tanh ? 1 - Output[o] * Output[o] : Output[o] > 0 ? 1 : activation == ActivationKind.LeakyRelu ? 0.01f : 0;
+                float g = upstream[o] * derivative; int offset = o * InputSize;
+                for (int i = 0; i < InputSize; i++)
+                {
+                    int p = offset + i; float dw = g * input[i]; Mean.Gradient[p] += dw;
+                    if (usingNoise) Sigma.Gradient[p] += dw * noise[p];
+                    InputGradient[i] += g * weights[p];
+                }
+                int bias = InputSize * OutputSize + o; Mean.Gradient[bias] += g;
+                if (usingNoise) Sigma.Gradient[bias] += g * noise[bias];
+            }
+            return InputGradient;
+        }
+    }
+    public sealed class QNetwork
+    {
+        private readonly List<DenseLayer> all = new List<DenseLayer>(), trunk = new List<DenseLayer>();
+        private readonly List<Parameters> parameters = new List<Parameters>();
+        private readonly DenseLayer value, advantage;
+        private readonly float[] q, qGradient, valueGradient = new float[1], advantageGradient, sharedGradient;
+        private long adamStep;
+        public IReadOnlyList<Parameters> ParameterBlocks { get { return parameters; } }
+        public int ParameterCount { get; private set; }
+        public int ActionCount { get { return q.Length; } }
+        public long Updates { get { return adamStep; } }
+        public QNetwork(ExperimentSettings s, RandomSource rng)
+        {
+            int input = s.ObservationSize;
+            foreach (int h in s.HiddenLayers) { var layer = new DenseLayer(input, h, true, false, s.Activation, s.NoiseSigma, rng); trunk.Add(layer); all.Add(layer); input = h; }
+            advantage = new DenseLayer(input, s.ActionCount, false, s.Noisy, s.Activation, s.NoiseSigma, rng); all.Add(advantage);
+            if (s.Dueling) { value = new DenseLayer(input, 1, false, s.Noisy, s.Activation, s.NoiseSigma, rng); all.Add(value); }
+            q = new float[s.ActionCount]; qGradient = new float[q.Length]; advantageGradient = new float[q.Length]; sharedGradient = new float[input];
+            foreach (var l in all) { parameters.Add(l.Mean); if (l.Sigma != null) parameters.Add(l.Sigma); }
+            foreach (var p in parameters) ParameterCount += p.Value.Length;
+        }
+        public void ResetNoise(RandomSource rng, bool enabled) { foreach (var l in all) l.ResetNoise(rng, enabled); }
+        public float[] Forward(float[] input)
+        {
+            foreach (var l in trunk) input = l.Forward(input);
+            var a = advantage.Forward(input); float v = value != null ? value.Forward(input)[0] : 0, mean = 0;
+            if (value != null) { for (int i = 0; i < a.Length; i++) mean += a[i]; mean /= a.Length; }
+            for (int i = 0; i < q.Length; i++) q[i] = v + a[i] - mean;
+            return q;
+        }
+        public static int ArgMax(float[] values)
+        { int best = 0; for (int i = 1; i < values.Length; i++) if (values[i] > values[best]) best = i; return best; }
+        public void ZeroGradients() { foreach (var p in parameters) Array.Clear(p.Gradient, 0, p.Gradient.Length); }
+        public void BackwardAction(int action, float derivative)
+        {
+            Array.Clear(qGradient, 0, qGradient.Length); qGradient[action] = derivative; Backward(qGradient);
+        }
+        public void Backward(float[] derivatives)
+        {
+            float sum = 0; foreach (float g in derivatives) sum += g;
+            for (int i = 0; i < derivatives.Length; i++) advantageGradient[i] = derivatives[i] - (value != null ? sum / derivatives.Length : 0);
+            var gShared = advantage.Backward(advantageGradient); Array.Copy(gShared, sharedGradient, gShared.Length);
+            if (value != null) { valueGradient[0] = sum; var gv = value.Backward(valueGradient); for (int i = 0; i < gv.Length; i++) sharedGradient[i] += gv[i]; }
+            gShared = sharedGradient; for (int i = trunk.Count - 1; i >= 0; i--) gShared = trunk[i].Backward(gShared);
+        }
+        public void Optimize(float learningRate, float clip)
+        {
+            double norm = 0; foreach (var p in parameters) foreach (float g in p.Gradient) norm += (double)g * g;
+            if (double.IsNaN(norm) || double.IsInfinity(norm)) throw new ArithmeticException("Градиент не является конечным числом.");
+            float scale = (float)Math.Min(1, clip / (Math.Sqrt(norm) + 1e-12)); adamStep++;
+            double correction1 = 1 - Math.Pow(0.9, adamStep), correction2 = 1 - Math.Pow(0.999, adamStep);
+            foreach (var p in parameters) for (int i = 0; i < p.Value.Length; i++)
+            {
+                float g = p.Gradient[i] * scale;
+                p.FirstMoment[i] = 0.9f * p.FirstMoment[i] + 0.1f * g;
+                p.SecondMoment[i] = 0.999f * p.SecondMoment[i] + 0.001f * g * g;
+                p.Value[i] -= learningRate * (float)((p.FirstMoment[i] / correction1) / (Math.Sqrt(p.SecondMoment[i] / correction2) + 1e-8));
+                if (!ExperimentSettings.Finite(p.Value[i])) throw new ArithmeticException("Параметр сети не является конечным числом.");
+            }
+            foreach (var l in all) l.Refresh();
+        }
+        public void CopyWeightsFrom(QNetwork source, float tau = 1)
+        {
+            if (source.parameters.Count != parameters.Count) throw new ArgumentException("Network shape mismatch.");
+            for (int b = 0; b < parameters.Count; b++)
+            {
+                var dst = parameters[b].Value; var src = source.parameters[b].Value;
+                if (dst.Length != src.Length) throw new ArgumentException("Network shape mismatch.");
+                for (int i = 0; i < dst.Length; i++) dst[i] = tau == 1 ? src[i] : tau * src[i] + (1 - tau) * dst[i];
+            }
+            foreach (var l in all) l.Refresh();
+        }
+        public void Write(BinaryWriter w) { w.Write(adamStep); w.Write(parameters.Count); foreach (var p in parameters) p.Write(w); }
+        public void Read(BinaryReader r)
+        { adamStep = r.ReadInt64(); if (r.ReadInt32() != parameters.Count) throw new InvalidDataException("Network shape mismatch."); foreach (var p in parameters) p.Read(r); }
+    }
+}
