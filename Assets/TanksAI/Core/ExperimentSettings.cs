@@ -54,12 +54,12 @@ namespace TanksAI.Core
         [Setting("Среда", "Размер цели", "Квадрат захвата. В Python это блок 4×16 = 64.", 4, 128)] public float TargetSize = 64;
         [Setting("Среда", "Шагов в эпизоде", "Лимит времени: truncation с bootstrap, затем сброс среды.", 1, 1000000)] public int EpisodeSteps = 1000;
         [Setting("Среда", "Завершать при захвате", "Истинный terminal: целевая Q не переносится за захват.")] public bool EndOnCapture = false;
-        [Setting("Среда", "Стрельба", "Добавляет пятое действие и признаки ориентации/перезарядки.")] public bool Shooting = false;
-        [Setting("Среда", "Скорость пули", "За шаг; используется непрерывная проверка пересечений.", 1, 1000)] public float BulletSpeed = 20;
-        [Setting("Среда", "Размер пули", "Ширина и высота.", 1, 32)] public float BulletSize = 8;
-        [Setting("Среда", "Перезарядка, шаги", "Интервал между выстрелами.", 1, 1000)] public int FireCooldown = 4;
+        [Setting("Среда", "Стрельба", "Добавляет пятое действие. Вход всегда содержит четыре признака ориентации, как в Python.")] public bool Shooting = false;
+        [Setting("Среда", "Скорость пули", "Расстояние за шаг; исходное значение Python — 20.", 1, 1000)] public float BulletSpeed = 20;
+        [Setting("Среда", "Размер пули", "Диаметр белой пули исходной среды.", 1, 32)] public float BulletSize = 20;
+        [Setting("Среда", "Перезарядка, шаги", "1 повторяет Python: выстрел возможен в каждом действии «стрельба».", 1, 1000)] public int FireCooldown = 1;
         public List<WallSpec> Walls = new List<WallSpec>();
-        [Setting("Сенсоры", "Тип входа", "Размер сети рассчитывается из сенсора автоматически.")] public SensorKind Sensor = SensorKind.Coordinates;
+        [Setting("Сенсоры", "Тип входа", "Размер сети рассчитывается из сенсора автоматически. Исходная конфигурация использовала Lidar.")] public SensorKind Sensor = SensorKind.Lidar;
         [Setting("Сенсоры", "Уровень лидара", "1 + 2 × level лучей спереди.", 1, 32)] public int LidarLevel = 4;
         [Setting("Сенсоры", "Лидар сзади", "Добавить зеркальный веер; совпадающие лучи исключаются.")] public bool LidarMirrored = true;
         [Setting("Сенсоры", "Вращать лидар", "Относительно ориентации танка.")] public bool LidarRotate = false;
@@ -150,9 +150,11 @@ namespace TanksAI.Core
         {
             get
             {
-                int count = Sensor == SensorKind.Coordinates ? 4 : Sensor == SensorKind.AngleDistance ? 3 :
+                int count = Sensor == SensorKind.Coordinates ? 4 : Sensor == SensorKind.AngleDistance ? 2 :
                     Sensor == SensorKind.Lidar ? LidarAngles().Length * 2 : (int)Math.Ceiling(Width / GridCellSize) * (int)Math.Ceiling(Height / GridCellSize);
-                return count + (Shooting || (Sensor == SensorKind.Lidar && LidarRotate) ? 4 : 0) + (Shooting ? 1 : 0);
+                // tank.get_data в Python всегда дополнял вход: up, down, left, right,
+                // угол до цели / 180 и min(1200, расстояние до цели) / 1200.
+                return count + 6;
             }
         }
         public static IEnumerable<FieldInfo> Fields { get { return typeof(ExperimentSettings).GetFields().Where(f => f.GetCustomAttribute<SettingAttribute>() != null); } }
@@ -193,8 +195,86 @@ namespace TanksAI.Core
         public static bool Finite(float v) { return !float.IsNaN(v) && !float.IsInfinity(v); }
         public void RequireValid() { var errors = Validate(); if (errors.Count != 0) throw new ArgumentException(string.Join("\n", errors)); }
         public string ToJson() { using (var s = new MemoryStream()) { new DataContractJsonSerializer(typeof(ExperimentSettings)).WriteObject(s, this); return Encoding.UTF8.GetString(s.ToArray()); } }
+        // DataContractJsonSerializer считает поля [Serializable] обязательными. Старые БД уже
+        // содержат снимки до добавления некоторых полей, поэтому перед чтением дополняем JSON
+        // сериализованными значениями нового стандартного эксперимента.
+        private static Dictionary<string, string> JsonObjectMembers(string json)
+        {
+            if (json == null) throw new ArgumentNullException(nameof(json));
+            int p = 0;
+            Action skip = () => { while (p < json.Length && char.IsWhiteSpace(json[p])) p++; };
+            skip();
+            if (p >= json.Length || json[p++] != '{') throw new InvalidDataException("Настройки эксперимента должны быть JSON-объектом.");
+            var result = new Dictionary<string, string>();
+            while (true)
+            {
+                skip();
+                if (p < json.Length && json[p] == '}') { p++; break; }
+                if (p >= json.Length || json[p++] != '\"') throw new InvalidDataException("Некорректное имя настройки в JSON.");
+                var key = new StringBuilder(); bool escaped = false, closed = false;
+                while (p < json.Length)
+                {
+                    char c = json[p++];
+                    if (escaped) { key.Append(c); escaped = false; continue; }
+                    if (c == '\\') { escaped = true; continue; }
+                    if (c == '\"') { closed = true; break; }
+                    key.Append(c);
+                }
+                if (!closed) throw new InvalidDataException("Незакрытое имя настройки в JSON.");
+                skip();
+                if (p >= json.Length || json[p++] != ':') throw new InvalidDataException("Отсутствует значение настройки в JSON.");
+                skip(); int start = p, depth = 0; bool valueString = false; escaped = false;
+                while (p < json.Length)
+                {
+                    char c = json[p];
+                    if (valueString)
+                    {
+                        p++;
+                        if (escaped) { escaped = false; continue; }
+                        if (c == '\\') { escaped = true; continue; }
+                        if (c == '\"') valueString = false;
+                        continue;
+                    }
+                    if (c == '\"') { valueString = true; p++; continue; }
+                    if (c == '{' || c == '[') { depth++; p++; continue; }
+                    if (c == '}' || c == ']')
+                    {
+                        if (depth == 0) break;
+                        depth--; p++; continue;
+                    }
+                    if (c == ',' && depth == 0) break;
+                    p++;
+                }
+                if (p == start || valueString || depth != 0) throw new InvalidDataException("Некорректное значение настройки в JSON.");
+                result[key.ToString()] = json.Substring(start, p - start).Trim();
+                if (p >= json.Length || json[p] == '}') { if (p < json.Length) p++; break; }
+                p++;
+            }
+            skip();
+            if (p != json.Length) throw new InvalidDataException("Лишние данные после настроек эксперимента.");
+            return result;
+        }
+        private static string CompleteJson(string json)
+        {
+            var defaults = JsonObjectMembers(new ExperimentSettings().ToJson());
+            foreach (var pair in JsonObjectMembers(json)) if (defaults.ContainsKey(pair.Key)) defaults[pair.Key] = pair.Value;
+            var output = new StringBuilder("{"); bool first = true;
+            foreach (var pair in defaults.OrderBy(pair => pair.Key))
+            {
+                if (!first) output.Append(','); first = false;
+                output.Append('\"').Append(pair.Key).Append("\":").Append(pair.Value);
+            }
+            return output.Append('}').ToString();
+        }
         public static ExperimentSettings FromJson(string json)
-        { using (var s = new MemoryStream(Encoding.UTF8.GetBytes(json))) { var value = (ExperimentSettings)new DataContractJsonSerializer(typeof(ExperimentSettings)).ReadObject(s); value.RequireValid(); return value; } }
+        {
+            string complete = CompleteJson(json);
+            using (var s = new MemoryStream(Encoding.UTF8.GetBytes(complete)))
+            {
+                var value = (ExperimentSettings)new DataContractJsonSerializer(typeof(ExperimentSettings)).ReadObject(s);
+                value.RequireValid(); return value;
+            }
+        }
         public ExperimentSettings Copy() { return FromJson(ToJson()); }
     }
 }

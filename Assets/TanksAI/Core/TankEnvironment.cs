@@ -43,6 +43,8 @@ namespace TanksAI.Core
     }
     public sealed class TankEnvironment
     {
+        // Индексы действий входят в формат эксперимента и совпадают с Tank(keys=(0,1,2,3,4)) в Python.
+        public const int LeftAction = 0, RightAction = 1, UpAction = 2, DownAction = 3, ShotAction = 4;
         private readonly ExperimentSettings settings;
         private readonly RandomSource rng;
         private readonly float[] lidarAngles;
@@ -63,11 +65,11 @@ namespace TanksAI.Core
             for (int i = 0; i < walls.Length; i++) { var w = configuredWalls[i]; walls[i] = new Box(w.X, w.Y, w.Width, w.Height); }
             targets = new Box[settings.TargetCount]; Reset(true);
         }
-        public void Reset() { Reset(false); }
+        public void Reset() { Reset(true); }
         public void Reset(bool respawnTargets)
         {
             if (respawnTargets) Array.Clear(targets, 0, targets.Length);
-            bullets.Clear(); steps = score = cooldown = 0; ended = false; direction = 0;
+            bullets.Clear(); steps = score = cooldown = 0; ended = false; direction = UpAction;
             tank = new Box();
             var pythonStart = new Box(Math.Min(settings.Width - settings.TankSize, settings.Width * 0.5f), Math.Min(settings.Height - settings.TankSize, settings.Height * 0.5f), settings.TankSize, settings.TankSize);
             tank = settings.RandomTankSpawn || !Free(pythonStart, -1) ? Spawn(settings.TankSize, -1) : pythonStart;
@@ -103,7 +105,10 @@ namespace TanksAI.Core
         private static float Distance(Box a, Box b)
         { float x = a.CenterX - b.CenterX, y = a.CenterY - b.CenterY; return (float)Math.Sqrt(x * x + y * y); }
         public static void DirectionVector(int d, out float dx, out float dy)
-        { dx = d == 2 ? -1 : d == 3 ? 1 : 0; dy = d == 0 ? -1 : d == 1 ? 1 : 0; }
+        {
+            dx = d == LeftAction ? -1 : d == RightAction ? 1 : 0;
+            dy = d == UpAction ? -1 : d == DownAction ? 1 : 0;
+        }
         public StepResult Step(int action)
         {
             if (ended) throw new InvalidOperationException("Reset is required after episode end.");
@@ -117,16 +122,17 @@ namespace TanksAI.Core
                 direction = action; DirectionVector(direction, out float dx, out float dy);
                 tank.X += dx * settings.MoveSpeed; tank.Y += dy * settings.MoveSpeed;
                 bool blocked = tank.X < 0 || tank.Y < 0 || tank.X + tank.W > settings.Width || tank.Y + tank.H > settings.Height;
-                // Swept box prevents jumping through thin walls.
-                var swept = new Box(Math.Min(old.X, tank.X), Math.Min(old.Y, tank.Y), old.W + Math.Abs(tank.X - old.X), old.H + Math.Abs(tank.Y - old.Y));
-                for (int i = 0; i < walls.Length; i++) blocked |= swept.Intersects(walls[i]);
+                // Python проверяет позицию после дискретного сдвига на 10 px и затем восстанавливает oldX/oldY.
+                for (int i = 0; i < walls.Length; i++) blocked |= tank.Intersects(walls[i]);
                 if (blocked) { tank = old; result.Reward += settings.CollisionReward; }
             }
             else if (cooldown == 0)
             {
                 DirectionVector(direction, out float dx, out float dy);
                 float size = settings.BulletSize;
-                bullets.Add(new Projectile { Body = new Box(tank.CenterX - size / 2 + dx * tank.W / 2, tank.CenterY - size / 2 + dy * tank.H / 2, size, size), Dx = dx, Dy = dy });
+                float x = direction == RightAction ? tank.X + tank.W + 5 : direction == LeftAction ? tank.X - 5 : tank.X + tank.W / 2;
+                float y = direction == DownAction ? tank.Y + tank.H + 5 : direction == UpAction ? tank.Y - 5 : tank.Y + tank.H / 2;
+                bullets.Add(new Projectile { Body = new Box(x, y, size, size), Dx = dx, Dy = dy });
                 cooldown = settings.FireCooldown; result.Reward += settings.ShotReward;
             }
             if (settings.ApproachReward) result.Reward += Math.Max(settings.ApproachMinimum, distanceBefore - Distance(tank, previousTarget)) * settings.ApproachScale;
@@ -179,8 +185,8 @@ namespace TanksAI.Core
                 case SensorKind.AngleDistance:
                     float dx = target.CenterX - tank.CenterX, dy = target.CenterY - tank.CenterY;
                     float d = (float)Math.Sqrt(dx * dx + dy * dy);
-                    output[p++] = d > 0 ? dx / d : 0; output[p++] = d > 0 ? dy / d : 0;
-                    output[p++] = d / (float)Math.Sqrt(settings.Width * settings.Width + settings.Height * settings.Height); break;
+                    output[p++] = (float)Math.Atan2(dy, dx) / (float)Math.PI;
+                    output[p++] = Math.Min(1200f, d) / 1200f; break;
                 case SensorKind.Lidar:
                     foreach (var ray in BuildLidarRays())
                     {
@@ -200,9 +206,16 @@ namespace TanksAI.Core
                     }
                     break;
             }
-            if (settings.Shooting || (settings.Sensor == SensorKind.Lidar && settings.LidarRotate))
-                for (int i = 0; i < 4; i++) output[p++] = direction == i ? 1 : 0;
-            if (settings.Shooting) output[p] = (float)cooldown / settings.FireCooldown;
+            // Этот постоянный суффикс даёт исходному Lidar 38 входов: 16 лучей × 2 + 6 признаков контекста.
+            output[p++] = direction == UpAction ? 1 : 0;
+            output[p++] = direction == DownAction ? 1 : 0;
+            output[p++] = direction == LeftAction ? 1 : 0;
+            output[p++] = direction == RightAction ? 1 : 0;
+            float targetDx = target.CenterX - tank.CenterX, targetDy = target.CenterY - tank.CenterY;
+            float targetDistance = (float)Math.Sqrt(targetDx * targetDx + targetDy * targetDy);
+            output[p++] = (float)Math.Atan2(targetDy, targetDx) / (float)Math.PI;
+            output[p++] = Math.Min(1200f, targetDistance) / 1200f;
+            if (p != output.Length) throw new InvalidOperationException("Observation was written with an unexpected length.");
         }
         private LidarRay[] BuildLidarRays()
         {

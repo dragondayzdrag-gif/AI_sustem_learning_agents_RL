@@ -33,6 +33,7 @@ namespace TanksAI.Runtime
         private string activeExperiment;
         private float uiWidth, uiHeight;
         private readonly Texture2D[] tankTextures = new Texture2D[5];
+        private Texture2D bulletTexture;
 
         public void OpenDatabase(string path)
         {
@@ -377,10 +378,21 @@ namespace TanksAI.Runtime
         private static void RotatedTexture(Texture2D texture, Rect rect, float degrees)
         {
             Matrix4x4 matrix = GUI.matrix;
-            Vector3 center3 = matrix.MultiplyPoint3x4(new Vector3(rect.center.x, rect.center.y, 0));
-            float width = rect.width * matrix.m00, height = rect.height * matrix.m11;
-            GUI.matrix = Matrix4x4.TRS(new Vector3(center3.x, center3.y, 0), Quaternion.Euler(0, 0, degrees), Vector3.one);
-            GUI.DrawTexture(new Rect(-width / 2, -height / 2, width, height), texture, ScaleMode.StretchToFill, true); GUI.matrix = matrix;
+            GUIUtility.RotateAroundPivot(degrees, rect.center);
+            GUI.DrawTexture(rect, texture, ScaleMode.StretchToFill, true);
+            GUI.matrix = matrix;
+        }
+        private Texture2D BulletTexture()
+        {
+            if (bulletTexture != null) return bulletTexture;
+            const int size = 32; bulletTexture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            float radius = (size - 1) / 2f;
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
+            {
+                float dx = x - radius, dy = y - radius;
+                bulletTexture.SetPixel(x, y, new Color(1, 1, 1, dx * dx + dy * dy <= radius * radius ? 1 : 0));
+            }
+            bulletTexture.Apply(false, true); return bulletTexture;
         }
         private void DrawWorld(Rect rect, WorldSnapshot world)
         {
@@ -390,14 +402,16 @@ namespace TanksAI.Runtime
             Action<Box, Color> draw = (b, c) => Paint(new Rect(ox + b.X * scale, oy + b.Y * scale, Math.Max(2, b.W * scale), Math.Max(2, b.H * scale)), c);
             foreach (var w in world.Walls) draw(w, new Color(1f, 10f / 255f, 0));
             foreach (var t in world.Targets) draw(t, new Color(0, 146f / 255f, 0));
-            foreach (var b in world.Bullets) draw(b.Body, new Color(1, 0.9f, 0.55f));
+            foreach (var b in world.Bullets)
+            {
+                // pygame рисует пулю белым кругом с центром в rect.x / rect.y.
+                float diameter = Math.Max(2, b.Body.W * scale);
+                GUI.DrawTexture(new Rect(ox + b.Body.X * scale - diameter / 2, oy + b.Body.Y * scale - diameter / 2, diameter, diameter), BulletTexture());
+            }
             var tankRect = new Rect(ox + world.Tank.X * scale, oy + world.Tank.Y * scale, Math.Max(2, world.Tank.W * scale), Math.Max(2, world.Tank.H * scale));
             var tankTexture = TankTexture(world.TankSprite);
             if (tankTexture == null) draw(world.Tank, new Color(0.43f, 0.66f, 0.96f));
-            else RotatedTexture(tankTexture, tankRect, world.Direction == 0 ? 0 : world.Direction == 1 ? 180 : world.Direction == 2 ? -90 : 90);
-            Vector2 center = new Vector2(ox + world.Tank.CenterX * scale, oy + world.Tank.CenterY * scale);
-            TankEnvironment.DirectionVector(world.Direction, out float dx, out float dy);
-            Line(center, center + new Vector2(dx, dy) * world.Tank.W * scale * 0.35f, Color.white, 2);
+            else RotatedTexture(tankTexture, tankRect, world.Direction == TankEnvironment.UpAction ? 0 : world.Direction == TankEnvironment.DownAction ? 180 : world.Direction == TankEnvironment.LeftAction ? 90 : -90);
             if (showSensors && world.LidarRays != null)
             {
                 foreach (var ray in world.LidarRays)

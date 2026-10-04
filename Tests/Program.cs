@@ -14,7 +14,7 @@ internal static class Program
     private static void Test(string name, Action action) { var sw = Stopwatch.StartNew(); action(); Console.WriteLine("PASS " + name + " (" + sw.ElapsedMilliseconds + " ms)"); passed++; }
     private static ExperimentSettings Small()
     {
-        return new ExperimentSettings { Name = "Тест ' Unicode", HiddenLayers = new[] { 8, 12 }, BatchSize = 8, ReplayCapacity = 128, WarmupSteps = 16, TotalSteps = 500, EnvironmentCount = 2, NStep = 3, EpisodeSteps = 30, EvaluationEpisodes = 2, EvaluationInterval = 0, CheckpointInterval = 100 };
+        return new ExperimentSettings { Name = "Тест ' Unicode", Sensor = SensorKind.Coordinates, HiddenLayers = new[] { 8, 12 }, BatchSize = 8, ReplayCapacity = 128, WarmupSteps = 16, TotalSteps = 500, EnvironmentCount = 2, NStep = 3, EpisodeSteps = 30, EvaluationEpisodes = 2, EvaluationInterval = 0, CheckpointInterval = 100 };
     }
     public static int Main(string[] args)
     {
@@ -40,10 +40,12 @@ internal static class Program
     private static void Settings()
     {
         var s = Small(); s.Notes = "Описание 🚀"; s.Shooting = true; s.Sensor = SensorKind.Lidar; s.HiddenLayers = new[] { 8, 16, 12 };
-        var restored = ExperimentSettings.FromJson(s.ToJson()); Assert(restored.ToJson() == s.ToJson(), "JSON roundtrip"); Assert(s.ObservationSize == 37, "16 rays * 2 + direction + cooldown");
+        var restored = ExperimentSettings.FromJson(s.ToJson()); Assert(restored.ToJson() == s.ToJson(), "JSON roundtrip"); Assert(s.ObservationSize == 38, "16 rays * 2 + Python context");
         Assert(s.LidarAngles().Length == 16, "Python mirrored lidar ray count"); Assert(s.EffectiveWalls().Count == 40, "Python L1 wall sequence");
-        s.Sensor = SensorKind.Grid; s.Width = 1250; Assert(s.ObservationSize == 13 * 8 + 5, "Partial grid cells");
+        s.Sensor = SensorKind.Grid; s.Width = 1250; Assert(s.ObservationSize == 13 * 8 + 6, "Partial grid cells and Python context");
         s.BatchSize = 1024; Assert(s.Validate().Count > 0, "Invalid batch accepted"); s = Small(); s.LearningRate = float.NaN; Assert(s.Validate().Count > 0, "NaN accepted");
+        var legacy = ExperimentSettings.FromJson("{\"Name\":\"Старый эксперимент\",\"Notes\":\"\",\"Seed\":7,\"EpisodeSteps\":27}");
+        Assert(legacy.Name == "Старый эксперимент" && legacy.Seed == 7 && legacy.EpisodeSteps == 27 && legacy.UsePythonL1Layout && legacy.TankSprite == 2, "Legacy settings defaults");
     }
     private static void EnvironmentTest()
     {
@@ -60,7 +62,17 @@ internal static class Program
             }
         }
         var python = new ExperimentSettings { Sensor = SensorKind.Lidar }; var pythonEnvironment = new TankEnvironment(python, 3); var world = pythonEnvironment.Snapshot();
-        Assert(world.Walls.Length == 40 && world.Tank.X == 600 && world.Tank.Y == 400 && world.Direction == 0 && world.LidarRays.Length == 16, "Python-compatible L1 reset");
+        Assert(world.Walls.Length == 40 && world.Tank.X == 600 && world.Tank.Y == 400 && world.Direction == TankEnvironment.UpAction && world.LidarRays.Length == 16, "Python-compatible L1 reset");
+        var pythonObservation = new float[python.ObservationSize]; pythonEnvironment.Observe(pythonObservation);
+        Assert(pythonObservation.Length == 38 && pythonObservation[32] == 1 && pythonObservation[33] == 0 && pythonObservation[34] == 0 && pythonObservation[35] == 0, "Python Lidar context");
+        Assert(world.LidarRays[7].EndX > world.LidarRays[7].StartX && Math.Abs(world.LidarRays[7].EndY - world.LidarRays[7].StartY) < 0.001f, "Positive Python Lidar angle points right");
+        Assert(python.BulletSize == 20 && python.FireCooldown == 1, "Python bullet defaults");
+        var direction = new ExperimentSettings { UsePythonL1Layout = false, Sensor = SensorKind.Lidar, EpisodeSteps = 10, TargetCount = 1 };
+        var directionEnvironment = new TankEnvironment(direction, 9); var start = directionEnvironment.Tank;
+        directionEnvironment.Step(TankEnvironment.LeftAction); Assert(directionEnvironment.Tank.X == start.X - direction.MoveSpeed, "Python action 0 must move left");
+        directionEnvironment.Reset(); start = directionEnvironment.Tank; directionEnvironment.Step(TankEnvironment.UpAction); Assert(directionEnvironment.Tank.Y == start.Y - direction.MoveSpeed, "Python action 2 must move up");
+        TankEnvironment.DirectionVector(TankEnvironment.RightAction, out float rightX, out float rightY); TankEnvironment.DirectionVector(TankEnvironment.DownAction, out float downX, out float downY);
+        Assert(rightX == 1 && rightY == 0 && downX == 0 && downY == 1, "Python right/down directions");
         Assert(TankEnvironment.RayBox(0, 5, 1, 0, new Box(4, 0, 1, 10), out float distance) && distance == 4, "Swept collision");
         var impossible = Small(); impossible.UsePythonL1Layout = false; impossible.Walls.Add(new WallSpec(0, 0, impossible.Width, impossible.Height));
         bool rejected = false; try { new TankEnvironment(impossible, 1); } catch (InvalidOperationException) { rejected = true; } Assert(rejected, "Crowded layout must fail boundedly");
@@ -87,7 +99,7 @@ internal static class Program
         foreach (bool dueling in new[] { false, true }) foreach (bool noisy in new[] { false, true }) foreach (ActivationKind activation in Enum.GetValues(typeof(ActivationKind)))
         {
             var s = Small(); s.HiddenLayers = new[] { 4, 5 }; s.Dueling = dueling; s.Noisy = noisy; s.Activation = activation;
-            var q = new QNetwork(s, new RandomSource(11)); var input = new[] { 0.2f, 0.4f, 0.6f, 0.8f }; q.ResetNoise(new RandomSource(12), noisy); q.ZeroGradients(); q.Forward(input); q.BackwardAction(2, 1);
+            var q = new QNetwork(s, new RandomSource(11)); var input = new float[s.ObservationSize]; input[0] = 0.2f; input[1] = 0.4f; input[2] = 0.6f; input[3] = 0.8f; q.ResetNoise(new RandomSource(12), noisy); q.ZeroGradients(); q.Forward(input); q.BackwardAction(2, 1);
             foreach (var block in q.ParameterBlocks) for (int i = 0; i < block.Value.Length; i++)
             {
                 float saved = block.Value[i], analytic = block.Gradient[i]; const float delta = 0.001f;
@@ -100,7 +112,7 @@ internal static class Program
     }
     private static void Optimizer()
     {
-        var s = Small(); var q = new QNetwork(s, new RandomSource(8)); var state = new[] { 0.1f, 0.2f, 0.3f, 0.4f };
+        var s = Small(); var q = new QNetwork(s, new RandomSource(8)); var state = new float[s.ObservationSize]; state[0] = 0.1f; state[1] = 0.2f; state[2] = 0.3f; state[3] = 0.4f;
         double before = Math.Abs(q.Forward(state)[1] - 2);
         for (int i = 0; i < 300; i++) { q.ZeroGradients(); float error = q.Forward(state)[1] - 2; q.BackwardAction(1, error); q.Optimize(0.01f, 10); }
         Assert(Math.Abs(q.Forward(state)[1] - 2) < before * 0.01, "Adam failed to fit");
