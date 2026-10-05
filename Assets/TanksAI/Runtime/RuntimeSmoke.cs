@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace TanksAI.Runtime
 {
-    // Development player acceptance scenario, invoked only with an explicit output directory.
+    // Проверка development-сборки запускается только с явной папкой для снимков.
     public sealed class RuntimeSmoke : MonoBehaviour
     {
         private string output;
@@ -30,6 +30,7 @@ namespace TanksAI.Runtime
             ui.SmokeSession.Pause(true);
             yield return new WaitForSecondsRealtime(0.5f);
             ui.SmokeShowSensors(); yield return Capture("04-training-with-lidar");
+            ui.SmokeFocus(false); yield return Capture("04b-training-panel"); ui.SmokeFocus(true);
             ui.SmokeSession.Watch(true); yield return new WaitForSecondsRealtime(0.5f);
             ui.SmokeSession.Pause(false);
             float deadline = Time.realtimeSinceStartup + 90;
@@ -45,9 +46,35 @@ namespace TanksAI.Runtime
         }
         private IEnumerator Capture(string name)
         {
-            // Let IMGUI complete a Layout and a Repaint pass after a page switch before capture.
+            // Дожидаемся Layout и Repaint IMGUI после смены страницы перед снимком.
             yield return null; yield return null; yield return new WaitForEndOfFrame();
-            ScreenCapture.CaptureScreenshot(Path.Combine(output, name + ".png"));
+            Texture2D frame = ScreenCapture.CaptureScreenshotAsTexture();
+            if (frame == null) Debug.LogError("Не удалось получить кадр UI: " + name);
+            else
+            {
+                Color32[] pixels = frame.GetPixels32();
+                bool visible = false;
+                for (int i = 0; i < pixels.Length; i += 4096)
+                    if (pixels[i].r + pixels[i].g + pixels[i].b > 25) { visible = true; break; }
+                if (!visible) Debug.LogError("Пустой кадр UI: " + name);
+                if (name == "03-python-l1-layout" || name == "04-training-with-lidar" || name == "04b-training-panel")
+                {
+                    bool lidarVisible = false, rayOutsidePanel = false;
+                    int uiScale = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(frame.width / 1120f, frame.height / 700f)), 1, 3);
+                    for (int i = 0; i < pixels.Length; i++)
+                    {
+                        Color32 pixel = pixels[i];
+                        if (pixel.g < 180 || pixel.r > 110 || pixel.b > 140) continue;
+                        lidarVisible = true;
+                        int x = i % frame.width, top = frame.height - 1 - i / frame.width;
+                        if (name != "04-training-with-lidar" && (x < 224 * uiScale || top < 72 * uiScale)) rayOutsidePanel = true;
+                    }
+                    if (!lidarVisible) Debug.LogError("Лидары отсутствуют на кадре UI: " + name);
+                    if (rayOutsidePanel) Debug.LogError("Луч лидара вышел за область UI: " + name);
+                }
+                File.WriteAllBytes(Path.Combine(output, name + ".png"), frame.EncodeToPNG());
+                Destroy(frame);
+            }
             yield return new WaitForSecondsRealtime(0.2f);
         }
     }

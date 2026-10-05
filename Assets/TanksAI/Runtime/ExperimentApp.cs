@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace TanksAI.Runtime
 {
-    // Desktop UI generated from the same schema the trainer validates and stores.
+    // Интерфейс создаётся из той же схемы, которую проверяет и хранит обучение.
     public sealed class ExperimentApp : MonoBehaviour
     {
         private ExperimentRepository repository;
@@ -24,7 +24,7 @@ namespace TanksAI.Runtime
         private string[] groups;
         private int page, group;
         private Vector2 editorScroll, listScroll, runScroll, analysisScroll, storageScroll;
-        private bool stylesReady, renderWorld = true, showSensors;
+        private bool stylesReady, renderWorld = true, showSensors = true, focusWorld;
         private bool wasRunning;
         private float nextRefresh;
         private GUIStyle titleStyle, headingStyle, mutedStyle, textStyle, buttonStyle, fieldStyle, cardStyle;
@@ -32,7 +32,7 @@ namespace TanksAI.Runtime
         private WorldSnapshot editorWorld;
         private string activeExperiment;
         private float uiWidth, uiHeight;
-        private readonly Texture2D[] tankTextures = new Texture2D[5];
+        private readonly Texture2D[,] tankTextures = new Texture2D[5, 4];
         private Texture2D bulletTexture;
 
         public void OpenDatabase(string path)
@@ -71,7 +71,13 @@ namespace TanksAI.Runtime
             if (Time.realtimeSinceStartup >= nextRefresh) { Safe(Refresh); nextRefresh = Time.realtimeSinceStartup + 3; }
         }
         private void OnApplicationQuit() { seedQueue.Clear(); if (session != null) { session.Stop(); session.Completion.GetAwaiter().GetResult(); } repository?.Dispose(); repository = null; }
-        private void OnDestroy() { OnApplicationQuit(); }
+        private void OnDestroy()
+        {
+            OnApplicationQuit();
+            for (int number = 1; number <= 4; number++) for (int direction = 1; direction < 4; direction++)
+                if (tankTextures[number, direction] != null) Destroy(tankTextures[number, direction]);
+            if (bulletTexture != null) Destroy(bulletTexture);
+        }
         private static Texture2D Texture(Color c)
         { var t = new Texture2D(1, 1); t.SetPixel(0, 0, c); t.Apply(); return t; }
         private void Styles()
@@ -99,9 +105,15 @@ namespace TanksAI.Runtime
                 GUI.Label(new Rect(32, 78, Screen.width - 64, 60), "Так параметры, результаты и графики останутся читаемыми.", textStyle);
                 return;
             }
-            float scale = Math.Min(Screen.width / 1180f, Screen.height / 740f); scale = Math.Min(1.25f, scale);
-            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1)); uiWidth = Screen.width / scale; uiHeight = Screen.height / scale;
-            Paint(new Rect(0, 0, uiWidth, uiHeight), background); Paint(new Rect(0, 0, 224, uiHeight), panel);
+            // Целый масштаб оставляет пиксельные спрайты и текст резкими на разных разрешениях.
+            int scale = Mathf.Clamp(Mathf.FloorToInt(Math.Min(Screen.width / 1120f, Screen.height / 700f)), 1, 3);
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1)); uiWidth = Screen.width / (float)scale; uiHeight = Screen.height / (float)scale;
+            Paint(new Rect(0, 0, uiWidth, uiHeight), background);
+            if (page == 2 && focusWorld && session != null)
+            {
+                TrainingFocus(); GUI.matrix = Matrix4x4.identity; return;
+            }
+            Paint(new Rect(0, 0, 224, uiHeight), panel);
             GUILayout.BeginArea(new Rect(20, 136, 184, uiHeight - 156));
             string[] pages = { "Эксперименты", "Новый эксперимент", "Обучение", "Анализ", "База и сервер" };
             for (int i = 0; i < pages.Length; i++)
@@ -189,7 +201,7 @@ namespace TanksAI.Runtime
             long steps = long.Parse(stepsText, CultureInfo.InvariantCulture);
             activeExperiment = selectedExperiment; cachedViewSettings = repository.LoadExperiment(selectedExperiment);
             session = new TrainingSession(); session.Start(repository.Path, selectedExperiment, checkpoint, seed, steps, Application.version);
-            wasRunning = true; page = 2; message = "Запуск готовится. Настройки эксперимента сохранены в БД.";
+            wasRunning = true; page = 2; focusWorld = true; message = "Запуск готовится. Настройки эксперимента сохранены в БД.";
         }
         private void Editor()
         {
@@ -303,12 +315,42 @@ namespace TanksAI.Runtime
             if (Button("Оценить")) session.Evaluate(); if (Button("Checkpoint")) session.Save();
             if (Button("Остановить и сохранить")) { seedQueue.Clear(); session.Stop(); }
             GUI.enabled = true; GUILayout.EndHorizontal();
-            renderWorld = GUILayout.Toggle(renderWorld, "Показывать среду 0"); showSensors = GUILayout.Toggle(showSensors, "Показывать лидары");
+            GUILayout.BeginHorizontal();
+            if (Button(renderWorld ? "✓ Среда показана" : "Показать среду", GUILayout.Width(180))) renderWorld = !renderWorld;
+            if (state.World != null && state.World.LidarRays.Length > 0)
+            {
+                if (Button(showSensors ? "✓ Лидары показаны" : "Показать лидары", GUILayout.Width(190))) showSensors = !showSensors;
+            }
+            else GUILayout.Label("Лидары доступны при типе входа Lidar.", mutedStyle);
+            if (Button("Развернуть арену", GUILayout.Width(190))) focusWorld = true;
+            GUILayout.EndHorizontal();
             if (renderWorld && state.World != null) DrawWorld(GUILayoutUtility.GetRect(500, Math.Max(260, uiHeight - 385), GUILayout.ExpandWidth(true)), state.World);
             GUILayout.Label($"Эпизоды: {state.Episodes:N0}  ·  Обновления: {state.Updates:N0}  ·  Replay: {state.ReplayCount:N0}", mutedStyle);
             if (session.Watching) GUILayout.Label("Просмотр жадной политики: обучение на паузе, состояние тренировочных сред сохранено.", mutedStyle);
             if (state.Error != null) GUILayout.TextArea(state.Error, fieldStyle);
             if (state.RunId != null && Button("Открыть результаты")) Safe(() => { selectedRun = state.RunId; selectedExperiment = repository.RunExperiment(selectedRun); Refresh(); page = 3; });
+        }
+        private void TrainingFocus()
+        {
+            var state = session.Snapshot;
+            Paint(new Rect(0, 0, uiWidth, 68), panel);
+            GUILayout.BeginArea(new Rect(16, 11, uiWidth - 32, 46)); GUILayout.BeginHorizontal();
+            if (Button("К панели", GUILayout.Width(108), GUILayout.Height(42))) focusWorld = false;
+            GUI.enabled = Busy;
+            if (Button(session.Paused ? "Продолжить" : "Пауза", GUILayout.Width(124), GUILayout.Height(42))) session.Pause(!session.Paused);
+            if (Button(session.Watching ? "Стоп просмотр" : "Эксплуатация", GUILayout.Width(140), GUILayout.Height(42))) session.Watch(!session.Watching);
+            if (Button("Оценить", GUILayout.Width(95), GUILayout.Height(42))) session.Evaluate();
+            if (Button("Checkpoint", GUILayout.Width(120), GUILayout.Height(42))) session.Save();
+            if (Button("Стоп и сохранить", GUILayout.Width(156), GUILayout.Height(42))) { seedQueue.Clear(); session.Stop(); }
+            GUI.enabled = state.World != null && state.World.LidarRays.Length > 0;
+            if (Button(showSensors ? "✓ Лидары" : "Показать лидары", GUILayout.Width(150), GUILayout.Height(42))) showSensors = !showSensors;
+            GUI.enabled = true;
+            GUILayout.EndHorizontal(); GUILayout.EndArea();
+            if (state.World != null) DrawWorld(new Rect(12, 72, uiWidth - 24, uiHeight - 128), state.World);
+            else GUI.Label(new Rect(24, 96, uiWidth - 48, 30), "Среда готовится…", headingStyle);
+            Paint(new Rect(0, uiHeight - 48, uiWidth, 48), panel);
+            GUI.Label(new Rect(18, uiHeight - 44, uiWidth - 36, 22), $"{state.Status} · запуск {Short(state.RunId)} · шаги {state.Steps:N0}/{state.BudgetEnd:N0} · {state.StepsPerSecond:N0} шагов/с", textStyle);
+            GUI.Label(new Rect(18, uiHeight - 23, uiWidth - 36, 20), $"Эпизоды {state.Episodes:N0} · loss {state.Loss:F5} · epsilon {state.Epsilon:F3} · оценка {state.EvaluationReturn:F3}", mutedStyle);
         }
         private void Analysis()
         {
@@ -357,35 +399,58 @@ namespace TanksAI.Runtime
             GUILayout.EndScrollView();
         }
         private static void Paint(Rect rect, Color color) { Color old = GUI.color; GUI.color = color; GUI.DrawTexture(rect, Texture2D.whiteTexture); GUI.color = old; }
+        private static Rect PixelRect(float left, float top, float right, float bottom)
+        {
+            float x = Mathf.Floor(left), y = Mathf.Floor(top);
+            return new Rect(x, y, Math.Max(2, Mathf.Ceil(right) - x), Math.Max(2, Mathf.Ceil(bottom) - y));
+        }
         private static void Line(Vector2 from, Vector2 to, Color color, float width = 1)
         {
             Vector2 delta = to - from; float distance = delta.magnitude; if (distance < 0.0001f) return;
-            // IMGUI's transform stack is shared by Layout/Repaint. A sampled segment keeps
-            // sensor rays and graph strokes inside their own panel without leaking transforms.
-            int samples = Mathf.Clamp(Mathf.CeilToInt(distance / Math.Max(1f, width)), 1, 1024);
-            for (int i = 0; i <= samples; i++)
-            {
-                Vector2 point = from + delta * (i / (float)samples);
-                Paint(new Rect(point.x - width / 2, point.y - width / 2, width, width), color);
-            }
+            // Одна непрерывная полоска не распадается на точки при масштабировании графика и лидара.
+            Vector2 center = (from + to) * 0.5f;
+            // GUI.matrix действует в экранных координатах, а прямоугольник внутри GUILayout.BeginArea — в локальных.
+            // Поворот вокруг локального центра сдвигает линию на величину области и выводит лидары за арену.
+            Matrix4x4 previous = GUI.matrix;
+            Vector2 screenPivot = GUIUtility.GUIToScreenPoint(center);
+            Vector3 pivot = previous.inverse.MultiplyPoint3x4(new Vector3(screenPivot.x, screenPivot.y, 0));
+            GUI.matrix = previous * Matrix4x4.TRS(new Vector3(pivot.x, pivot.y, 0), Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg), Vector3.one)
+                * Matrix4x4.Translate(new Vector3(-pivot.x, -pivot.y, 0));
+            Paint(new Rect(center.x - distance / 2, center.y - width / 2, distance, width), color);
+            GUI.matrix = previous;
         }
-        private Texture2D TankTexture(int number)
+        private Texture2D TankTexture(int number, int direction)
         {
             number = Mathf.Clamp(number, 1, 4);
-            if (tankTextures[number] == null) tankTextures[number] = Resources.Load<Texture2D>("Tanks/tank_" + number);
-            return tankTextures[number];
-        }
-        private static void RotatedTexture(Texture2D texture, Rect rect, float degrees)
-        {
-            Matrix4x4 matrix = GUI.matrix;
-            GUIUtility.RotateAroundPivot(degrees, rect.center);
-            GUI.DrawTexture(rect, texture, ScaleMode.StretchToFill, true);
-            GUI.matrix = matrix;
+            int turns = direction == TankEnvironment.RightAction ? 1 : direction == TankEnvironment.DownAction ? 2 : direction == TankEnvironment.LeftAction ? 3 : 0;
+            if (tankTextures[number, turns] != null) return tankTextures[number, turns];
+            Texture2D original = tankTextures[number, 0];
+            if (original == null)
+            {
+                original = Resources.Load<Texture2D>("Tanks/tank_" + number);
+                if (original == null) return null;
+                original.filterMode = FilterMode.Point;
+                tankTextures[number, 0] = original;
+            }
+            if (turns == 0) return original;
+            Color32[] pixels = original.GetPixels32();
+            int width = original.width, height = original.height;
+            for (int turn = 0; turn < turns; turn++)
+            {
+                var rotated = new Color32[pixels.Length];
+                for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
+                    rotated[(width - 1 - x) * height + y] = pixels[y * width + x];
+                pixels = rotated; int oldWidth = width; width = height; height = oldWidth;
+            }
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+            texture.SetPixels32(pixels); texture.Apply(false, true);
+            tankTextures[number, turns] = texture;
+            return texture;
         }
         private Texture2D BulletTexture()
         {
             if (bulletTexture != null) return bulletTexture;
-            const int size = 32; bulletTexture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            const int size = 32; bulletTexture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
             float radius = (size - 1) / 2f;
             for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
             {
@@ -398,20 +463,9 @@ namespace TanksAI.Runtime
         {
             Paint(rect, new Color(0.025f, 0.04f, 0.05f)); float scale = Math.Min((rect.width - 24) / world.Width, (rect.height - 24) / world.Height);
             float ox = rect.x + (rect.width - world.Width * scale) / 2, oy = rect.y + (rect.height - world.Height * scale) / 2;
-            var arena = new Rect(ox, oy, world.Width * scale, world.Height * scale); Paint(arena, new Color(1f, 184f / 255f, 74f / 255f));
-            Action<Box, Color> draw = (b, c) => Paint(new Rect(ox + b.X * scale, oy + b.Y * scale, Math.Max(2, b.W * scale), Math.Max(2, b.H * scale)), c);
-            foreach (var w in world.Walls) draw(w, new Color(1f, 10f / 255f, 0));
-            foreach (var t in world.Targets) draw(t, new Color(0, 146f / 255f, 0));
-            foreach (var b in world.Bullets)
-            {
-                // pygame рисует пулю белым кругом с центром в rect.x / rect.y.
-                float diameter = Math.Max(2, b.Body.W * scale);
-                GUI.DrawTexture(new Rect(ox + b.Body.X * scale - diameter / 2, oy + b.Body.Y * scale - diameter / 2, diameter, diameter), BulletTexture());
-            }
-            var tankRect = new Rect(ox + world.Tank.X * scale, oy + world.Tank.Y * scale, Math.Max(2, world.Tank.W * scale), Math.Max(2, world.Tank.H * scale));
-            var tankTexture = TankTexture(world.TankSprite);
-            if (tankTexture == null) draw(world.Tank, new Color(0.43f, 0.66f, 0.96f));
-            else RotatedTexture(tankTexture, tankRect, world.Direction == TankEnvironment.UpAction ? 0 : world.Direction == TankEnvironment.DownAction ? 180 : world.Direction == TankEnvironment.LeftAction ? 90 : -90);
+            var arena = PixelRect(ox, oy, ox + world.Width * scale, oy + world.Height * scale); Paint(arena, new Color(1f, 184f / 255f, 74f / 255f));
+            // Соседние блоки должны иметь общую пиксельную границу без просвечивающих швов.
+            Action<Box, Color> draw = (b, c) => Paint(PixelRect(ox + b.X * scale, oy + b.Y * scale, ox + (b.X + b.W) * scale, oy + (b.Y + b.H) * scale), c);
             if (showSensors && world.LidarRays != null)
             {
                 foreach (var ray in world.LidarRays)
@@ -419,9 +473,21 @@ namespace TanksAI.Runtime
                     Vector2 start = new Vector2(ox + ray.StartX * scale, oy + ray.StartY * scale);
                     Vector2 end = new Vector2(ox + ray.EndX * scale, oy + ray.EndY * scale);
                     Line(start, end, new Color(63f / 255f, 1f, 82f / 255f), 2);
-                    Paint(new Rect(end.x - 2, end.y - 2, 4, 4), Color.white);
                 }
             }
+            foreach (var w in world.Walls) draw(w, new Color(1f, 10f / 255f, 0));
+            foreach (var t in world.Targets) draw(t, new Color(0, 146f / 255f, 0));
+            foreach (var b in world.Bullets)
+            {
+                // pygame рисует пулю белым кругом с центром в rect.x / rect.y.
+                float diameter = Math.Max(2, b.Body.W * scale);
+                float cx = ox + b.Body.X * scale, cy = oy + b.Body.Y * scale;
+                GUI.DrawTexture(PixelRect(cx - diameter / 2, cy - diameter / 2, cx + diameter / 2, cy + diameter / 2), BulletTexture());
+            }
+            var tankRect = PixelRect(ox + world.Tank.X * scale, oy + world.Tank.Y * scale, ox + (world.Tank.X + world.Tank.W) * scale, oy + (world.Tank.Y + world.Tank.H) * scale);
+            var tankTexture = TankTexture(world.TankSprite, world.Direction);
+            if (tankTexture == null) draw(world.Tank, new Color(0.43f, 0.66f, 0.96f));
+            else GUI.DrawTexture(tankRect, tankTexture, ScaleMode.StretchToFill, true);
         }
         private ExperimentSettings cachedViewSettings;
         private void DrawCurve(Rect rect)
@@ -473,6 +539,7 @@ namespace TanksAI.Runtime
             if (preview) editorWorld = new TankEnvironment(draft, draft.Seed).Snapshot();
         }
         internal void SmokeShowSensors() { renderWorld = true; showSensors = true; }
+        internal void SmokeFocus(bool value) { focusWorld = value; }
         internal void SmokeCreateAndStart()
         { selectedExperiment = repository.CreateExperiment(draft); seedText = draft.Seed.ToString(); stepsText = "0"; Refresh(); Launch(draft.Seed, null); }
         internal void SmokePage(int target) { page = target; editorScroll = runScroll = analysisScroll = storageScroll = Vector2.zero; Safe(Refresh); }

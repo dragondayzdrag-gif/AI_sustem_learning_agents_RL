@@ -12,7 +12,7 @@ namespace TanksAI.Runtime
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Boot()
         {
-            if (FindFirstObjectByType<RuntimeBootstrap>() != null) return;
+            if (FindAnyObjectByType<RuntimeBootstrap>() != null) return;
             var root = new GameObject("TanksAI"); DontDestroyOnLoad(root); root.AddComponent<RuntimeBootstrap>();
         }
         private void Start()
