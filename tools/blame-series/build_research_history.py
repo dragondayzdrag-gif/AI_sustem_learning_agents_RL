@@ -9,6 +9,8 @@ import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from scientist_review import verified_reviews
+
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -39,6 +41,8 @@ def csv_rows(path):
 
 def paper_key(item):
     url = urlsplit(item["url"])
+    if url.hostname == "proceedings.mlr.press" and url.path == "/v119/mei20b.html":
+        return "2005.06392"
     if url.hostname in ("arxiv.org", "www.arxiv.org") and url.path.startswith("/abs/"):
         return re.sub(r"v\d+$", "", url.path[5:])
     return item["id"]
@@ -175,6 +179,8 @@ def render(data):
         line = f"**{r['number']:03} · {r['method']}**. {sources}. {effect(r)} {takeaway(r)}"
         lines += [line, ""]
         context += [line, ""]
+        if r["forecast"]:
+            context += [f"Исходная гипотеза {r['number']:03}. {r['forecast']}", ""]
     lines += ["## Источники", ""]
     for key, paper in sorted(papers.items(), key=lambda e:e[1]["title"].casefold()):
         apps = paper["appearances"]
@@ -209,6 +215,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("series", type=Path)
     parser.add_argument("docs", type=Path)
+    parser.add_argument("--evidence-only", action="store_true",
+                        help="Сохранить данные для аудита без выпуска контекста следующего опыта")
     args = parser.parse_args()
     data = collect(args.series, read_json(Path(__file__).with_name("paper-notes.json")))
     if not data["rounds"]:
@@ -217,6 +225,17 @@ def main():
     machine = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     publish(args.docs / "research-evidence.json", machine)
     publish(args.docs / "literature.md", literature)
+    if args.evidence_only:
+        return
+    reviews = verified_reviews(args.series)
+    if reviews:
+        sections = ["", "## Выводы о работе исследователя", ""]
+        for review in reviews:
+            sections.append(f"Разбор всей истории по эксперимент {review['through']}.")
+            sections.extend(review[key] for key in ("finding", "change", "validation", "follow_up"))
+            sections.extend(item["path"] for item in review["outputs"].values())
+            sections.append("")
+        context += "\n".join(sections)
     target = args.series / "knowledge"
     sha = hashlib.sha256(context.encode("utf-8")).hexdigest()
     publish(target / "snapshots" / (sha + ".md"), context)
