@@ -57,10 +57,14 @@ namespace TanksAI.Core
                 if ((File.Exists(current) || Directory.Exists(current)) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0) throw new IOException("Для БД используйте обычный локальный путь без symlink/junction.");
             return absolute;
         }
-        public SqliteDatabase(string path)
+        public SqliteDatabase(string path) : this(path, false) { }
+        public SqliteDatabase(string path, bool readOnly)
         {
-            Path = WritablePath(path); Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path));
-            int rc = sqlite3_open_v2(Utf8(Path), out db, 0x00000002 | 0x00000004 | 0x00000040 | 0x00010000, IntPtr.Zero);
+            Path = WritablePath(path);
+            if (!readOnly) Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path));
+            const int readOnlyFlag = 1, readWrite = 2, create = 4, uri = 0x40, fullMutex = 0x10000;
+            int access = readOnly ? readOnlyFlag : readWrite | create;
+            int rc = sqlite3_open_v2(Utf8(Path), out db, access | uri | fullMutex, IntPtr.Zero);
             if (rc != 0) { string error = db == IntPtr.Zero ? "SQLite open failed" : Text(sqlite3_errmsg(db)); Dispose(); throw new IOException(error); }
             Check(sqlite3_busy_timeout(db, 10000));
         }

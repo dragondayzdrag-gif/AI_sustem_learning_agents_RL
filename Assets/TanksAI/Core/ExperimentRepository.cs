@@ -14,17 +14,23 @@ namespace TanksAI.Core
         public readonly SqliteDatabase Database;
         public string Path { get { return Database.Path; } }
         public static string Utc { get { return DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture); } }
-        public ExperimentRepository(string path)
+        public ExperimentRepository(string path) : this(path, false) { }
+        public ExperimentRepository(string path, bool readOnly)
         {
-            Database = new SqliteDatabase(path);
+            Database = new SqliteDatabase(path, readOnly);
             try
             {
-                int version = Convert.ToInt32(Database.Scalar("PRAGMA user_version"));
-                if (version != 0 && version != SchemaVersion) throw new InvalidDataException("Неподдерживаемая версия БД: " + version);
-                if (version == 0 && Convert.ToInt64(Database.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")) > 0) throw new InvalidDataException("Этот файл не является базой tanksAI.");
-                Database.Execute("PRAGMA foreign_keys=ON"); Database.Execute("PRAGMA journal_mode=WAL"); Database.Execute("PRAGMA synchronous=FULL");
+                if (readOnly)
+                {
+                    RequireSchema(Convert.ToInt32(Database.Scalar("PRAGMA user_version")));
+                    return;
+                }
+                Database.Execute("PRAGMA foreign_keys=ON"); Database.Execute("PRAGMA synchronous=FULL");
                 Database.Transaction(() =>
                 {
+                    int version = Convert.ToInt32(Database.Scalar("PRAGMA user_version"));
+                    if (version != 0) RequireSchema(version);
+                    if (version == 0 && Convert.ToInt64(Database.Scalar("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")) > 0) throw new InvalidDataException("Этот файл не является базой tanksAI.");
                     Database.Execute("CREATE TABLE IF NOT EXISTS experiments(id TEXT PRIMARY KEY, name TEXT NOT NULL, notes TEXT NOT NULL, created_utc TEXT NOT NULL, settings_json TEXT NOT NULL, settings_hash TEXT NOT NULL)");
                     Database.Execute("CREATE TABLE IF NOT EXISTS parameters(experiment_id TEXT NOT NULL REFERENCES experiments(id), name TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(experiment_id,name))");
                     Database.Execute("CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, experiment_id TEXT NOT NULL REFERENCES experiments(id), seed INTEGER NOT NULL, status TEXT NOT NULL, started_utc TEXT NOT NULL, ended_utc TEXT, heartbeat_utc TEXT NOT NULL, host TEXT NOT NULL, runtime TEXT NOT NULL, code_version TEXT NOT NULL, parent_run_id TEXT REFERENCES runs(id), parent_checkpoint_id TEXT, steps INTEGER NOT NULL DEFAULT 0, error TEXT)");
@@ -37,23 +43,56 @@ namespace TanksAI.Core
                     Database.Execute("CREATE INDEX IF NOT EXISTS runs_experiment ON runs(experiment_id,started_utc)");
                     Database.Execute("PRAGMA user_version=1");
                 });
+                Database.Execute("PRAGMA journal_mode=WAL");
             }
             catch { Database.Dispose(); throw; }
+        }
+        private static void RequireSchema(int version)
+        {
+            if (version != SchemaVersion) throw new InvalidDataException("Неподдерживаемая версия БД: " + version);
         }
         public static string Hash(byte[] bytes) { using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").ToLowerInvariant(); }
         public string CreateExperiment(ExperimentSettings settings)
         {
-            settings.RequireValid(); var probe = new TankEnvironment(settings, settings.Seed); // Detect invalid layouts before saving.
-            string id = Guid.NewGuid().ToString("N"), json = settings.ToJson();
+            return SaveExperiment(settings, false, out _);
+        }
+        public string GetOrCreateExperiment(ExperimentSettings settings, out bool created)
+        {
+            return SaveExperiment(settings, true, out created);
+        }
+        private string SaveExperiment(ExperimentSettings settings, bool reuseIdentical, out bool created)
+        {
+            settings.RequireValid();
+            new TankEnvironment(settings, settings.Seed);
+            string json = settings.ToJson(), hash = Hash(Encoding.UTF8.GetBytes(json));
+            string id = null;
+            bool inserted = false;
             Database.Transaction(() =>
             {
-                Database.Execute("INSERT INTO experiments VALUES(?,?,?,?,?,?)", id, settings.Name, settings.Notes ?? "", Utc, json, Hash(Encoding.UTF8.GetBytes(json)));
+                if (reuseIdentical)
+                {
+                    // Полные снимки совпадают побайтно. В снимке из старой БД могут отсутствовать новые поля.
+                    id = Database.Scalar("SELECT id FROM experiments WHERE settings_hash=? AND settings_json=? ORDER BY created_utc,id LIMIT 1", hash, json) as string;
+                    if (id != null) return;
+                    var candidates = Database.Query("SELECT id FROM experiments WHERE name=? ORDER BY created_utc,id", settings.Name);
+                    foreach (var candidate in candidates)
+                    {
+                        string candidateId = (string)candidate["id"];
+                        if (LoadExperiment(candidateId).ToJson() != json) continue;
+                        id = candidateId;
+                        return;
+                    }
+                }
+                id = Guid.NewGuid().ToString("N");
+                Database.Execute("INSERT INTO experiments VALUES(?,?,?,?,?,?)", id, settings.Name, settings.Notes ?? "", Utc, json, hash);
                 foreach (var f in ExperimentSettings.Fields)
                 {
                     object value = f.GetValue(settings); string text = value is int[] array ? string.Join(",", array) : Convert.ToString(value, CultureInfo.InvariantCulture);
                     Database.Execute("INSERT INTO parameters VALUES(?,?,?)", id, f.Name, text ?? "");
                 }
+                inserted = true;
             });
+            created = inserted;
             return id;
         }
         public ExperimentSettings LoadExperiment(string id)

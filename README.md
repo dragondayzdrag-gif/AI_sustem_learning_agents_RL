@@ -26,6 +26,37 @@
 
 ## Эксперименты и анализ
 
+### Локальный мост для Codex
+
+Из корня проекта [скрипт моста](scripts/bridge.ps1) позволяет создать эксперимент по JSON-профилю, запустить обучение и прочитать результаты в той же SQLite, которую по умолчанию открывает Unity Editor (`data/tanksai.db`). Открытый интерфейс обновляет список экспериментов и запусков примерно каждые три секунды. Поле `--db` позволяет явно выбрать другую базу, в том числе базу готового плеера.
+
+```powershell
+.\scripts\bridge.ps1 list
+$profile = .\scripts\bridge.ps1 create --profile .\docs\profiles\lidar-hard.json | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0) { throw 'Ошибка создания профиля' }
+foreach ($seed in 42, 43, 44) {
+    .\scripts\bridge.ps1 train --experiment $profile.experiment_id --seed $seed --steps 250000
+    if ($LASTEXITCODE -ne 0) { throw "Ошибка запуска для seed $seed" }
+}
+```
+
+Повторный `create` для того же профиля возвращает сохранённый идентификатор. Каждый вызов `train` начинает отдельный запуск с нуля и выдаёт строки JSON о ходе обучения. Во втором терминале можно прочитать состояние последнего запуска.
+
+```powershell
+$all = .\scripts\bridge.ps1 list | ConvertFrom-Json
+$lidar = $all.experiments | Where-Object name -eq 'Лидар · семь стен · эпизод 100' | Select-Object -First 1
+$history = .\scripts\bridge.ps1 runs --experiment $lidar.experiment_id | ConvertFrom-Json
+if ($history.runs.Count -gt 0) {
+    .\scripts\bridge.ps1 status --run $history.runs[0].run_id
+}
+```
+
+В ответе `status` поле `evaluation.mean_score` показывает среднее число захватов в последней оценке. Рядом указаны её шаг и число эпизодов. Контрольная точка доступна в Unity на странице «Эксперименты». Команда `.\scripts\test-bridge.ps1` проверяет весь цикл на временной базе.
+
+Чтобы остановить запущенное через мост обучение, скопируйте `run_id` нужной строки из `runs` и передайте его команде `.\scripts\bridge.ps1 stop --run <run_id>`. Ответ `stop_requested: true` подтверждает получение запроса. Проверьте готовность через `status --run <run_id>`. У штатно остановленного запуска `status` равен `stopped`, время `ended_utc` заполнено и `checkpoint.step` совпадает с `steps`. В Unity из этой точки можно продолжить обучение.
+
+### Результаты обучения
+
 Почему жадная политика застревает, сколько целей собирает случайное управление и как проверить следующий вариант DQN — в [разборе «hard_test — копия 14»](docs/EXPERIMENT_2026-11-24.md).
 
 Для этой карты доступен [профиль DQN с лидаром](docs/LIDAR_PROFILE.md) с настройками из формы Unity и результатами сравнения на трёх seed обучения.
