@@ -1,0 +1,12 @@
+{
+  "archive": "artifacts/blame-release/navigation-loop-20261126/round-008/round-008-dataset.zip",
+  "payload_files": 421,
+  "archive_bytes": 47639752,
+  "sha256": "bb9da7f922acd1f677d9d926d2d0d19bc2b6fd7f05717900b1e9d0f760e67c81",
+  "campaign_snapshot_sha256": "618d0ee7cc7e8c420319d3be889f428d6a6911e736cfa33a4a8d4aea7b6d2125",
+  "checks": [
+    "CRC32 for all members",
+    "SHA-256 for every payload",
+    "snapshot matches 18 holdout model receipts"
+  ]
+}

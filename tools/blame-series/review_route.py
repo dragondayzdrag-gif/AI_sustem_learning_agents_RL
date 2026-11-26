@@ -42,7 +42,9 @@ def read_replay(folder, label, phase, map_name, seed):
 
 
 def draw(folder, labels, titles, output, phase, map_name, seed):
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.9), facecolor="white")
+    if len(labels) < 2 or len(labels) != len(titles):
+        raise ValueError("Каждой сравниваемой модели нужен свой заголовок.")
+    fig, axes = plt.subplots(1, len(labels), figsize=(5.75 * len(labels), 4.9), facecolor="white")
     reference = None
     for ax, label, title in zip(axes, labels, titles):
         settings, walls, points, scores = read_replay(folder, label, phase, map_name, seed)
@@ -85,8 +87,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results",type=Path)
     parser.add_argument("output",type=Path)
-    parser.add_argument("--models",nargs=2,required=True)
-    parser.add_argument("--titles",nargs=2,required=True)
+    parser.add_argument("--models", nargs="+", required=True)
+    parser.add_argument("--titles", nargs="+", required=True)
     parser.add_argument("--phase",default="selection")
     parser.add_argument("--map",default="saved-four")
     parser.add_argument("--seed",type=int,default=23017)
