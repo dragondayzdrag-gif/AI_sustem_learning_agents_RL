@@ -18,7 +18,9 @@ namespace TanksAI.Core
     public sealed class TrainingSession
     {
         private const int MetricInterval = 1000;
-        private volatile bool stop, paused, saveRequested, evaluateRequested, watchPolicy;
+        private enum PreviewMode { Off, Playing, Paused }
+        private volatile PreviewMode previewMode;
+        private volatile bool stop, paused, saveRequested, evaluateRequested;
         private readonly object snapshotLock = new object();
         private SessionSnapshot snapshot = new SessionSnapshot { Status = "starting" };
         private Task task;
@@ -26,17 +28,27 @@ namespace TanksAI.Core
         public Task Completion { get { return task ?? Task.CompletedTask; } }
         public SessionSnapshot Snapshot { get { lock (snapshotLock) return snapshot; } }
         public bool Paused { get { return paused; } }
-        public bool Watching { get { return watchPolicy; } }
+        public bool Watching { get { return previewMode != PreviewMode.Off; } }
+        public bool PreviewPaused { get { return previewMode == PreviewMode.Paused; } }
         public void Stop() { stop = true; }
-        public void Pause(bool value) { paused = value; if (!value) watchPolicy = false; }
-        public void Watch(bool value) { watchPolicy = value; if (value) paused = true; }
+        public void Pause(bool value) { if (!value) previewMode = PreviewMode.Off; paused = value; }
+        public void Watch(bool value)
+        {
+            if (value) paused = true;
+            previewMode = value ? PreviewMode.Playing : PreviewMode.Off;
+        }
+        public void PausePreview(bool value)
+        {
+            if (Watching) previewMode = value ? PreviewMode.Paused : PreviewMode.Playing;
+        }
         public void Save() { saveRequested = true; }
         public void Evaluate() { evaluateRequested = true; }
         public void Start(string dbPath, string experimentId, string checkpointId = null, int? seed = null, long additionalSteps = 0, string codeVersion = "development")
         {
             if (IsRunning) throw new InvalidOperationException("Обучение уже запущено.");
             if (additionalSteps < 0 || additionalSteps > 1000000000) throw new ArgumentOutOfRangeException(nameof(additionalSteps));
-            stop = paused = saveRequested = evaluateRequested = watchPolicy = false;
+            stop = paused = saveRequested = evaluateRequested = false;
+            previewMode = PreviewMode.Off;
             lock (snapshotLock) snapshot = new SessionSnapshot { Status = "starting" };
             task = Task.Run(() => Run(dbPath, experimentId, checkpointId, seed, additionalSteps, codeVersion));
         }
@@ -49,7 +61,7 @@ namespace TanksAI.Core
             TankEnvironment preview = null; QNetwork previewNetwork = null; float[] previewState = null; RandomSource previewRng = null; WorldSnapshot previewWorld = null;
             Action publish = () =>
             {
-                lock (snapshotLock) snapshot = new SessionSnapshot { RunId = runId, Status = status, Steps = engine?.Steps ?? 0, BudgetEnd = budgetEnd, Episodes = engine?.Episodes ?? 0, Updates = engine?.Online.Updates ?? 0, StepsPerSecond = rate, Loss = engine?.LastLoss ?? 0, Epsilon = engine?.Epsilon ?? 0, ReplayCount = engine?.Replay.Count ?? 0, EvaluationReturn = evalReturn, World = watchPolicy && previewWorld != null ? previewWorld : engine?.Snapshot() };
+                lock (snapshotLock) snapshot = new SessionSnapshot { RunId = runId, Status = status, Steps = engine?.Steps ?? 0, BudgetEnd = budgetEnd, Episodes = engine?.Episodes ?? 0, Updates = engine?.Online.Updates ?? 0, StepsPerSecond = rate, Loss = engine?.LastLoss ?? 0, Epsilon = engine?.Epsilon ?? 0, ReplayCount = engine?.Replay.Count ?? 0, EvaluationReturn = evalReturn, World = Watching && previewWorld != null ? previewWorld : engine?.Snapshot() };
             };
             try
             {
@@ -76,14 +88,19 @@ namespace TanksAI.Core
                     if (paused != wasPaused) { repo.Event(runId, paused ? "paused" : "resumed", "UI"); wasPaused = paused; }
                     status = paused ? "paused" : "running";
                     if (!paused) { engine.Step(); preview = null; previewWorld = null; }
-                    else if (watchPolicy)
+                    else if (previewMode == PreviewMode.Playing)
                     {
                         if (preview == null)
                         {
                             previewRng = new RandomSource(engine.Settings.EvaluationSeed); preview = new TankEnvironment(engine.Settings, engine.Settings.EvaluationSeed);
                             previewNetwork = new QNetwork(engine.Settings, previewRng); previewNetwork.CopyWeightsFrom(engine.Online); previewNetwork.ResetNoise(previewRng, false); previewState = new float[engine.Settings.ObservationSize];
                         }
-                        preview.Observe(previewState); var outcome = preview.Step(QNetwork.ArgMax(previewNetwork.Forward(previewState))); previewWorld = preview.Snapshot(); if (outcome.Done) preview.Reset(); Thread.Sleep(33);
+                        preview.Observe(previewState);
+                        int action = QNetwork.ArgMax(previewNetwork.Forward(previewState));
+                        var outcome = preview.StepDemonstration(action);
+                        previewWorld = preview.Snapshot();
+                        if (outcome.Terminated) { publish(); preview.Reset(); }
+                        Thread.Sleep(33);
                     }
                     else Thread.Sleep(10);
                     if (evaluateRequested || (!paused && engine.EvaluationDue))

@@ -73,14 +73,26 @@ namespace TanksAI.Core
         public bool Step()
         {
             if (Done) return false;
+            Advance(demonstration: false);
+            return true;
+        }
+
+        public void AdvanceDemonstration()
+        {
+            // Итог завершённой сцены остаётся виден до следующего хода.
+            if (Done) NextSeed();
+            Advance(demonstration: true);
+        }
+
+        private void Advance(bool demonstration)
+        {
             environment.Observe(observation);
             int action = arenaRules.MapAction(QNetwork.ArgMax(network.Forward(observation)));
-            var outcome = environment.Step(action);
+            var outcome = demonstration ? environment.StepDemonstration(action) : environment.Step(action);
             LastAction = action;
             Return += outcome.Reward;
             Done = outcome.Done;
             Terminated = outcome.Terminated;
-            return true;
         }
 
         public void Repeat() { Start(Seed); }

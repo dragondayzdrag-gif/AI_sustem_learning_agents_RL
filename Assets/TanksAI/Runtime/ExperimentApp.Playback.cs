@@ -16,8 +16,9 @@ namespace TanksAI.Runtime
         private static readonly string[] PlaybackActions = { "Влево", "Вправо", "Вверх", "Вниз", "Выстрел" };
 
         private int checkpointPage, playbackRate = 12;
-        private bool playbackOpen, playbackPaused, playbackSensors;
+        private bool playbackOpen, playbackPaused, playbackSensors, playbackDemonstration;
         private float playbackCredit;
+        private Vector2 playbackScroll;
         private string playbackName, playbackRunId, playbackTrainingSeed, playbackError;
         private CancellationTokenSource playbackCancellation;
         private Task<CheckpointPlayback> playbackLoad;
@@ -84,6 +85,8 @@ namespace TanksAI.Runtime
             playbackOpen = true;
             playbackPaused = false;
             playbackSensors = true;
+            playbackDemonstration = true;
+            playbackScroll = Vector2.zero;
             playbackCredit = 0;
             if (checkpointId == null)
             {
@@ -139,13 +142,16 @@ namespace TanksAI.Runtime
                     playbackWorld = playback.Snapshot();
                     return;
                 }
-                if (playback == null || playbackPaused || playback.Done) return;
+                if (playback == null || playbackPaused || (!playbackDemonstration && playback.Done)) return;
                 // После задержки кадра проигрываем лишь короткую пачку, чтобы управление оставалось отзывчивым.
                 playbackCredit = Math.Min(4f, playbackCredit + Time.unscaledDeltaTime * playbackRate);
                 int steps = (int)playbackCredit;
                 if (steps == 0) return;
                 playbackCredit -= steps;
-                for (int i = 0; i < steps && !playback.Done; i++) playback.Step();
+                for (int i = 0; i < steps && (playbackDemonstration || !playback.Done); i++)
+                {
+                    if (playbackDemonstration) playback.AdvanceDemonstration(); else playback.Step();
+                }
                 playbackWorld = playback.Snapshot();
             }
             catch (Exception error) { FailPlayback(error); }
@@ -166,10 +172,28 @@ namespace TanksAI.Runtime
 
         private void StepPlayback()
         {
-            if (playback == null || playback.Done) return;
+            if (playback == null || (!playbackDemonstration && playback.Done)) return;
             PausePlayback(true);
-            try { playback.Step(); playbackWorld = playback.Snapshot(); }
+            try
+            {
+                if (playbackDemonstration) playback.AdvanceDemonstration(); else playback.Step();
+                playbackWorld = playback.Snapshot();
+            }
             catch (Exception error) { FailPlayback(error); }
+        }
+
+        private void SetPlaybackDemonstration(bool enabled)
+        {
+            if (playbackDemonstration == enabled) return;
+            playbackDemonstration = enabled;
+            RestartPlayback(false);
+        }
+
+        private void SetPlaybackRate(int rate)
+        {
+            if (!PlaybackRates.Contains(rate)) return;
+            playbackRate = rate;
+            playbackCredit = 0;
         }
 
         private void RestartPlayback(bool nextSeed)
@@ -210,19 +234,30 @@ namespace TanksAI.Runtime
             float sidebarX = uiWidth - sidebar - 16;
             Paint(new Rect(sidebarX, area.y, sidebar, area.height), panel);
             GUILayout.BeginArea(new Rect(sidebarX + 16, area.y + 14, sidebar - 32, area.height - 24));
+            playbackScroll = GUILayout.BeginScrollView(playbackScroll);
             var episode = playback;
-            GUILayout.Label(episode.Done ? "Эпизод завершён" : playbackPaused ? "Пауза" : "Модель играет", headingStyle);
+            GUILayout.Label(episode.Done && !playbackDemonstration ? "Эпизод завершён" : playbackPaused ? "Пауза" : "Модель играет", headingStyle);
             GUILayout.Label("Жадная политика", mutedStyle);
+            GUILayout.Space(8);
+            GUILayout.Label("Режим просмотра", mutedStyle);
+            GUILayout.BeginHorizontal();
+            GUI.backgroundColor = playbackDemonstration ? accent : Color.white;
+            if (Button("Демонстрация")) SetPlaybackDemonstration(true);
+            GUI.backgroundColor = !playbackDemonstration ? accent : Color.white;
+            if (Button("Оценка")) SetPlaybackDemonstration(false);
+            GUI.backgroundColor = Color.white;
+            GUILayout.EndHorizontal();
+            GUILayout.Label(playbackDemonstration ? "Непрерывный просмотр" : "Оценочный эпизод", mutedStyle);
             GUILayout.Space(12);
             PlaybackValue("Seed расстановки", episode.Seed.ToString());
-            PlaybackValue("Шаг эпизода", $"{episode.Steps:N0} / {episode.StepLimit:N0}");
+            PlaybackValue("Шаг эпизода", playbackDemonstration ? $"{episode.Steps:N0}" : $"{episode.Steps:N0} / {episode.StepLimit:N0}");
             PlaybackValue("Счёт · захваты", episode.Score.ToString("N0"));
             PlaybackValue("Сумма наград", episode.Return.ToString("0.###"));
             PlaybackValue("Действие", episode.LastAction.HasValue ? PlaybackActions[episode.LastAction.Value] : "—");
             if (episode.Done) GUILayout.Label(episode.Terminated ? "Цель захвачена" : "Достигнут лимит шагов", textStyle);
             GUILayout.Space(16);
             GUILayout.BeginHorizontal();
-            GUI.enabled = !episode.Done;
+            GUI.enabled = playbackDemonstration || !episode.Done;
             if (Button(playbackPaused ? "Продолжить" : "Пауза", GUILayout.Height(38))) PausePlayback(!playbackPaused);
             if (Button("Один шаг", GUILayout.Height(38))) StepPlayback();
             GUI.enabled = true; GUILayout.EndHorizontal();
@@ -231,7 +266,7 @@ namespace TanksAI.Runtime
             foreach (int rate in PlaybackRates)
             {
                 GUI.backgroundColor = playbackRate == rate ? accent : Color.white;
-                if (Button(rate.ToString())) { playbackRate = rate; playbackCredit = 0; }
+                if (Button(rate.ToString())) SetPlaybackRate(rate);
             }
             GUI.backgroundColor = Color.white; GUILayout.EndHorizontal();
             GUILayout.Space(16);
@@ -242,6 +277,7 @@ namespace TanksAI.Runtime
                 GUILayout.Space(8);
                 if (Button(playbackSensors ? "Скрыть лидары" : "Показать лидары")) playbackSensors = !playbackSensors;
             }
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
 
@@ -266,6 +302,9 @@ namespace TanksAI.Runtime
         }
         internal CheckpointPlayback SmokePlayback => playback;
         internal string SmokePlaybackError => playbackError;
+        internal void SmokePlaybackDemonstration(bool enabled) { SetPlaybackDemonstration(enabled); }
+        internal bool SmokePlaybackIsDemonstration => playbackDemonstration;
+        internal void SmokePlaybackRate(int rate) { SetPlaybackRate(rate); }
         internal void SmokePausePlayback(bool paused) { PausePlayback(paused); }
         internal void SmokeStepPlayback() { StepPlayback(); }
         internal void SmokeRepeatPlayback() { RestartPlayback(false); }

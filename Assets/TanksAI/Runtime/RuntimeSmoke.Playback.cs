@@ -21,6 +21,10 @@ namespace TanksAI.Runtime
                 ui.SmokeOpenPlayback(runId);
                 yield return WaitForModel(ui);
                 if (ui.SmokePlayback == null) yield break;
+                if (!ui.SmokePlaybackIsDemonstration) Debug.LogError("Просмотр сохранения должен открываться в режиме демонстрации.");
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "--smoke-continuous") >= 0)
+                    yield return CheckContinuousPlayback(ui);
+                ui.SmokePlaybackDemonstration(false);
                 ui.SmokePausePlayback(true);
                 ui.SmokeRepeatPlayback();
                 ui.SmokePausePlayback(true);
@@ -70,10 +74,43 @@ namespace TanksAI.Runtime
                     ui.SmokeOpenPlayback(runId, (string)older["id"]);
                     yield return WaitForModel(ui);
                     if (ui.SmokePlayback == null || ui.SmokePlayback.CheckpointStep != (long)older["step"]) Debug.LogError("Не удалось посмотреть выбранную раннюю модель.");
+                    if (!ui.SmokePlaybackIsDemonstration) Debug.LogError("Новое сохранение должно открываться в непрерывном режиме.");
                     ui.SmokeClosePlayback();
                 }
                 yield return Capture("04-model-library");
             }
+        }
+
+        private IEnumerator CheckContinuousPlayback(ExperimentApp ui)
+        {
+            var model = ui.SmokePlayback;
+            if (model.StepLimit > 500) { Debug.LogError("Для проверки автопоказа нужна расстановка с лимитом до 500 шагов и без завершения при захвате."); yield break; }
+            int seed = model.Seed, threshold = model.StepLimit * 3 + 1;
+            ui.SmokePlaybackRate(60);
+            float deadline = Time.realtimeSinceStartup + 45;
+            while (model.Steps < threshold && model.Seed == seed && !model.Done && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            if (model.Steps < threshold || model.Seed != seed || model.Done) { Debug.LogError("Демонстрация остановилась или сбросила расстановку на учебном лимите."); yield break; }
+            ui.SmokePausePlayback(true);
+            int pausedAt = model.Steps;
+            var frozen = model.Snapshot();
+            float reward = model.Return;
+            yield return Capture("05-continuous-paused");
+            yield return new WaitForSecondsRealtime(0.35f);
+            if (model.Steps != pausedAt || model.Return != reward || !model.Snapshot().Tank.Equals(frozen.Tank))
+                Debug.LogError("После паузы арена продолжила движение.");
+            ui.SmokeStepPlayback();
+            if (model.Steps != pausedAt + 1) Debug.LogError("Одиночный ход в демонстрации не продвинул ровно один шаг.");
+            ui.SmokePausePlayback(false);
+            deadline = Time.realtimeSinceStartup + 5;
+            while (model.Steps < pausedAt + 5 && Time.realtimeSinceStartup < deadline) yield return null;
+            if (model.Steps < pausedAt + 5 || model.Seed != seed) Debug.LogError("Демонстрация не продолжилась с прежней расстановки.");
+            yield return Capture("06-continuous-playing");
+            ui.SmokePausePlayback(true);
+            ui.SmokePlaybackDemonstration(false);
+            yield return new WaitForSecondsRealtime(0.25f);
+            if (model.Steps != 0 || model.Seed != seed) Debug.LogError("При смене режима потеряна пауза или стартовая расстановка.");
+            Debug.Log($"TANKSAI_CONTINUOUS_PLAYBACK: seed={seed}, episode_limit={model.StepLimit}, paused_at={pausedAt}, resumed=true");
         }
 
         private IEnumerator WaitForModel(ExperimentApp ui)

@@ -332,7 +332,7 @@ namespace TanksAI.Runtime
             GUILayout.Label($"LOSS\n{state.Loss:F5}", textStyle); GUILayout.Label($"EPSILON\n{state.Epsilon:F3}", textStyle);
             GUILayout.Label($"ОЦЕНКА\n{state.EvaluationReturn:F3}", textStyle); GUILayout.EndHorizontal(); GUILayout.Space(12);
             GUILayout.BeginHorizontal(); GUI.enabled = Busy;
-            if (Button(session.Paused ? "Продолжить" : "Пауза")) session.Pause(!session.Paused);
+            DrawSessionPause();
             if (Button(session.Watching ? "Завершить просмотр" : "Эксплуатация")) session.Watch(!session.Watching);
             if (Button("Оценить")) session.Evaluate(); if (Button("Checkpoint")) session.Save();
             if (Button("Остановить и сохранить")) { seedQueue.Clear(); session.Stop(); }
@@ -348,10 +348,25 @@ namespace TanksAI.Runtime
             GUILayout.EndHorizontal();
             if (renderWorld && state.World != null) DrawWorld(GUILayoutUtility.GetRect(500, Math.Max(260, uiHeight - 385), GUILayout.ExpandWidth(true)), state.World);
             GUILayout.Label($"Эпизоды: {state.Episodes:N0}  ·  Обновления: {state.Updates:N0}  ·  Replay: {state.ReplayCount:N0}", mutedStyle);
-            if (session.Watching) GUILayout.Label("Просмотр жадной политики: обучение на паузе, состояние тренировочных сред сохранено.", mutedStyle);
+            if (session.Watching) GUILayout.Label(PreviewStatus(state), textStyle);
             if (state.Error != null) GUILayout.TextArea(state.Error, fieldStyle);
             if (state.RunId != null && Button("Открыть результаты")) Safe(() => { selectedRun = state.RunId; selectedExperiment = repository.RunExperiment(selectedRun); Refresh(); page = 3; });
         }
+        private void DrawSessionPause(params GUILayoutOption[] options)
+        {
+            bool watching = session.Watching;
+            bool paused = watching ? session.PreviewPaused : session.Paused;
+            if (!Button(paused ? "Продолжить" : "Пауза", options)) return;
+            if (watching) session.PausePreview(!paused);
+            else session.Pause(!paused);
+        }
+
+        private string PreviewStatus(SessionSnapshot state)
+        {
+            string mode = session.PreviewPaused ? "Демонстрация на паузе" : "Демонстрация";
+            return $"{mode} · шаг {state.World?.EpisodeSteps ?? 0:N0} · захваты {state.World?.Score ?? 0:N0} · обучение на паузе";
+        }
+
         private void TrainingFocus()
         {
             var state = session.Snapshot;
@@ -359,7 +374,7 @@ namespace TanksAI.Runtime
             GUILayout.BeginArea(new Rect(16, 11, uiWidth - 32, 46)); GUILayout.BeginHorizontal();
             if (Button("К панели", GUILayout.Width(108), GUILayout.Height(42))) focusWorld = false;
             GUI.enabled = Busy;
-            if (Button(session.Paused ? "Продолжить" : "Пауза", GUILayout.Width(124), GUILayout.Height(42))) session.Pause(!session.Paused);
+            DrawSessionPause(GUILayout.Width(124), GUILayout.Height(42));
             if (Button(session.Watching ? "Стоп просмотр" : "Эксплуатация", GUILayout.Width(140), GUILayout.Height(42))) session.Watch(!session.Watching);
             if (Button("Оценить", GUILayout.Width(95), GUILayout.Height(42))) session.Evaluate();
             if (Button("Checkpoint", GUILayout.Width(120), GUILayout.Height(42))) session.Save();
@@ -371,7 +386,7 @@ namespace TanksAI.Runtime
             if (state.World != null) DrawWorld(new Rect(12, 72, uiWidth - 24, uiHeight - 128), state.World);
             else GUI.Label(new Rect(24, 96, uiWidth - 48, 30), "Среда готовится…", headingStyle);
             Paint(new Rect(0, uiHeight - 48, uiWidth, 48), panel);
-            GUI.Label(new Rect(18, uiHeight - 44, uiWidth - 36, 22), $"{state.Status} · запуск {Short(state.RunId)} · шаги {state.Steps:N0}/{state.BudgetEnd:N0} · {state.StepsPerSecond:N0} шагов/с", textStyle);
+            GUI.Label(new Rect(18, uiHeight - 44, uiWidth - 36, 22), session.Watching ? PreviewStatus(state) : $"{state.Status} · запуск {Short(state.RunId)} · шаги {state.Steps:N0}/{state.BudgetEnd:N0} · {state.StepsPerSecond:N0} шагов/с", textStyle);
             GUI.Label(new Rect(18, uiHeight - 23, uiWidth - 36, 20), $"Эпизоды {state.Episodes:N0} · loss {state.Loss:F5} · epsilon {state.Epsilon:F3} · оценка {state.EvaluationReturn:F3}", mutedStyle);
         }
         private void Storage()

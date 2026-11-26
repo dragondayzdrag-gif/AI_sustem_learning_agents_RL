@@ -31,6 +31,7 @@ internal static class Program
             Test("SQLite Unicode, snapshots, import, metrics and checkpoints", Database);
             Test("сравнение запусков, кривые и CSV", () => AnalysisTests.Run(root));
             Test("background run, resume, evaluation isolation", Session);
+            Test("непрерывный просмотр во время обучения и пауза", LiveDemonstration);
             Test("worker argument parsing", Arguments);
             Test("просмотр сохранённой модели, стратегия оценки и целостность", () => CheckpointPlaybackTests.Run(root));
             Test("команды чата, параметры запуска и выбор эксперимента", ChatCommands);
@@ -177,6 +178,42 @@ internal static class Program
         var session = new TrainingSession(); session.Start(path, id, additionalSteps: 120, codeVersion: "tests"); session.Completion.GetAwaiter().GetResult(); Assert(session.Snapshot.Status == "completed", session.Snapshot.Error ?? "Session did not complete");
         string cp; using (var r = new ExperimentRepository(path)) cp = (string)r.Checkpoints(session.Snapshot.RunId)[0]["id"];
         session.Start(path, id, cp, additionalSteps: 20); session.Completion.GetAwaiter().GetResult(); Assert(session.Snapshot.Steps == 140 && session.Snapshot.Status == "completed", session.Snapshot.Error ?? "Resume budget");
+    }
+    private static void LiveDemonstration()
+    {
+        string path = Path.Combine(root, "live-demo.db");
+        var settings = Small();
+        settings.EpisodeSteps = 2;
+        settings.EndOnCapture = false;
+        string id;
+        using (var repo = new ExperimentRepository(path)) id = repo.CreateExperiment(settings);
+        var session = new TrainingSession();
+        session.Start(path, id, additionalSteps: 100000);
+        try
+        {
+            session.Watch(true);
+            Assert(System.Threading.SpinWait.SpinUntil(() => session.Snapshot.World?.EpisodeSteps > 6, 10000),
+                "Демонстрация сбросилась на лимите обучения.");
+            var trainingSteps = session.Snapshot.Steps;
+            session.PausePreview(true);
+            var previous = session.Snapshot;
+            Assert(System.Threading.SpinWait.SpinUntil(() =>
+            {
+                var next = session.Snapshot;
+                if (ReferenceEquals(next, previous)) return false;
+                bool frozen = ReferenceEquals(next.World, previous.World);
+                previous = next;
+                return frozen;
+            }, 5000), "На паузе кадр арены должен сохраняться между публикациями.");
+            int pausedAt = previous.World.EpisodeSteps;
+            session.PausePreview(false);
+            Assert(System.Threading.SpinWait.SpinUntil(() => session.Snapshot.World?.EpisodeSteps > pausedAt, 5000),
+                "После паузы модель должна продолжить прежнюю расстановку.");
+            Assert(session.Snapshot.Steps == trainingSteps && session.Paused, "Демонстрация продвинула обучение.");
+            session.Watch(false);
+            Assert(!session.Watching && session.Paused, "Завершение демонстрации должно вернуть паузу обучения.");
+        }
+        finally { session.Stop(); session.Completion.GetAwaiter().GetResult(); }
     }
     private static void Arguments()
     {

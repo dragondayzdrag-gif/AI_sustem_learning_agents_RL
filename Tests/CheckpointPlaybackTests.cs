@@ -11,6 +11,7 @@ internal static class CheckpointPlaybackTests
     {
         LegacyArena();
         CoreClrLidarCorner();
+        Demonstration();
         var settings = new ExperimentSettings
         {
             Name = "Просмотр после обучения", Sensor = SensorKind.Lidar, Shooting = true,
@@ -80,6 +81,74 @@ internal static class CheckpointPlaybackTests
         var ray = playback.Snapshot().LidarRays[4];
         Assert(ray.HitKind == 0.6f && Math.Abs(ray.EndX - 548) < 0.0001f && Math.Abs(ray.EndY - 348) < 0.0001f,
             "При просмотре .NET-точки луч под 45° должен касаться угла стены.");
+    }
+
+    private static void Demonstration()
+    {
+        var settings = new ExperimentSettings
+        {
+            UsePythonL1Layout = false, Sensor = SensorKind.Coordinates, Width = 256, Height = 128,
+            TankSize = 32, TargetSize = 16, MoveSpeed = 4, EpisodeSteps = 2,
+            StepReward = -0.25f, CaptureReward = 5, TimeoutReward = 17,
+            EvaluationSeed = 3, EvaluationEpisodes = 1, ReplayCapacity = 64, WarmupSteps = 64,
+            HiddenLayers = new[] { 4 }, Dueling = false
+        };
+        var engine = RightMovingEngine(settings);
+        var playback = TrainingEngine.RestorePlayback(engine.Checkpoint(), roundLidar: false, cancellationToken: default);
+        var bounded = engine.Evaluate().Single();
+        CompareEpisode(playback, settings, engine.Online, bounded);
+        Assert(bounded.Length == 2 && bounded.Return == 16.5f && !playback.Terminated,
+            "Оценка заканчивается на своём лимите и начисляет награду за тайм-аут.");
+
+        playback.Repeat();
+        var initial = playback.Snapshot();
+        var referenceSettings = settings.Copy();
+        referenceSettings.EpisodeSteps = 50;
+        var reference = new TankEnvironment(referenceSettings, playback.Seed);
+        float expectedReturn = 0;
+        for (int i = 1; i <= 18; i++)
+        {
+            expectedReturn += reference.Step(TankEnvironment.RightAction).Reward;
+            playback.AdvanceDemonstration();
+            Assert(playback.Steps == i && playback.Seed == settings.EvaluationSeed && !playback.Done &&
+                !playback.Terminated && playback.Return == expectedReturn && playback.LastAction == TankEnvironment.RightAction,
+                "Демонстрация проходит учебные лимиты без смены seed и награды за тайм-аут.");
+            CompareSnapshots(playback.Snapshot(), reference.Snapshot());
+        }
+        Assert(playback.Score > 0 && !playback.Snapshot().Targets.SequenceEqual(initial.Targets),
+            "Цель захвачена после учебного лимита, набранный счёт сохранён.");
+        playback.Repeat();
+        CompareSnapshots(playback.Snapshot(), initial);
+        Assert(playback.Return == 0 && !playback.LastAction.HasValue, "Повтор очищает итог и начинает ту же расстановку.");
+        playback.NextSeed();
+        CompareSnapshots(playback.Snapshot(), new TankEnvironment(settings, settings.EvaluationSeed + 1).Snapshot());
+
+        settings.EndOnCapture = true;
+        var terminal = TrainingEngine.RestorePlayback(RightMovingEngine(settings).Checkpoint(), roundLidar: false, cancellationToken: default);
+        for (int i = 1; i <= 6; i++)
+        {
+            terminal.AdvanceDemonstration();
+            Assert(terminal.Steps == i && terminal.Seed == settings.EvaluationSeed && terminal.Done == (i == 6),
+                "Демонстрация заканчивает сцену на захвате цели.");
+        }
+        Assert(terminal.Terminated && terminal.Score == 1 && terminal.Return == 3.5f && !terminal.Step(),
+            "После естественного завершения виден результат финального хода.");
+
+        var next = new TankEnvironment(settings, settings.EvaluationSeed + 1);
+        var firstMove = next.Step(TankEnvironment.RightAction);
+        terminal.AdvanceDemonstration();
+        Assert(terminal.Seed == settings.EvaluationSeed + 1 && terminal.Steps == 1 && terminal.Return == firstMove.Reward && !terminal.Done,
+            "Следующий ход начинает новую расстановку и выполняет в ней один ход.");
+        CompareSnapshots(terminal.Snapshot(), next.Snapshot());
+    }
+
+    private static TrainingEngine RightMovingEngine(ExperimentSettings settings)
+    {
+        var engine = new TrainingEngine(settings);
+        foreach (var block in engine.Online.ParameterBlocks) Array.Clear(block.Value, 0, block.Value.Length);
+        var output = engine.Online.ParameterBlocks.Last().Value;
+        output[output.Length - settings.ActionCount + TankEnvironment.RightAction] = 1;
+        return engine;
     }
 
     private static void LegacyArena()

@@ -130,7 +130,10 @@ namespace TanksAI.Core
             dx = d == LeftAction ? -1 : d == RightAction ? 1 : 0;
             dy = d == UpAction ? -1 : d == DownAction ? 1 : 0;
         }
-        public StepResult Step(int action)
+        public StepResult Step(int action) { return Step(action, limitEpisode: true); }
+        internal StepResult StepDemonstration(int action) { return Step(action, limitEpisode: false); }
+
+        private StepResult Step(int action, bool limitEpisode)
         {
             if (ended) throw new InvalidOperationException("Reset is required after episode end.");
             if (action < 0 || action >= settings.ActionCount) throw new ArgumentOutOfRangeException(nameof(action));
@@ -186,9 +189,10 @@ namespace TanksAI.Core
                 if (b.Body.X + b.Body.W < 0 || b.Body.Y + b.Body.H < 0 || b.Body.X > settings.Width || b.Body.Y > settings.Height) bullets.RemoveAt(i);
                 else bullets[i] = b;
             }
-            steps++; score += result.Captures;
+            if (steps < int.MaxValue) steps++;
+            score = (int)Math.Min((long)score + result.Captures, int.MaxValue);
             result.Terminated = settings.EndOnCapture && result.Captures > 0;
-            result.Truncated = !result.Terminated && steps >= settings.EpisodeSteps;
+            result.Truncated = limitEpisode && !result.Terminated && steps >= settings.EpisodeSteps;
             if (result.Truncated) result.Reward += settings.TimeoutReward;
             ended = result.Done; return result;
         }
