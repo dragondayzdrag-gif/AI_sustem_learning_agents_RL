@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -12,7 +13,7 @@ internal static class BridgeCommands
 {
     public static async Task<int> Run(string[] args, string defaultDatabase)
     {
-        if (args.Length < 2) throw new ArgumentException("После bridge укажите list, create, runs, status, train или stop.");
+        if (args.Length < 2) throw new ArgumentException("После bridge укажите list, create, runs, status, compare, train или stop.");
         string command = args[1];
         string[] required = command switch
         {
@@ -20,6 +21,7 @@ internal static class BridgeCommands
             "create" => new[] { "--profile" },
             "runs" => new[] { "--experiment" },
             "status" or "stop" => new[] { "--run" },
+            "compare" => Array.Empty<string>(),
             "train" => new[] { "--experiment", "--seed", "--steps" },
             _ => throw new ArgumentException("Неизвестная команда bridge: " + command)
         };
@@ -27,7 +29,8 @@ internal static class BridgeCommands
         for (int i = 2; i < args.Length; i++)
         {
             string key = args[i];
-            if (key != "--db" && !required.Contains(key)) throw new ArgumentException("Неизвестный параметр: " + key);
+            bool comparisonOption = command == "compare" && (key == "--phase" || key == "--metric" || key == "--runs" || key == "--experiments" || key == "--step");
+            if (key != "--db" && !comparisonOption && !required.Contains(key)) throw new ArgumentException("Неизвестный параметр: " + key);
             if (++i == args.Length || string.IsNullOrWhiteSpace(args[i]) || args[i].StartsWith("--", StringComparison.Ordinal))
                 throw new ArgumentException("Отсутствует значение " + key);
             if (!values.TryAdd(key, args[i])) throw new ArgumentException("Повторяется параметр: " + key);
@@ -56,6 +59,9 @@ internal static class BridgeCommands
                 case "status":
                     Print(Status(reader.Database, values["--run"]));
                     return 0;
+                case "compare":
+                    PrintComparison(reader, values);
+                    return 0;
                 case "runs":
                 case "train":
                     string experiment = values["--experiment"];
@@ -77,6 +83,57 @@ internal static class BridgeCommands
         }
         var options = WorkerArguments.Parse(args.Skip(2).Prepend("--train").ToArray(), defaultDatabase);
         return await Program.Train(options, control);
+    }
+
+    private static void PrintComparison(ExperimentRepository repository, Dictionary<string, string> options)
+    {
+        string phase = options.GetValueOrDefault("--phase", "eval");
+        string name = options.GetValueOrDefault("--metric", nameof(AnalysisMetric.MeanScore));
+        if (!Enum.GetNames(typeof(AnalysisMetric)).Contains(name, StringComparer.OrdinalIgnoreCase))
+            throw new ArgumentException("Неизвестный показатель. Доступны " + string.Join(", ", Enum.GetNames(typeof(AnalysisMetric))));
+        var metric = Enum.Parse<AnalysisMetric>(name, true);
+        bool byExperiment = options.TryGetValue("--experiments", out string selection);
+        bool byRun = options.TryGetValue("--runs", out string selectedRuns);
+        if (byExperiment == byRun) throw new ArgumentException("Укажите один список для сравнения: --experiments или --runs.");
+        var ids = (byExperiment ? selection : selectedRuns).Split(',').Select(s => s.Trim()).Distinct(StringComparer.Ordinal).ToArray();
+        if (ids.Any(string.IsNullOrEmpty)) throw new ArgumentException("Укажите идентификаторы через запятую.");
+        var catalog = repository.AnalysisRuns().ToDictionary(r => r.RunId);
+        if (byExperiment)
+        {
+            var experiments = repository.Experiments().ToDictionary(e => (string)e["id"]);
+            foreach (string id in ids)
+                if (!experiments.ContainsKey(id)) throw new ArgumentException("Эксперимент не найден: " + id);
+            var groups = catalog.Values.ToLookup(r => r.ExperimentId);
+            ids = ids.SelectMany(id => groups[id]).Select(r => r.RunId).ToArray();
+        }
+        else
+            foreach (string id in ids)
+                if (!catalog.ContainsKey(id)) throw new ArgumentException("Запуск не найден: " + id);
+        if (phase == "eval" && metric >= AnalysisMetric.Loss) throw new ArgumentException($"Показатель {metric} доступен в фазе train.");
+        long? requestedStep = null;
+        Dictionary<string, IReadOnlyList<AnalysisPoint>> points;
+        if (options.TryGetValue("--step", out string inputStep))
+        {
+            if (!long.TryParse(inputStep, NumberStyles.None, CultureInfo.InvariantCulture, out long step))
+                throw new ArgumentException("Для --step укажите целое неотрицательное число.");
+            requestedStep = step;
+            var exact = repository.AnalysisAtStep(ids, phase, metric, step);
+            points = new Dictionary<string, IReadOnlyList<AnalysisPoint>>();
+            foreach (string id in ids)
+                points[id] = exact.TryGetValue(id, out var point) ? new[] { point } : Array.Empty<AnalysisPoint>();
+        }
+        else points = repository.AnalysisCurves(ids, phase, metric).ToDictionary(series => series.RunId, series => series.Points);
+        var runs = ids.Select(id =>
+        {
+            var run = catalog[id];
+            return new
+            {
+                run_id = id, experiment_id = run.ExperimentId, name = run.ExperimentName, seed = run.Seed,
+                status = run.Status, steps = run.Steps, episode_limit = run.EpisodeSteps, evaluation_seed = run.EvaluationSeed,
+                points = points[id].Select(p => new { step = p.Step, value = p.Value, episodes = p.Episodes })
+            };
+        });
+        Print(new { phase, metric = metric.ToString(), requested_step = requestedStep, runs });
     }
 
     private static ExperimentSettings ReadProfile(string path)

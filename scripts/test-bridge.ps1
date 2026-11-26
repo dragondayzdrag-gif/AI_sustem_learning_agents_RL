@@ -54,7 +54,7 @@ try {
     }
 
     $seed = 17
-    $steps = 24
+    $steps = 2024
     $events = @(Invoke-BridgeJson train --db $database --experiment $experiment --seed $seed --steps $steps)
     $finalEvents = @($events | Where-Object event -eq 'final')
     if ($finalEvents.Count -ne 1 -or $events[-1].event -ne 'final' -or $finalEvents[0].status -ne 'completed' -or
@@ -116,6 +116,23 @@ try {
         $repeatStop = @(Invoke-BridgeJson stop --db $database --run $backgroundRun)
         if ($repeatStop.Count -ne 1 -or $repeatStop[0].run_id -ne $backgroundRun -or $repeatStop[0].status -ne 'stopped') {
             throw 'Повторный запрос остановки изменил состояние завершённого запуска.'
+        }
+        $ids = "$run,$backgroundRun"
+        $comparison = Invoke-BridgeJson compare --db $database --runs $ids --phase train --metric Loss
+        if ($comparison.runs.Count -ne 2 -or $comparison.runs[0].run_id -ne $run -or
+            $comparison.runs[1].run_id -ne $backgroundRun -or $comparison.runs[0].points.step -notcontains 1000 -or
+            $comparison.runs[0].points.step -notcontains 2000) {
+            throw 'В сравнении потерян выбранный запуск или регулярный замер обучения.'
+        }
+        $evaluation = Invoke-BridgeJson compare --db $database --experiments $experiment
+        $complete = $evaluation.runs | Where-Object run_id -eq $run
+        if ($evaluation.phase -ne 'eval' -or $evaluation.runs.Count -ne 2 -or $complete.points[-1].episodes -ne 2 -or
+            $complete.points[-1].value -ne $status[0].evaluation.mean_score) {
+            throw 'Средний счёт или размер оценки в сравнении расходится с результатом запуска.'
+        }
+        $early = Invoke-BridgeJson compare --db $database --runs $ids --step 0
+        if ($early.requested_step -ne 0 -or $early.runs.Count -ne 2 -or $early.runs[0].points.Count -ne 0) {
+            throw 'В сравнении до первой оценки появилось вымышленное измерение.'
         }
     } finally {
         Remove-Job -Job $backgroundTrain -Force

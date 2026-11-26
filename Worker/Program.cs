@@ -16,7 +16,7 @@ internal static class Program
                 return await BridgeCommands.Run(args, defaultDatabase);
             if (args.Length == 0 || Array.IndexOf(args, "--help") >= 0)
             {
-                Console.WriteLine("TanksAI worker\nbridge list|create|runs|status|train|stop [параметры]\n--train --db FILE --experiment ID [--seed N] [--checkpoint ID] [--steps N]\nCtrl+C или SIGTERM сохраняет checkpoint и завершает запуск.");
+                Console.WriteLine("TanksAI worker\nbridge list|create|runs|status|compare|train|stop [параметры]\nbridge compare (--runs ID,ID | --experiments ID,ID) [--phase eval|train] [--metric MeanScore] [--step N]\n--train --db FILE --experiment ID [--seed N] [--checkpoint ID] [--steps N]\nCtrl+C или SIGTERM сохраняет checkpoint и завершает запуск.");
                 return 0;
             }
             var options = WorkerArguments.Parse(args, defaultDatabase);

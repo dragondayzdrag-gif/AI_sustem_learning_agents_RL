@@ -29,6 +29,7 @@ internal static class Program
             Test("Adam learns supervised Q targets", Optimizer);
             Test("checkpoint exact continuation incl NoisyNet, replay, Adam", Checkpoint);
             Test("SQLite Unicode, snapshots, import, metrics and checkpoints", Database);
+            Test("сравнение запусков, кривые и CSV", () => AnalysisTests.Run(root));
             Test("background run, resume, evaluation isolation", Session);
             Test("worker argument parsing", Arguments);
             if (args.Contains("--benchmark")) Benchmark();

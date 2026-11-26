@@ -96,26 +96,30 @@ namespace TanksAI.Core
             finally { sqlite3_finalize(s); }
         }
         public List<Dictionary<string, object>> Query(string sql, params object[] values)
+        { return new List<Dictionary<string, object>>(ReadRows(sql, values)); }
+        internal IEnumerable<Dictionary<string, object>> ReadRows(string sql, params object[] values)
         {
-            IntPtr s = Prepare(sql, values); var result = new List<Dictionary<string, object>>();
+            IntPtr s = Prepare(sql, values);
             try
             {
+                var names = new string[sqlite3_column_count(s)];
+                for (int i = 0; i < names.Length; i++) names[i] = Text(sqlite3_column_name(s, i));
                 int rc;
                 while ((rc = sqlite3_step(s)) == Row)
                 {
-                    var record = new Dictionary<string, object>();
-                    for (int i = 0; i < sqlite3_column_count(s); i++)
+                    var record = new Dictionary<string, object>(names.Length);
+                    for (int i = 0; i < names.Length; i++)
                     {
                         object v = null; int type = sqlite3_column_type(s, i);
                         if (type == 1) v = sqlite3_column_int64(s, i);
                         else if (type == 2) v = sqlite3_column_double(s, i);
                         else if (type == 3) v = Text(sqlite3_column_text(s, i), sqlite3_column_bytes(s, i));
                         else if (type == 4) { var bytes = new byte[sqlite3_column_bytes(s, i)]; if (bytes.Length > 0) Marshal.Copy(sqlite3_column_blob(s, i), bytes, 0, bytes.Length); v = bytes; }
-                        record[Text(sqlite3_column_name(s, i))] = v;
+                        record[names[i]] = v;
                     }
-                    result.Add(record);
+                    yield return record;
                 }
-                if (rc != Done) Check(rc); return result;
+                if (rc != Done) Check(rc);
             }
             finally { sqlite3_finalize(s); }
         }

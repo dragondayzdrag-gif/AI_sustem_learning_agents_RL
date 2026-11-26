@@ -17,6 +17,7 @@ namespace TanksAI.Core
     }
     public sealed class TrainingSession
     {
+        private const int MetricInterval = 1000;
         private volatile bool stop, paused, saveRequested, evaluateRequested, watchPolicy;
         private readonly object snapshotLock = new object();
         private SessionSnapshot snapshot = new SessionSnapshot { Status = "starting" };
@@ -68,6 +69,7 @@ namespace TanksAI.Core
                 engine.EpisodeCompleted += e => episodes.Add(e); lastRateStep = engine.Steps; lastSaveStep = engine.Steps;
                 // A step-zero checkpoint makes a run recoverable even before its first periodic save.
                 repo.SaveCheckpoint(runId, engine); publish();
+                long nextMetricStep = engine.Steps - engine.Steps % MetricInterval + MetricInterval;
                 while (!stop && engine.Steps < budgetEnd)
                 {
                     double now = clock.Elapsed.TotalSeconds;
@@ -89,14 +91,14 @@ namespace TanksAI.Core
                         evaluateRequested = false; status = "evaluating"; publish(); var evaluation = engine.Evaluate(() => stop);
                         if (evaluation.Count > 0) { evalReturn = 0; foreach (var e in evaluation) evalReturn += e.Return; evalReturn /= evaluation.Count; }
                     }
-                    if (saveRequested || engine.Steps - lastSaveStep >= engine.Settings.CheckpointInterval)
-                    {
-                        saveRequested = false; status = "checkpoint"; publish(); repo.Flush(runId, engine, episodes, rate, paused ? "paused" : "running"); repo.SaveCheckpoint(runId, engine); lastSaveStep = engine.Steps;
-                    }
+                    bool saveCheckpoint = saveRequested || engine.Steps - lastSaveStep >= engine.Settings.CheckpointInterval;
+                    if (saveCheckpoint) { saveRequested = false; status = "checkpoint"; publish(); }
                     if (now - lastRateTime >= 1)
                     { rate = (engine.Steps - lastRateStep) / (now - lastRateTime); lastRateTime = now; lastRateStep = engine.Steps; }
-                    if (now - lastFlushTime >= 2 || episodes.Count >= 128)
+                    if (saveCheckpoint || engine.Steps >= nextMetricStep || now - lastFlushTime >= 2 || episodes.Count >= 128)
                     { repo.Flush(runId, engine, episodes, rate, paused ? "paused" : "running"); lastFlushTime = now; }
+                    if (engine.Steps >= nextMetricStep) nextMetricStep += MetricInterval;
+                    if (saveCheckpoint) { repo.SaveCheckpoint(runId, engine); lastSaveStep = engine.Steps; }
                     if (now - lastPublish >= 0.1) { publish(); lastPublish = now; }
                 }
                 if (!stop && engine.LastEvaluationStep != engine.Steps)

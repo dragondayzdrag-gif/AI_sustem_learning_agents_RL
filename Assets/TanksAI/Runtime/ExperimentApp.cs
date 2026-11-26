@@ -10,20 +10,20 @@ using UnityEngine;
 namespace TanksAI.Runtime
 {
     // Интерфейс создаётся из той же схемы, которую проверяет и хранит обучение.
-    public sealed class ExperimentApp : MonoBehaviour
+    public sealed partial class ExperimentApp : MonoBehaviour
     {
+        private const string DatabaseOpenedMessage = "База открыта. Создайте эксперимент или выберите сохранённый.";
         private ExperimentRepository repository;
         private ExperimentSettings draft = new ExperimentSettings();
         private TrainingSession session;
         private readonly Dictionary<string, string> inputs = new Dictionary<string, string>();
         private readonly HashSet<string> invalid = new HashSet<string>();
-        private List<Dictionary<string, object>> experiments = new List<Dictionary<string, object>>(), runs = new List<Dictionary<string, object>>(), checkpoints = new List<Dictionary<string, object>>(), comparison = new List<Dictionary<string, object>>();
-        private List<Dictionary<string, object>> curve = new List<Dictionary<string, object>>(), compareCurve = new List<Dictionary<string, object>>();
+        private List<Dictionary<string, object>> experiments = new List<Dictionary<string, object>>(), runs = new List<Dictionary<string, object>>(), checkpoints = new List<Dictionary<string, object>>();
         private readonly Queue<int> seedQueue = new Queue<int>();
-        private string databasePath = "", transferPath = "", selectedExperiment, selectedRun, compareRun, selectedCheckpoint, message = "", search = "", seedText = "42", stepsText = "0", curvePhase = "eval";
+        private string databasePath = "", transferPath = "", selectedExperiment, selectedRun, selectedCheckpoint, message = "", search = "", seedText = "42", stepsText = "0";
         private string[] groups;
         private int page, group;
-        private Vector2 editorScroll, listScroll, runScroll, analysisScroll, storageScroll;
+        private Vector2 editorScroll, listScroll, runScroll, storageScroll;
         private bool stylesReady, renderWorld = true, showSensors = true, focusWorld;
         private bool wasRunning;
         private float nextRefresh;
@@ -40,20 +40,19 @@ namespace TanksAI.Runtime
             if (session != null && session.IsRunning) throw new InvalidOperationException("Сначала остановите обучение.");
             var next = new ExperimentRepository(path); repository?.Dispose(); repository = next; databasePath = repository.Path;
             transferPath = Path.Combine(Path.GetDirectoryName(databasePath), "tanksai-transfer-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".db");
-            selectedExperiment = selectedRun = selectedCheckpoint = null; Refresh();
+            selectedExperiment = selectedRun = selectedCheckpoint = null; ResetAnalysis(); Refresh();
             groups = ExperimentSettings.Fields.Select(f => f.GetCustomAttribute<SettingAttribute>().Group).Distinct().Concat(new[] { "Стены" }).ToArray();
-            message = "База открыта. Создайте эксперимент или выберите сохранённый.";
+            message = page == 3 ? "" : DatabaseOpenedMessage;
         }
         private void Safe(Action action) { try { action(); } catch (Exception error) { message = error.Message; Debug.LogException(error); } }
         private void Refresh()
         {
             if (repository == null) return;
-            experiments = repository.Experiments(); comparison = repository.Comparison();
+            experiments = repository.Experiments();
             if (selectedExperiment != null && !Busy) cachedViewSettings = repository.LoadExperiment(selectedExperiment);
             runs = selectedExperiment == null ? new List<Dictionary<string, object>>() : repository.Runs(selectedExperiment);
             checkpoints = selectedRun == null ? new List<Dictionary<string, object>>() : repository.Checkpoints(selectedRun);
-            curve = selectedRun == null ? new List<Dictionary<string, object>>() : repository.EpisodeCurve(selectedRun, curvePhase);
-            compareCurve = compareRun == null ? new List<Dictionary<string, object>>() : repository.EpisodeCurve(compareRun, curvePhase);
+            if (page == 3) RefreshAnalysis();
         }
         private void Update()
         {
@@ -74,6 +73,7 @@ namespace TanksAI.Runtime
         private void OnDestroy()
         {
             OnApplicationQuit();
+            analysisChart.Dispose();
             for (int number = 1; number <= 4; number++) for (int direction = 1; direction < 4; direction++)
                 if (tankTextures[number, direction] != null) Destroy(tankTextures[number, direction]);
             if (bulletTexture != null) Destroy(bulletTexture);
@@ -119,7 +119,7 @@ namespace TanksAI.Runtime
             for (int i = 0; i < pages.Length; i++)
             {
                 GUI.backgroundColor = page == i ? accent : Color.white;
-                if (Button(pages[i], GUILayout.Height(44))) { page = i; editorScroll = runScroll = analysisScroll = storageScroll = Vector2.zero; }
+                if (Button(pages[i], GUILayout.Height(44))) Safe(() => Navigate(i));
             }
             GUI.backgroundColor = Color.white; GUILayout.FlexibleSpace();
             if (Busy) { var state = session.Snapshot; GUILayout.Label(state.Status.ToUpperInvariant(), headingStyle); GUILayout.Label($"{state.Steps:N0} шагов\n{state.StepsPerSecond:N0} шагов/с", textStyle); }
@@ -168,7 +168,11 @@ namespace TanksAI.Runtime
                     GUILayout.Label($"Шаги: {Value(run, "steps")}  |  Оценка: {Value(run, "eval_return")}", mutedStyle);
                     GUILayout.BeginHorizontal();
                     if (Button("Checkpoints")) Safe(() => { selectedRun = Value(run, "id"); selectedCheckpoint = null; Refresh(); });
-                    if (Button("График")) Safe(() => { selectedRun = Value(run, "id"); Refresh(); page = 3; });
+                    if (Button("График")) Safe(() =>
+                    {
+                        selectedRun = Value(run, "id"); selectedCheckpoint = null;
+                        checkpoints = repository.Checkpoints(selectedRun); OpenAnalysis(selectedRun);
+                    });
                     GUILayout.EndHorizontal(); GUILayout.EndVertical();
                 }
                 if (selectedRun != null)
@@ -352,29 +356,6 @@ namespace TanksAI.Runtime
             GUI.Label(new Rect(18, uiHeight - 44, uiWidth - 36, 22), $"{state.Status} · запуск {Short(state.RunId)} · шаги {state.Steps:N0}/{state.BudgetEnd:N0} · {state.StepsPerSecond:N0} шагов/с", textStyle);
             GUI.Label(new Rect(18, uiHeight - 23, uiWidth - 36, 20), $"Эпизоды {state.Episodes:N0} · loss {state.Loss:F5} · epsilon {state.Epsilon:F3} · оценка {state.EvaluationReturn:F3}", mutedStyle);
         }
-        private void Analysis()
-        {
-            GUILayout.BeginHorizontal();
-            if (Button(curvePhase == "eval" ? "✓ Оценка" : "Оценка")) Safe(() => { curvePhase = "eval"; Refresh(); });
-            if (Button(curvePhase == "train" ? "✓ Обучение" : "Обучение")) Safe(() => { curvePhase = "train"; Refresh(); });
-            if (Button("Убрать сравнение")) { compareRun = null; compareCurve.Clear(); }
-            if (Button("Обновить")) Safe(Refresh); GUILayout.EndHorizontal();
-            GUILayout.Label("Средняя награда · " + Short(selectedRun) + (compareRun == null ? "" : " / " + Short(compareRun)), headingStyle);
-            DrawCurve(GUILayoutUtility.GetRect(500, 210, GUILayout.ExpandWidth(true)));
-            GUILayout.Label("Оценка проводится без обучения и случайных действий. Для сравнения выбирайте одинаковые условия и несколько seed.", mutedStyle);
-            analysisScroll = GUILayout.BeginScrollView(analysisScroll);
-            foreach (var row in comparison)
-            {
-                GUILayout.BeginVertical(cardStyle); GUILayout.Label(Value(row, "name") + " · seed " + Value(row, "seed"), headingStyle);
-                GUILayout.Label($"{Short(Value(row, "run_id"))} · {Value(row, "status")} · {Value(row, "steps")} шагов · eval return {Value(row, "eval_return")} · успех {Value(row, "success_rate")}", mutedStyle);
-                GUILayout.BeginHorizontal();
-                if (Button("Основной график")) Safe(() => { selectedRun = Value(row, "run_id"); selectedExperiment = Value(row, "id"); Refresh(); });
-                if (Button("Сравнить")) Safe(() => { compareRun = Value(row, "run_id"); Refresh(); });
-                if (Button("CSV эпизодов")) Safe(() => { string path = Path.Combine(Path.GetDirectoryName(databasePath), "episodes-" + Short(Value(row, "run_id")) + "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv"); repository.ExportEpisodes(Value(row, "run_id"), path); message = "Сохранено: " + path; });
-                GUILayout.EndHorizontal(); GUILayout.EndVertical();
-            }
-            GUILayout.EndScrollView();
-        }
         private void Storage()
         {
             storageScroll = GUILayout.BeginScrollView(storageScroll);
@@ -490,46 +471,6 @@ namespace TanksAI.Runtime
             else GUI.DrawTexture(tankRect, tankTexture, ScaleMode.StretchToFill, true);
         }
         private ExperimentSettings cachedViewSettings;
-        private void DrawCurve(Rect rect)
-        {
-            Paint(rect, panel); var all = curve.Concat(compareCurve).ToArray();
-            if (all.Length == 0) { GUI.Label(new Rect(rect.x + 18, rect.y + 18, rect.width - 36, 50), "Выберите запуск с завершёнными эпизодами. Метрики обновляются каждые 3 секунды.", textStyle); return; }
-            double maxX = Math.Max(1, all.Max(r => Convert.ToDouble(r["step"])));
-            double rawMin = all.Min(r => Convert.ToDouble(r["mean_return"])), rawMax = all.Max(r => Convert.ToDouble(r["mean_return"]));
-            double padding = Math.Max(0.1, (rawMax - rawMin) * 0.12), minY = rawMin - padding, maxY = rawMax + padding;
-            var plot = new Rect(rect.x + 62, rect.y + 20, Math.Max(80, rect.width - 82), Math.Max(60, rect.height - 48));
-            for (int i = 0; i <= 4; i++)
-            {
-                float y = plot.y + plot.height * i / 4f; double value = maxY - (maxY - minY) * i / 4d;
-                Line(new Vector2(plot.x, y), new Vector2(plot.xMax, y), new Color(0.16f, 0.21f, 0.25f));
-                GUI.Label(new Rect(rect.x + 5, y - 9, 54, 18), value.ToString("F2", CultureInfo.InvariantCulture), mutedStyle);
-            }
-            for (int i = 0; i <= 4; i++)
-            {
-                float x = plot.x + plot.width * i / 4f; double value = maxX * i / 4d;
-                Line(new Vector2(x, plot.y), new Vector2(x, plot.yMax), new Color(0.12f, 0.17f, 0.21f));
-                GUI.Label(new Rect(x - 25, plot.yMax + 3, 55, 18), value.ToString("N0", CultureInfo.InvariantCulture), mutedStyle);
-            }
-            Line(new Vector2(plot.x, plot.yMax), new Vector2(plot.xMax, plot.yMax), new Color(0.52f, 0.62f, 0.68f), 1.5f);
-            Line(new Vector2(plot.x, plot.y), new Vector2(plot.x, plot.yMax), new Color(0.52f, 0.62f, 0.68f), 1.5f);
-            Action<List<Dictionary<string, object>>, Color> drawSeries = (rows, color) =>
-            {
-                Vector2 previous = Vector2.zero; bool first = true; int stride = Math.Max(1, (int)Math.Ceiling(rows.Count / 600d));
-                for (int i = 0; i < rows.Count; i += stride)
-                {
-                    var row = rows[i]; var point = new Vector2(plot.x + (float)(Convert.ToDouble(row["step"]) / maxX) * plot.width, plot.yMax - (float)((Convert.ToDouble(row["mean_return"]) - minY) / (maxY - minY)) * plot.height);
-                    if (!first) Line(previous, point, color, 2); else Paint(new Rect(point.x - 2, point.y - 2, 4, 4), color); previous = point; first = false;
-                }
-                if (rows.Count > 1 && (rows.Count - 1) % stride != 0)
-                {
-                    var row = rows[rows.Count - 1]; var point = new Vector2(plot.x + (float)(Convert.ToDouble(row["step"]) / maxX) * plot.width, plot.yMax - (float)((Convert.ToDouble(row["mean_return"]) - minY) / (maxY - minY)) * plot.height);
-                    Line(previous, point, color, 2); Paint(new Rect(point.x - 2, point.y - 2, 4, 4), color);
-                }
-            };
-            drawSeries(curve, accent); drawSeries(compareCurve, new Color(1, 0.65f, 0.38f));
-            GUI.Label(new Rect(plot.x, rect.y + 2, 210, 18), "Награда за эпизод", mutedStyle);
-            GUI.Label(new Rect(plot.xMax - 90, rect.y + 2, 90, 18), "шаг обучения", mutedStyle);
-        }
 #if DEVELOPMENT_BUILD || UNITY_EDITOR
         internal void SmokeConfigure(ExperimentSettings settings)
         { draft = settings; inputs.Clear(); invalid.Clear(); page = 1; group = Array.IndexOf(groups, "Нейросеть"); }
@@ -542,7 +483,7 @@ namespace TanksAI.Runtime
         internal void SmokeFocus(bool value) { focusWorld = value; }
         internal void SmokeCreateAndStart()
         { selectedExperiment = repository.CreateExperiment(draft); seedText = draft.Seed.ToString(); stepsText = "0"; Refresh(); Launch(draft.Seed, null); }
-        internal void SmokePage(int target) { page = target; editorScroll = runScroll = analysisScroll = storageScroll = Vector2.zero; Safe(Refresh); }
+        internal void SmokePage(int target) { Navigate(target); if (target != 3) Safe(Refresh); }
         internal TrainingSession SmokeSession { get { return session; } }
 #endif
     }

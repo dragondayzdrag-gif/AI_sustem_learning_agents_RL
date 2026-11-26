@@ -8,7 +8,7 @@ using System.Text;
 
 namespace TanksAI.Core
 {
-    public sealed class ExperimentRepository : IDisposable
+    public sealed partial class ExperimentRepository : IDisposable
     {
         public const int SchemaVersion = 1;
         public readonly SqliteDatabase Database;
@@ -161,8 +161,12 @@ namespace TanksAI.Core
         }
         private static string Csv(object value)
         {
-            string s = Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
-            if (value is string && s.Length > 0 && "=+-@\t\r".IndexOf(s[0]) >= 0) s = "'" + s;
+            string s = value is double number ? number.ToString("R", CultureInfo.InvariantCulture) : Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+            if (value is string && s.Length > 0)
+            {
+                string trimmed = s.TrimStart();
+                if ("\t\r\n".IndexOf(s[0]) >= 0 || (trimmed.Length > 0 && "=+-@".IndexOf(trimmed[0]) >= 0)) s = "'" + s;
+            }
             return "\"" + s.Replace("\"", "\"\"") + "\"";
         }
         public void ExportEpisodes(string run, string destination)

@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using TanksAI.Core;
 using UnityEngine;
 
@@ -22,6 +23,14 @@ namespace TanksAI.Runtime
             output = SqliteDatabase.WritablePath(args[index + 1]); Directory.CreateDirectory(output);
             var ui = GetComponent<ExperimentApp>();
             yield return new WaitForSecondsRealtime(0.5f);
+            int comparison = Array.IndexOf(args, "--smoke-analysis-runs");
+            if (comparison >= 0)
+            {
+                string[] ids = comparison + 1 < args.Length ? args[comparison + 1].Split(',') : Array.Empty<string>();
+                yield return CheckComparison(ui, ids);
+                yield return Finish("Сравнение запусков, каталог, диагностика и пустой выбор");
+                yield break;
+            }
             ui.SmokeConfigure(new ExperimentSettings { Name = "Unity smoke / интеграция", Sensor = SensorKind.Lidar, Shooting = true, HiddenLayers = new[] { 16, 16 }, ReplayCapacity = 512, BatchSize = 16, WarmupSteps = 32, EnvironmentCount = 2, EpisodeSteps = 40, TotalSteps = 800, EvaluationEpisodes = 2, EvaluationInterval = 400, CheckpointInterval = 400 });
             yield return Capture("01-network");
             ui.SmokeSelectGroup("Среда", false); yield return Capture("02-environment");
@@ -40,11 +49,34 @@ namespace TanksAI.Runtime
             yield return new WaitForSecondsRealtime(0.2f); ui.SmokePage(3); yield return Capture("05-analysis");
             ui.SmokePage(0); yield return Capture("06-experiments");
             ui.SmokePage(4); yield return Capture("07-storage");
-            File.WriteAllText(Path.Combine(output, "result.txt"), failed ? "FAIL" : "PASS: runtime UI, training, policy preview, SQLite, evaluation, checkpoint");
+            yield return Finish("Интерфейс, обучение, оценка и контрольная точка");
+        }
+        private IEnumerator CheckComparison(ExperimentApp ui, string[] ids)
+        {
+            if (ids.Distinct().Count() < 5) { Debug.LogError("Для проверки сравнения нужны пять разных запусков с оценками."); yield break; }
+            ui.SmokeAnalysis(ids);
+            yield return new WaitForSecondsRealtime(3.25f);
+            if (ui.SmokeAnalysisSelectionCount != ids.Length) Debug.LogError("Выбор запусков потерян при обновлении.");
+            yield return Capture("01-comparison", ui, ids);
+            ui.SmokeAnalysisAtStep(100000);
+            yield return Capture("01b-common-step");
+            ui.SmokeAnalysisAtStep(null);
+            ui.SmokeAnalysisPicker(true);
+            yield return Capture("02-picker");
+            ui.SmokeAnalysisPicker(false);
+            ui.SmokeAnalysis(ids, "train", AnalysisMetric.Loss);
+            yield return Capture("03-diagnostics");
+            ui.SmokeAnalysis(Array.Empty<string>());
+            if (ui.SmokeAnalysisSelectionCount != 0) Debug.LogError("Очистка выбора оставила запуски.");
+            yield return Capture("04-empty");
+        }
+        private IEnumerator Finish(string description)
+        {
+            File.WriteAllText(Path.Combine(output, "result.txt"), failed ? "FAIL" : "PASS: " + description);
             Debug.Log(failed ? "TANKSAI_PLAYER_SMOKE_FAIL" : "TANKSAI_PLAYER_SMOKE_PASS");
             yield return new WaitForSecondsRealtime(0.5f); Application.Quit(failed ? 1 : 0);
         }
-        private IEnumerator Capture(string name)
+        private IEnumerator Capture(string name, ExperimentApp comparison = null, string[] comparedRuns = null)
         {
             // Дожидаемся Layout и Repaint IMGUI после смены страницы перед снимком.
             yield return null; yield return null; yield return new WaitForEndOfFrame();
@@ -57,6 +89,25 @@ namespace TanksAI.Runtime
                 for (int i = 0; i < pixels.Length; i += 4096)
                     if (pixels[i].r + pixels[i].g + pixels[i].b > 25) { visible = true; break; }
                 if (!visible) Debug.LogError("Пустой кадр UI: " + name);
+                if (comparison != null)
+                {
+                    Rect plot = comparison.SmokeAnalysisPlot;
+                    foreach (string run in comparedRuns)
+                    {
+                        Color32 color = comparison.SmokeAnalysisColor(run);
+                        bool found = false;
+                        for (int top = Mathf.Max(0, Mathf.CeilToInt(plot.yMin)); !found && top < Mathf.Min(frame.height, plot.yMax); top++)
+                        {
+                            int offset = (frame.height - 1 - top) * frame.width;
+                            for (int x = Mathf.Max(0, Mathf.CeilToInt(plot.xMin)); x < Mathf.Min(frame.width, plot.xMax); x++)
+                            {
+                                Color32 p = pixels[offset + x];
+                                if (Math.Abs(p.r - color.r) + Math.Abs(p.g - color.g) + Math.Abs(p.b - color.b) <= 20) { found = true; break; }
+                            }
+                        }
+                        if (!found) Debug.LogError("На графике отсутствует цвет выбранного запуска " + run);
+                    }
+                }
                 if (name == "03-python-l1-layout" || name == "04-training-with-lidar" || name == "04b-training-panel")
                 {
                     bool lidarVisible = false, rayOutsidePanel = false;
