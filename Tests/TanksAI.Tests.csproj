@@ -5,4 +5,5 @@
     <DefineConstants Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(DefineConstants);TANKSAI_WINDOWS</DefineConstants>
   </PropertyGroup>
   <ItemGroup><Compile Include="../Assets/TanksAI/Core/*.cs"/><Compile Include="Program.cs"/><Compile Include="AnalysisTests.cs"/><Compile Include="CheckpointPlaybackTests.cs"/><Compile Include="LabCodexClientTests.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="BlameResearchAgentTests.cs"/><Compile Include="BlameCampaignTests.cs"/></ItemGroup>
 </Project>

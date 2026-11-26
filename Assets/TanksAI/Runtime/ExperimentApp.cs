@@ -37,9 +37,9 @@ namespace TanksAI.Runtime
 
         public void OpenDatabase(string path)
         {
-            if (session != null && session.IsRunning) throw new InvalidOperationException("Сначала остановите обучение.");
+            if (OperationBusy) throw new InvalidOperationException("Сначала остановите обучение или исследование и дождитесь завершения.");
             var next = new ExperimentRepository(path);
-            ClosePlayback(); ResetChat(); ResetChatRun();
+            ClosePlayback(); ResetChat(); ResetChatRun(); ResetBlame();
             session = null; activeExperiment = null; wasRunning = false; seedQueue.Clear();
             repository?.Dispose(); repository = next; databasePath = repository.Path;
             transferPath = Path.Combine(Path.GetDirectoryName(databasePath), "tanksai-transfer-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".db");
@@ -59,10 +59,12 @@ namespace TanksAI.Runtime
         }
         private void Update()
         {
+            UpdateBlame();
             UpdateChatRun();
             bool running = session != null && session.IsRunning;
             if (wasRunning && !running)
             {
+                wasRunning = false;
                 if (!playbackOpen && (page != ChatPage || selectedExperiment == null || selectedExperiment == activeExperiment))
                 {
                     if (selectedExperiment != activeExperiment) selectedCheckpoint = null;
@@ -80,7 +82,7 @@ namespace TanksAI.Runtime
             else if (Time.realtimeSinceStartup >= nextRefresh) { Safe(Refresh); nextRefresh = Time.realtimeSinceStartup + 3; }
             UpdateCodexChat();
         }
-        private void OnApplicationQuit() { ResetChat(); ClosePlayback(); seedQueue.Clear(); if (session != null) { session.Stop(); session.Completion.GetAwaiter().GetResult(); } repository?.Dispose(); repository = null; }
+        private void OnApplicationQuit() { StopBlameAndWait(); ResetChat(); ClosePlayback(); seedQueue.Clear(); if (session != null) { session.Stop(); session.Completion.GetAwaiter().GetResult(); } repository?.Dispose(); repository = null; }
         private void OnDestroy()
         {
             OnApplicationQuit();
@@ -106,6 +108,7 @@ namespace TanksAI.Runtime
         private static string Short(string id) { return string.IsNullOrEmpty(id) ? "—" : id.Substring(0, Math.Min(8, id.Length)); }
         private static string Value(Dictionary<string, object> row, string key) { return row.ContainsKey(key) && row[key] != null ? Convert.ToString(row[key], CultureInfo.InvariantCulture) : "—"; }
         private bool Busy { get { return session != null && session.IsRunning; } }
+        private bool OperationBusy { get { return Busy || wasRunning || BlameBusy; } }
         private void OnGUI()
         {
             GUI.matrix = Matrix4x4.identity; Styles();
@@ -130,7 +133,7 @@ namespace TanksAI.Runtime
             }
             Paint(new Rect(0, 0, 224, uiHeight), panel);
             GUILayout.BeginArea(new Rect(20, 136, 184, uiHeight - 156));
-            string[] pages = { "Эксперименты", "Новый эксперимент", "Обучение", "Анализ", "База и сервер", "Чат" };
+            string[] pages = { "Эксперименты", "Новый эксперимент", "Обучение", "Анализ", "База и сервер", "Чат", "Эра Блейма" };
             for (int i = 0; i < pages.Length; i++)
             {
                 GUI.backgroundColor = page == i ? accent : Color.white;
@@ -141,7 +144,7 @@ namespace TanksAI.Runtime
             GUILayout.Space(15); GUILayout.Label("Unity / C#\nCPU learner · SQLite\nАрхив saves сохранён", mutedStyle); GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(250, 82, uiWidth - 278, uiHeight - 142));
             if (repository == null) GUILayout.Label("Не удалось открыть БД: " + message, textStyle);
-            else switch (page) { case 0: Library(); break; case 1: Editor(); break; case 2: Training(); break; case 3: Analysis(); break; case 4: Storage(); break; case ChatPage: DrawChat(); break; }
+            else switch (page) { case 0: Library(); break; case 1: Editor(); break; case 2: Training(); break; case 3: Analysis(); break; case 4: Storage(); break; case ChatPage: DrawChat(); break; case BlamePage: DrawBlame(); break; }
             GUILayout.EndArea();
             GUI.Label(new Rect(20, 20, 184, 40), "TANKS / AI", titleStyle);
             GUI.Label(new Rect(20, 68, 184, 24), "ЛАБОРАТОРИЯ ОБУЧЕНИЯ", mutedStyle);
@@ -172,7 +175,7 @@ namespace TanksAI.Runtime
                 if (Button("Копировать настройки в новый")) Safe(() => { draft = repository.LoadExperiment(selectedExperiment); draft.Name += " — копия"; inputs.Clear(); invalid.Clear(); page = 1; });
                 GUILayout.Label("Seed / серия seed через запятую", textStyle); seedText = GUILayout.TextField(seedText, fieldStyle);
                 GUILayout.Label("Шагов запуска: 0 = оставшийся бюджет эксперимента", mutedStyle); stepsText = GUILayout.TextField(stepsText, fieldStyle);
-                GUI.enabled = !Busy;
+                GUI.enabled = !OperationBusy;
                 if (Button("Запустить обучение")) Safe(StartSeries);
                 GUI.enabled = true;
                 GUILayout.Space(10); GUILayout.Label("Запуски", headingStyle);
@@ -211,14 +214,14 @@ namespace TanksAI.Runtime
         }
         private void StartSeries()
         {
-            if (Busy) throw new InvalidOperationException("Уже есть активный запуск.");
+            if (OperationBusy) throw new InvalidOperationException("Уже есть активный запуск или исследование.");
             var seeds = seedText.Split(',').Select(s => int.Parse(s.Trim(), CultureInfo.InvariantCulture)).ToArray();
             if (seeds.Length == 0 || seeds.Length > 100 || seeds.Any(s => s <= 0)) throw new ArgumentException("Укажите 1–100 положительных seed.");
             seedQueue.Clear(); foreach (int seed in seeds.Skip(1)) seedQueue.Enqueue(seed); Launch(seeds[0], null);
         }
         private void Launch(int? seed, string checkpoint, string experiment = null, long? stepBudget = null, bool openArena = true)
         {
-            if (Busy) throw new InvalidOperationException("Обучение уже запущено.");
+            if (OperationBusy) throw new InvalidOperationException("Уже есть активный запуск или исследование.");
             long steps = stepBudget ?? long.Parse(stepsText, CultureInfo.InvariantCulture);
             activeExperiment = experiment ?? selectedExperiment; cachedViewSettings = repository.LoadExperiment(activeExperiment);
             session = new TrainingSession(); session.Start(repository.Path, activeExperiment, checkpoint, seed, steps, Application.version);
@@ -393,12 +396,12 @@ namespace TanksAI.Runtime
         {
             storageScroll = GUILayout.BeginScrollView(storageScroll);
             GUILayout.Label("Рабочая база", headingStyle); databasePath = GUILayout.TextField(databasePath, fieldStyle);
-            GUI.enabled = !Busy; if (Button("Открыть / создать БД")) Safe(() => OpenDatabase(databasePath)); GUI.enabled = true;
+            GUI.enabled = !OperationBusy; if (Button("Открыть / создать БД")) Safe(() => OpenDatabase(databasePath)); GUI.enabled = true;
             GUILayout.Space(15); GUILayout.Label("Резервная копия и обмен с сервером", headingStyle);
             transferPath = GUILayout.TextField(transferPath, fieldStyle);
             GUILayout.BeginHorizontal();
             if (Button("Сохранить снимок БД")) Safe(() => { repository.Database.Backup(transferPath); message = "Согласованный снимок БД сохранён: " + transferPath; });
-            GUI.enabled = !Busy;
+            GUI.enabled = !OperationBusy;
             if (Button("Импортировать результаты")) Safe(() => { repository.Merge(transferPath); Refresh(); message = "Результаты импортированы. Существующие записи сохранены."; });
             GUI.enabled = true; GUILayout.EndHorizontal();
             GUILayout.Label("Снимок включает настройки, все запуски, метрики и checkpoints. Укажите новое имя файла для копии. Импорт повторного одинакового снимка не создаёт дубликатов.", mutedStyle);

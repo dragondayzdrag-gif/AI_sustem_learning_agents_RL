@@ -57,13 +57,24 @@ namespace TanksAI.Core
             context = context ?? "";
             if (context.Length > MaxContext)
                 context = context.Substring(0, char.IsHighSurrogate(context[MaxContext - 1]) ? MaxContext - 1 : MaxContext);
+            using (var request = new MemoryStream())
+            {
+                new DataContractJsonSerializer(typeof(Request)).WriteObject(request, new Request { Message = message, Context = context });
+                return ParseResponse(await InvokeAsync(request.ToArray(), Schema, Instructions, cancellationToken).ConfigureAwait(false));
+            }
+        }
+
+        // Оба клиента пользуются одним ограниченным транспортом, каждый проверяет собственный формат ответа.
+        internal static async Task<byte[]> InvokeAsync(byte[] request, string schema, string instructions, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
             string executable = FindExecutable();
             string work = Path.Combine(Path.GetTempPath(), "tanksai-chat-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(work);
             try
             {
-                File.WriteAllText(Path.Combine(work, "schema.json"), Schema, Utf8);
-                File.WriteAllText(Path.Combine(work, "instructions.txt"), Instructions, Utf8);
+                File.WriteAllText(Path.Combine(work, "schema.json"), schema, Utf8);
+                File.WriteAllText(Path.Combine(work, "instructions.txt"), instructions, Utf8);
                 using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 using (var process = new Process { StartInfo = new ProcessStartInfo(executable, Arguments)
                 {
@@ -82,16 +93,12 @@ namespace TanksAI.Core
                         {
                             Task output = process.StandardOutput.BaseStream.CopyToAsync(Stream.Null);
                             Task<string> diagnostics = ReadDiagnosticsAsync(process.StandardError);
-                            using (var request = new MemoryStream())
+                            try
                             {
-                                new DataContractJsonSerializer(typeof(Request)).WriteObject(request, new Request { Message = message, Context = context });
-                                try
-                                {
-                                    using (Stream input = process.StandardInput.BaseStream)
-                                        await input.WriteAsync(request.GetBuffer(), 0, (int)request.Length, deadline.Token).ConfigureAwait(false);
-                                }
-                                catch (IOException) { /* CLI мог отклонить параметры до чтения stdin. Код выхода проверяется ниже. */ }
+                                using (Stream input = process.StandardInput.BaseStream)
+                                    await input.WriteAsync(request, 0, request.Length, deadline.Token).ConfigureAwait(false);
                             }
+                            catch (IOException) { /* CLI мог отклонить параметры до чтения stdin. Код выхода проверяется ниже. */ }
                             while (!process.WaitForExit(150)) deadline.Token.ThrowIfCancellationRequested();
                             // После выхода CLI унаследованный дескриптор канала может ещё держать дочерний процесс.
                             Task drained = Task.WhenAll(output, diagnostics);
@@ -103,7 +110,7 @@ namespace TanksAI.Core
                             string reply = Path.Combine(work, "reply.json");
                             if (!File.Exists(reply) || new FileInfo(reply).Length > MaxResponseBytes)
                                 throw InvalidReply();
-                            return ParseResponse(File.ReadAllBytes(reply));
+                            return File.ReadAllBytes(reply);
                         }
                         catch (Exception) when (deadline.IsCancellationRequested)
                         {

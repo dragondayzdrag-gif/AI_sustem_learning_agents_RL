@@ -36,6 +36,8 @@ internal static class Program
             Test("просмотр сохранённой модели, стратегия оценки и целостность", () => CheckpointPlaybackTests.Run(root));
             Test("команды чата, параметры запуска и выбор эксперимента", ChatCommands);
             Test("ответ Codex, ограничения команд и отмена", LabCodexClientTests.Run);
+            Test("Эра Блейма, программы обучения и источники", BlameResearchAgentTests.Run);
+            Test("Эра Блейма, парная серия, бюджеты и история", () => BlameCampaignTests.Run(root));
             if (args.Contains("--benchmark")) Benchmark();
             if (args.Contains("--learning")) LearningBenchmark();
             Console.WriteLine("ALL " + passed + " TESTS PASSED. Artifacts: " + root); return 0;

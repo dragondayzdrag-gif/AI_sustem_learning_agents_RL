@@ -42,6 +42,7 @@ namespace TanksAI.Core
                     Database.Execute("CREATE INDEX IF NOT EXISTS episodes_analysis ON episodes(run_id,phase,step)");
                     Database.Execute("CREATE INDEX IF NOT EXISTS checkpoints_latest ON checkpoints(run_id,step DESC)");
                     Database.Execute("CREATE INDEX IF NOT EXISTS runs_experiment ON runs(experiment_id,started_utc)");
+                    CreateBlameSchema();
                     Database.Execute("PRAGMA user_version=1");
                 });
                 Database.Execute("PRAGMA journal_mode=WAL");
@@ -136,8 +137,13 @@ namespace TanksAI.Core
         }
         public string SaveCheckpoint(string runId, TrainingEngine engine)
         {
-            byte[] payload = engine.Checkpoint(); string id = Guid.NewGuid().ToString("N");
-            Database.Execute("INSERT INTO checkpoints VALUES(?,?,?,?,?,?)", id, runId, engine.Steps, Utc, Hash(payload), payload); return id;
+            return StoreCheckpoint(runId, engine.Steps, engine.Checkpoint());
+        }
+        internal string StoreCheckpoint(string runId, long step, byte[] payload)
+        {
+            string id = Guid.NewGuid().ToString("N");
+            Database.Execute("INSERT INTO checkpoints VALUES(?,?,?,?,?,?)", id, runId, step, Utc, Hash(payload), payload);
+            return id;
         }
         public List<Dictionary<string, object>> Checkpoints(string runId)
         { return Database.Query("SELECT id,step,created_utc,length(payload) AS bytes FROM checkpoints WHERE run_id=? ORDER BY step DESC,created_utc DESC,id DESC", runId); }
@@ -213,6 +219,7 @@ namespace TanksAI.Core
                     if (Convert.ToInt64(Database.Scalar("SELECT COUNT(*) FROM incoming.runs i JOIN main.runs r ON r.id=i.id WHERE r.steps<>i.steps OR r.status<>i.status")) > 0) throw new InvalidDataException("Обновлённый запуск с таким ID уже существует. Импортируйте в отдельную БД для сравнения.");
                     foreach (string table in new[] { "experiments", "parameters", "runs", "episodes", "metrics", "checkpoints", "events" })
                         Database.Execute("INSERT OR IGNORE INTO main." + table + " SELECT * FROM incoming." + table);
+                    MergeBlame();
                 }, false);
             }
             finally { Database.Execute("DETACH DATABASE incoming"); }
