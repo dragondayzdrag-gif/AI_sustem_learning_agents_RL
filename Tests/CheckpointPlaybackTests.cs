@@ -12,6 +12,8 @@ internal static class CheckpointPlaybackTests
         LegacyArena();
         CoreClrLidarCorner();
         Demonstration();
+        LidarPositionInputs();
+        PretrainedInitialization();
         var settings = new ExperimentSettings
         {
             Name = "Просмотр после обучения", Sensor = SensorKind.Lidar, Shooting = true,
@@ -81,6 +83,49 @@ internal static class CheckpointPlaybackTests
         var ray = playback.Snapshot().LidarRays[4];
         Assert(ray.HitKind == 0.6f && Math.Abs(ray.EndX - 548) < 0.0001f && Math.Abs(ray.EndY - 348) < 0.0001f,
             "При просмотре .NET-точки луч под 45° должен касаться угла стены.");
+    }
+
+    private static void LidarPositionInputs()
+    {
+        var settings = new ExperimentSettings { Sensor = SensorKind.Lidar, RandomTankSpawn = true };
+        int original = settings.ObservationSize;
+        var lidar = new float[original];
+        new TankEnvironment(settings, 332).Observe(lidar);
+        string oldJson = settings.ToJson().Replace("\"LidarPosition\":false,", "");
+        Assert(!ExperimentSettings.FromJson(oldJson).LidarPosition, "Старые профили сохраняют исходный формат лидара.");
+
+        settings.LidarPosition = true;
+        var restored = ExperimentSettings.FromJson(settings.ToJson());
+        Assert(restored.LidarPosition && restored.ObservationSize == original + 2, "Размер сети с положением танка.");
+        var arena = new TankEnvironment(restored, 332);
+        var observation = new float[restored.ObservationSize];
+        arena.Observe(observation);
+        Assert(lidar.SequenceEqual(observation.Take(original)) &&
+            observation[original] == arena.Tank.CenterX / settings.Width && observation[original + 1] == arena.Tank.CenterY / settings.Height,
+            "Координаты добавляются после исходного наблюдения.");
+        restored.ReplayCapacity = restored.WarmupSteps = restored.BatchSize;
+        var engine = new TrainingEngine(restored);
+        var playback = TrainingEngine.RestorePlayback(engine.Checkpoint(), false, default);
+        playback.AdvanceDemonstration();
+        Assert(playback.Steps == 1, "Проигрывание контрольной точки с расширенным лидаром.");
+        restored.Sensor = SensorKind.Coordinates;
+        Assert(restored.ObservationSize == 10, "Флаг лидара не меняет размер другого сенсора.");
+    }
+
+    private static void PretrainedInitialization()
+    {
+        var settings = new ExperimentSettings {
+            HiddenLayers = new[] { 4 }, Noisy = false, NStep = 1, TrainEvery = 1, GradientSteps = 1,
+            BatchSize = 4, WarmupSteps = 4, ReplayCapacity = 64, TargetUpdateInterval = 1000,
+            StepReward = 0, CollisionReward = 0, CaptureReward = 0, TimeoutReward = 0, ApproachReward = false
+        };
+        var engine = new TrainingEngine(settings, network => {
+            foreach (var block in network.ParameterBlocks) Array.Clear(block.Value, 0, block.Value.Length);
+        });
+        for (int i = 0; i < 12; i++) engine.Step();
+        Assert(engine.Online.Updates > 0 && engine.LastLoss == 0 &&
+            engine.Online.ParameterBlocks.All(block => block.Value.All(v => v == 0)),
+            "Целевая сеть должна начинать с тех же загруженных весов, что и основная.");
     }
 
     private static void Demonstration()

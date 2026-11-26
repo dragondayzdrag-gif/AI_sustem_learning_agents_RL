@@ -271,6 +271,11 @@ namespace TanksAI.Core
                 float targetDistance = (float)Math.Sqrt(targetDx * targetDx + targetDy * targetDy);
                 output[p++] = (float)Math.Atan2(targetDy, targetDx) / (float)Math.PI;
                 output[p++] = Math.Min(1200f, targetDistance) / 1200f;
+                if (settings.IncludesLidarPosition)
+                {
+                    output[p++] = tank.CenterX / settings.Width;
+                    output[p++] = tank.CenterY / settings.Height;
+                }
             }
             if (p != output.Length) throw new InvalidOperationException("Observation was written with an unexpected length.");
         }

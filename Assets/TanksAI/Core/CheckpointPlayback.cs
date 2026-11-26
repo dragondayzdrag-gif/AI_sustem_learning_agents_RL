@@ -23,8 +23,8 @@ namespace TanksAI.Core
             int legacySize = baseSize + (settings.Sensor == SensorKind.AngleDistance ? 1 : 0)
                 + (settings.Shooting || (settings.Sensor == SensorKind.Lidar && settings.LidarRotate) ? 4 : 0) + (settings.Shooting ? 1 : 0);
             // Ранний Unity и среда Python L1 записывали разные наблюдения под одной версией checkpoint.
-            LegacyObservations = !explicitGrid && observationSize == legacySize;
-            if (!LegacyObservations && observationSize != baseSize + 6)
+            LegacyObservations = !explicitGrid && !settings.IncludesLidarPosition && observationSize == legacySize;
+            if (!LegacyObservations && observationSize != baseSize + 6 + (settings.IncludesLidarPosition ? 2 : 0))
                 throw new InvalidDataException("Размер входа сохранённой сети не соответствует известным форматам сенсоров.");
             OriginalRandomStart = LegacyObservations && !fields.ContainsKey(nameof(ExperimentSettings.UsePythonL1Layout)) && !fields.ContainsKey(nameof(ExperimentSettings.RandomTankSpawn));
             FractionalSpawns = !explicitGrid;

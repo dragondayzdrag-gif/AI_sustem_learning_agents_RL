@@ -64,6 +64,7 @@ namespace TanksAI.Core
         [Setting("Сенсоры", "Лидар сзади", "Добавить зеркальный веер; совпадающие лучи исключаются.")] public bool LidarMirrored = true;
         [Setting("Сенсоры", "Вращать лидар", "Относительно ориентации танка.")] public bool LidarRotate = false;
         [Setting("Сенсоры", "Дальность лидара", "Расстояния нормализованы на дальность.", 1, 12000)] public float LidarDistance = 300;
+        [Setting("Сенсоры", "Положение танка при лидаре", "При входе Lidar добавляет в конец наблюдения координаты центра танка относительно размеров арены. Используйте для маршрутов на знакомой карте.")] public bool LidarPosition = false;
         [Setting("Сенсоры", "Полуугол лидара", "От центрального луча до края веера, в градусах.", 1, 90)] public float LidarAngle = 90;
         [Setting("Сенсоры", "Размер клетки", "Grid покрывает всю арену, включая неполные крайние клетки.", 4, 1024)] public int GridCellSize = 100;
         [Setting("Нейросеть", "Скрытые слои", "Размер каждого скрытого слоя; от 1 до 6 слоёв.", 4, 512)] public int[] HiddenLayers = { 64, 64 };
@@ -154,9 +155,10 @@ namespace TanksAI.Core
                     Sensor == SensorKind.Lidar ? LidarAngles().Length * 2 : (int)Math.Ceiling(Width / GridCellSize) * (int)Math.Ceiling(Height / GridCellSize);
                 // tank.get_data в Python всегда дополнял вход: up, down, left, right,
                 // угол до цели / 180 и min(1200, расстояние до цели) / 1200.
-                return count + 6;
+                return count + 6 + (IncludesLidarPosition ? 2 : 0);
             }
         }
+        internal bool IncludesLidarPosition => Sensor == SensorKind.Lidar && LidarPosition;
         public static IEnumerable<FieldInfo> Fields { get { return typeof(ExperimentSettings).GetFields().Where(f => f.GetCustomAttribute<SettingAttribute>() != null); } }
         public List<string> Validate()
         {

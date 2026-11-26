@@ -35,10 +35,13 @@ namespace TanksAI.Core
         public float LastLoss { get; private set; }
         public float LastTdError { get; private set; }
         public event Action<EpisodeRecord> EpisodeCompleted;
-        public TrainingEngine(ExperimentSettings settings)
+        public TrainingEngine(ExperimentSettings settings) : this(settings, null) { }
+        public TrainingEngine(ExperimentSettings settings, Action<QNetwork> initializeOnline)
         {
             settings.RequireValid(); Settings = settings.Copy(); rng = new RandomSource(settings.Seed);
-            Online = new QNetwork(Settings, rng); target = new QNetwork(Settings, rng); target.CopyWeightsFrom(Online);
+            Online = new QNetwork(Settings, rng);
+            initializeOnline?.Invoke(Online);
+            target = new QNetwork(Settings, rng); target.CopyWeightsFrom(Online);
             int dimension = Settings.ObservationSize;
             Replay = new ReplayBuffer(Settings.ReplayCapacity, dimension);
             environments = new TankEnvironment[Settings.EnvironmentCount]; accumulators = new NStepAccumulator[environments.Length];
