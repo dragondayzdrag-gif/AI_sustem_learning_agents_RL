@@ -187,7 +187,7 @@ namespace TanksAI.Runtime
         private void DrawPlayback()
         {
             Paint(new Rect(0, 0, uiWidth, 80), panel);
-            if (GUI.Button(new Rect(18, 19, 166, 42), "К экспериментам", buttonStyle))
+            if (GUI.Button(new Rect(18, 19, 166, 42), page == ChatPage ? "К чату" : "К экспериментам", buttonStyle))
             {
                 ClosePlayback();
                 return;

@@ -4,5 +4,5 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>disable</ImplicitUsings>
     <DefineConstants Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(DefineConstants);TANKSAI_WINDOWS</DefineConstants>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../Assets/TanksAI/Core/*.cs"/><Compile Include="Program.cs"/><Compile Include="AnalysisTests.cs"/><Compile Include="CheckpointPlaybackTests.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../Assets/TanksAI/Core/*.cs"/><Compile Include="Program.cs"/><Compile Include="AnalysisTests.cs"/><Compile Include="CheckpointPlaybackTests.cs"/><Compile Include="LabCodexClientTests.cs"/></ItemGroup>
 </Project>

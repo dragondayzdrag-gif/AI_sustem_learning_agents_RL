@@ -23,6 +23,12 @@ namespace TanksAI.Runtime
             output = SqliteDatabase.WritablePath(args[index + 1]); Directory.CreateDirectory(output);
             var ui = GetComponent<ExperimentApp>();
             yield return new WaitForSecondsRealtime(0.5f);
+            if (Array.IndexOf(args, "--smoke-chat") >= 0)
+            {
+                yield return CheckChat(ui, args[Array.IndexOf(args, "--db") + 1], Array.IndexOf(args, "--smoke-chat-codex") >= 0);
+                yield return Finish("Чат экспериментов, команды и фактические результаты в базе");
+                yield break;
+            }
             int playback = Array.IndexOf(args, "--smoke-playback-run");
             if (playback >= 0)
             {

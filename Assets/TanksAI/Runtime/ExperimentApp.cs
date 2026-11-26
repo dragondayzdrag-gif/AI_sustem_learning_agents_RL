@@ -38,7 +38,10 @@ namespace TanksAI.Runtime
         public void OpenDatabase(string path)
         {
             if (session != null && session.IsRunning) throw new InvalidOperationException("Сначала остановите обучение.");
-            var next = new ExperimentRepository(path); ClosePlayback(); repository?.Dispose(); repository = next; databasePath = repository.Path;
+            var next = new ExperimentRepository(path);
+            ClosePlayback(); ResetChat(); ResetChatRun();
+            session = null; activeExperiment = null; wasRunning = false; seedQueue.Clear();
+            repository?.Dispose(); repository = next; databasePath = repository.Path;
             transferPath = Path.Combine(Path.GetDirectoryName(databasePath), "tanksai-transfer-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".db");
             selectedExperiment = selectedRun = selectedCheckpoint = null; ResetAnalysis(); Refresh();
             groups = ExperimentSettings.Fields.Select(f => f.GetCustomAttribute<SettingAttribute>().Group).Distinct().Concat(new[] { "Стены" }).ToArray();
@@ -56,21 +59,28 @@ namespace TanksAI.Runtime
         }
         private void Update()
         {
+            UpdateChatRun();
             bool running = session != null && session.IsRunning;
             if (wasRunning && !running)
             {
-                if (!playbackOpen) selectedExperiment = activeExperiment;
+                if (!playbackOpen && (page != ChatPage || selectedExperiment == null || selectedExperiment == activeExperiment))
+                {
+                    if (selectedExperiment != activeExperiment) selectedCheckpoint = null;
+                    selectedExperiment = activeExperiment;
+                    if (session.Snapshot.RunId != null) selectedRun = session.Snapshot.RunId;
+                }
                 message = session.Snapshot.Error ?? "Запуск " + session.Snapshot.Status + ". Последний checkpoint сохранён в БД.";
-                if (!playbackOpen && session.Snapshot.RunId != null) selectedRun = session.Snapshot.RunId;
-                if (session.Snapshot.Status == "completed" && seedQueue.Count > 0) Safe(() => Launch(seedQueue.Dequeue(), null, activeExperiment));
+                if (session.Snapshot.Status == "completed" && seedQueue.Count > 0)
+                    Safe(() => Launch(seedQueue.Dequeue(), null, activeExperiment, openArena: page != ChatPage));
                 else seedQueue.Clear();
                 Safe(Refresh);
             }
             wasRunning = session != null && session.IsRunning;
             if (playbackOpen) UpdatePlayback();
             else if (Time.realtimeSinceStartup >= nextRefresh) { Safe(Refresh); nextRefresh = Time.realtimeSinceStartup + 3; }
+            UpdateCodexChat();
         }
-        private void OnApplicationQuit() { ClosePlayback(); seedQueue.Clear(); if (session != null) { session.Stop(); session.Completion.GetAwaiter().GetResult(); } repository?.Dispose(); repository = null; }
+        private void OnApplicationQuit() { ResetChat(); ClosePlayback(); seedQueue.Clear(); if (session != null) { session.Stop(); session.Completion.GetAwaiter().GetResult(); } repository?.Dispose(); repository = null; }
         private void OnDestroy()
         {
             OnApplicationQuit();
@@ -120,23 +130,24 @@ namespace TanksAI.Runtime
             }
             Paint(new Rect(0, 0, 224, uiHeight), panel);
             GUILayout.BeginArea(new Rect(20, 136, 184, uiHeight - 156));
-            string[] pages = { "Эксперименты", "Новый эксперимент", "Обучение", "Анализ", "База и сервер" };
+            string[] pages = { "Эксперименты", "Новый эксперимент", "Обучение", "Анализ", "База и сервер", "Чат" };
             for (int i = 0; i < pages.Length; i++)
             {
                 GUI.backgroundColor = page == i ? accent : Color.white;
-                if (Button(pages[i], GUILayout.Height(44))) Safe(() => Navigate(i));
+                if (Button(pages[i], GUILayout.Height(44))) Safe(() => NavigateFromSidebar(i));
             }
             GUI.backgroundColor = Color.white; GUILayout.FlexibleSpace();
             if (Busy) { var state = session.Snapshot; GUILayout.Label(state.Status.ToUpperInvariant(), headingStyle); GUILayout.Label($"{state.Steps:N0} шагов\n{state.StepsPerSecond:N0} шагов/с", textStyle); }
             GUILayout.Space(15); GUILayout.Label("Unity / C#\nCPU learner · SQLite\nАрхив saves сохранён", mutedStyle); GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(250, 82, uiWidth - 278, uiHeight - 142));
             if (repository == null) GUILayout.Label("Не удалось открыть БД: " + message, textStyle);
-            else switch (page) { case 0: Library(); break; case 1: Editor(); break; case 2: Training(); break; case 3: Analysis(); break; case 4: Storage(); break; }
+            else switch (page) { case 0: Library(); break; case 1: Editor(); break; case 2: Training(); break; case 3: Analysis(); break; case 4: Storage(); break; case ChatPage: DrawChat(); break; }
             GUILayout.EndArea();
             GUI.Label(new Rect(20, 20, 184, 40), "TANKS / AI", titleStyle);
             GUI.Label(new Rect(20, 68, 184, 24), "ЛАБОРАТОРИЯ ОБУЧЕНИЯ", mutedStyle);
             GUI.Label(new Rect(250, 20, uiWidth - 278, 40), pages[page], titleStyle);
-            GUI.Label(new Rect(250, uiHeight - 51, uiWidth - 282, 40), string.IsNullOrEmpty(GUI.tooltip) ? message : GUI.tooltip, mutedStyle);
+            string footer = page == ChatPage && message == DatabaseOpenedMessage ? "" : message;
+            GUI.Label(new Rect(250, uiHeight - 51, uiWidth - 282, 40), string.IsNullOrEmpty(GUI.tooltip) ? footer : GUI.tooltip, mutedStyle);
             GUI.matrix = Matrix4x4.identity;
         }
         private void Library()
@@ -205,13 +216,13 @@ namespace TanksAI.Runtime
             if (seeds.Length == 0 || seeds.Length > 100 || seeds.Any(s => s <= 0)) throw new ArgumentException("Укажите 1–100 положительных seed.");
             seedQueue.Clear(); foreach (int seed in seeds.Skip(1)) seedQueue.Enqueue(seed); Launch(seeds[0], null);
         }
-        private void Launch(int? seed, string checkpoint, string experiment = null)
+        private void Launch(int? seed, string checkpoint, string experiment = null, long? stepBudget = null, bool openArena = true)
         {
             if (Busy) throw new InvalidOperationException("Обучение уже запущено.");
-            long steps = long.Parse(stepsText, CultureInfo.InvariantCulture);
+            long steps = stepBudget ?? long.Parse(stepsText, CultureInfo.InvariantCulture);
             activeExperiment = experiment ?? selectedExperiment; cachedViewSettings = repository.LoadExperiment(activeExperiment);
             session = new TrainingSession(); session.Start(repository.Path, activeExperiment, checkpoint, seed, steps, Application.version);
-            wasRunning = true; if (!playbackOpen) { page = 2; focusWorld = true; }
+            wasRunning = true; if (openArena && !playbackOpen) { page = 2; focusWorld = true; }
             message = "Запуск готовится. Настройки эксперимента сохранены в БД.";
         }
         private void Editor()

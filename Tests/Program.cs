@@ -33,11 +33,38 @@ internal static class Program
             Test("background run, resume, evaluation isolation", Session);
             Test("worker argument parsing", Arguments);
             Test("просмотр сохранённой модели, стратегия оценки и целостность", () => CheckpointPlaybackTests.Run(root));
+            Test("команды чата, параметры запуска и выбор эксперимента", ChatCommands);
+            Test("ответ Codex, ограничения команд и отмена", LabCodexClientTests.Run);
             if (args.Contains("--benchmark")) Benchmark();
             if (args.Contains("--learning")) LearningBenchmark();
             Console.WriteLine("ALL " + passed + " TESTS PASSED. Artifacts: " + root); return 0;
         }
         catch (Exception e) { Console.Error.WriteLine(e); return 1; }
+    }
+    private static void ChatCommands()
+    {
+        var start = LabChatCommands.Parse("Запусти эксперимент «Лидар seed 7» seed 44 на 10 000 шагов!");
+        Assert(start.Action == "start" && start.Target == "Лидар seed 7" && start.Seed == 44 && start.Steps == 10000, "Числа в сообщении и в названии.");
+        Assert(LabChatCommands.Parse("запусти эксперимент").Seed == null && LabChatCommands.Parse("статус").Action == "status", "Параметры берутся из выбранного эксперимента.");
+        Assert(LabChatCommands.Parse("не запускай эксперимент") == null && LabChatCommands.Parse("как остановить эксперимент?") == null, "Вопрос или отрицание не должны менять состояние.");
+        Assert(LabChatCommands.Parse("покажи модель «Лидар»").Target == "Лидар" && LabChatCommands.Parse("запусти оценку").Action == "evaluate", "Просмотр и оценка отличаются от обучения.");
+        var rows = new List<Dictionary<string, object>> {
+            new Dictionary<string, object> { ["id"] = "1234abcd", ["name"] = "Лидар" },
+            new Dictionary<string, object> { ["id"] = "1234dcba", ["name"] = "ЛИДАР" }
+        };
+        int rejected = 0;
+        foreach (var invalid in new[] { "старт seed 0", "старт seed -3", "старт seed 3 seed 4", "старт на 1000000001 шагов", "старт «Лидар» что-то ещё" })
+        {
+            try { LabChatCommands.Parse(invalid); }
+            catch (ArgumentException) { rejected++; }
+        }
+        foreach (var ambiguous in new[] { "1234", "Лидар", "Чужой", "" })
+        {
+            try { LabChatCommands.ResolveExperiment(rows, ambiguous, null); }
+            catch (ArgumentException) { rejected++; }
+        }
+        Assert(rejected == 9 && LabChatCommands.ResolveExperiment(rows, "1234a", null) == "1234abcd" &&
+            LabChatCommands.ResolveExperiment(rows, "", "1234dcba") == "1234dcba", "Ошибки, неоднозначность и точный выбор.");
     }
     private static void Settings()
     {
