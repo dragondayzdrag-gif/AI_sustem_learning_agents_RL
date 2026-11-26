@@ -9,15 +9,11 @@ import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from scientist_review import verified_reviews
+from scientist_review import completed_overnight, digest, verified_reviews
 
 
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
-
-
-def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def publish(path, text):
@@ -77,10 +73,85 @@ def measure(folder, status):
     return metrics, {"all-cases.csv": digest(case_file), "all-periods.csv": digest(period_file)}
 
 
+def overnight_round(folder, papers, notes):
+    source, results = folder / "registration", folder / "results"
+    reg = read_json(source / "registration.json")
+    protocol, answer = read_json(source / "protocol.json"), read_json(source / "response.json")
+    report = read_json(results / "conclusion.json")
+    number = int(folder.name.split("-")[1])
+    if (report["round"] != number or reg["round"] != number
+            or report["sourceRegistration"] != digest(source / "registration.json")
+            or any(digest(source / name) != value for name, value in reg["sha256"].items())):
+        raise ValueError(f"{folder.name}: итог не соответствует предрегистрации")
+
+    registered_sources = []
+    for item in read_json(source / "sources.json"):
+        authors, _, citation = item["source"].partition(", ")
+        title, _, publication = citation.rpartition(", ")
+        key = paper_key({"url": item["url"], "id": item["url"]})
+        note = notes.get(key, {})
+        paper = papers.setdefault(key, dict(title=title, authors=authors, url=item["url"],
+                                  year=int(publication.split()[-1]), publication=note.get("publication"),
+                                  topic=note.get("topic", title), relevance=note.get("relevance", item["validated_claim"]),
+                                  appearances=[]))
+        paper["appearances"].append(dict(round=number, id=key, url=item["url"], origin="предрегистрация",
+                                         selected=False, citation=item["source"], locator=item["locator"],
+                                         validated_claim=item["validated_claim"]))
+        registered_sources.append(key)
+
+    holdout = protocol["holdout"]
+    conditions = {(m["family"], m["map_seed"], s, holdout["horizon"]) for m in holdout["maps"] for s in holdout["starts"]}
+    keys = (protocol["baseline_n"], protocol["candidate_n"])
+    by_seed = {n: {} for n in keys}
+    metrics = {}
+    files = {p.relative_to(folder).as_posix(): digest(p) for p in sorted(results.rglob("*")) if p.is_file()}
+    for model in report["models"]:
+        n, seed = model["n"], model["seed"]
+        rows = read_json(results / (model["id"] + "-holdout.json"))
+        if (len(rows) != len(conditions) or {(r["family"], r["mapSeed"], r["start"], r["horizon"]) for r in rows} != conditions
+                or seed in by_seed[n]):
+            raise ValueError(f"{folder.name}: неполный либо повторный набор условий {model['id']}")
+        k = sum(r["tailCaptures"] >= holdout["show_success_min_captures"] for r in rows)
+        if k != model["k"]:
+            raise ValueError(f"{folder.name}: K расходится с данными {model['id']}")
+        by_seed[n][seed] = k
+        values = dict(shows=len(rows), goals=sum(r["captures"] for r in rows), after128=sum(r["after128"] for r in rows),
+                      last5000=sum(r["tailCaptures"] for r in rows), two_late=k,
+                      stationary_end=sum(r["tailPeriod"] == 1 for r in rows),
+                      moving_cycle_end=sum((r["tailPeriod"] or 0) > 1 for r in rows),
+                      exits=sum(r["exits"] for r in rows), exits_with_capture=sum(r["exitsWithCapture"] for r in rows))
+        totals = metrics.setdefault(f"n={n}", {})
+        for field, value in values.items():
+            totals[field] = totals.get(field, 0) + value
+    seeds = protocol["training_seeds"]
+    if any(set(arm) != set(seeds) for arm in by_seed.values()):
+        raise ValueError(f"{folder.name}: неполные пары обучающих seed")
+    baseline, candidate = (by_seed[n] for n in keys)
+    paired = {str(seed): candidate[seed] - baseline[seed] for seed in seeds}
+    delta, positive = sum(paired.values()), sum(d > 0 for d in paired.values())
+    matches = (delta, positive) == (answer["expected_delta_k"], answer["expected_positive_seeds"])
+    supported = delta >= holdout["minimum_difference_k_candidate_minus_baseline"] and positive >= holdout["minimum_strictly_improved_seeds"]
+    if (paired, delta, positive, matches, supported) != (report["pairedDifferences"], report["deltaK"], report["improvedSeeds"],
+                                                           report["forecastMatched"], report["criterionMet"]):
+        raise ValueError(f"{folder.name}: вывод не соответствует парным измерениям")
+    return dict(number=number, method=f"DQN n={keys[0]} / n={keys[1]}", checked=True,
+                forecast=answer["forecast"], support_criterion=answer["support_criterion"],
+                forecast_matched=matches, criterion_met=supported, delta_k=delta, improved_seeds=positive,
+                paired_differences=paired, common_step=report["commonStep"], selected=[], registered_sources=registered_sources,
+                metrics=metrics, source=folder.name + "/registration", request_sha256=digest(source / "request.txt"),
+                response_sha256=digest(source / "response.json"), history_sha256=digest(source / "next-context.md"),
+                registration_sha256=report["sourceRegistration"], conclusion=folder.name + "/results/conclusion.json",
+                finished_utc=report["finishedUtc"], validation_selection=report["validationSelection"], result_sha256=files)
+
+
 def collect(series, notes):
     papers, rounds = {}, []
     for folder in sorted(series.glob("round-*")):
         if not re.fullmatch(r"round-\d+", folder.name):
+            continue
+        if (folder / "registration").is_dir():
+            if completed_overnight(folder):
+                rounds.append(overnight_round(folder, papers, notes))
             continue
         source = folder / "codex-request"
         req, ans = source / "request.json", source / "response.json"
@@ -154,6 +225,11 @@ def effect(rnd):
 
 
 def takeaway(rnd):
+    if "criterion_met" in rnd:
+        arms = ", ".join(f"{arm}: {m['two_late']}/{m['shows']}" for arm, m in rnd["metrics"].items())
+        return (f"Основной K ({arms}), ΔK={rnd['delta_k']}, положительных пар seed: {rnd['improved_seeds']}. "
+                f"Точечный прогноз {'совпал' if rnd['forecast_matched'] else 'не совпал'}. "
+                f"Критерий поддержки {'выполнен' if rnd['criterion_met'] else 'не выполнен'}.")
     metrics = rnd["metrics"]
     if not metrics:
         return "Рано судить об устойчивом сборе."
@@ -175,18 +251,28 @@ def render(data):
                "Сопоставляй методы только внутри раунда на общих стартах. "
                "Проверочные данные служат анализу гипотез и не входят в учебные переходы.", ""]
     for r in rounds:
-        sources = ", ".join(papers[k]["title"] for k in r["selected"]) or "Источник не указан"
+        sources = ", ".join(papers[k]["title"] for k in r.get("registered_sources", r["selected"])) or "Источник не указан"
         line = f"**{r['number']:03} · {r['method']}**. {sources}. {effect(r)} {takeaway(r)}"
         lines += [line, ""]
         context += [line, ""]
         if r["forecast"]:
             context += [f"Исходная гипотеза {r['number']:03}. {r['forecast']}", ""]
+        if "support_criterion" in r:
+            lines += [f"Исходный прогноз. {r['forecast']}", ""]
+            for output in (context, lines):
+                output += [f"Критерий поддержки. {r['support_criterion']}", ""]
     lines += ["## Источники", ""]
     for key, paper in sorted(papers.items(), key=lambda e:e[1]["title"].casefold()):
         apps = paper["appearances"]
         chosen = sorted({v["round"] for v in apps if v["selected"]})
         sources = ("Поиск arXiv в раундах " + nums(v["round"] for v in apps if v["origin"] == "arXiv") +
                    ". Каталог в раундах " + nums(v["round"] for v in apps if v["origin"] == "каталог") + ".")
+        for appearance in apps:
+            if appearance["origin"] == "предрегистрация":
+                detail = (f"Источник предрегистрации {appearance['round']:03}. {appearance['citation']}. "
+                          f"{appearance['locator']}. {appearance['validated_claim']}")
+                sources += " " + detail
+                context += [detail]
         lines += ["### " + paper["title"], "", f"{paper['authors']}. {paper['topic']} [Работа авторов]({paper['url']}).", "",
                   sources + " " + paper["relevance"], ""]
         publication = paper.get("publication")

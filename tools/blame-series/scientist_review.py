@@ -16,12 +16,23 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def completed_overnight(folder):
+    status_path = folder / "status.json"
+    if not status_path.is_file() or not (folder / "registration/registration.json").is_file():
+        return False
+    status = read_json(status_path)
+    return (status.get("phase") == "completed" and status.get("conclusion") == "results/conclusion.json"
+            and (folder / "results/conclusion.json").is_file())
+
+
 def completed_rounds(series):
     completed = []
-    for status_file in series.glob("round-*/evaluation/status.json"):
-        match = re.fullmatch(r"round-(\d+)", status_file.parents[1].name)
-        if match and read_json(status_file).get("state") == "complete":
-            completed.append(int(match[1]))
+    for folder in series.glob("round-*"):
+        match = re.fullmatch(r"round-(\d+)", folder.name)
+        if match:
+            old_status = folder / "evaluation/status.json"
+            if completed_overnight(folder) or (old_status.is_file() and read_json(old_status).get("state") == "complete"):
+                completed.append(int(match[1]))
     return sorted(completed)
 
 

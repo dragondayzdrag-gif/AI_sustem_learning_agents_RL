@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(DefineConstants);TANKSAI_WINDOWS</DefineConstants>
+  </PropertyGroup>
+  <Target Name="CheckCoreSource" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(CoreSource)' == '' Or !Exists('$(CoreSource)/TrainingEngine.cs')" Text="Укажите /p:CoreSource=путь к каталогу Core из зафиксированного снимка релиза." />
+  </Target>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Condition="'$(CoreSource)' != ''" Include="$(CoreSource)/*.cs" />
+  </ItemGroup>
+</Project>
