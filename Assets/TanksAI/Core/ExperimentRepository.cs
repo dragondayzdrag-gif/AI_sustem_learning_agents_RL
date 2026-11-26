@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 
 namespace TanksAI.Core
 {
@@ -106,7 +107,11 @@ namespace TanksAI.Core
         public List<Dictionary<string, object>> Experiments()
         { return Database.Query("SELECT e.id,e.name,e.created_utc,COUNT(r.id) AS runs FROM experiments e LEFT JOIN runs r ON r.experiment_id=e.id GROUP BY e.id ORDER BY e.created_utc DESC"); }
         public List<Dictionary<string, object>> Runs(string experimentId)
-        { return Database.Query("SELECT r.*, (SELECT AVG(return_value) FROM episodes p WHERE p.run_id=r.id AND phase='eval' AND step=(SELECT MAX(step) FROM episodes WHERE run_id=r.id AND phase='eval')) AS eval_return FROM runs r WHERE experiment_id=? ORDER BY started_utc DESC", experimentId); }
+        {
+            return Database.Query("SELECT r.*, (SELECT AVG(return_value) FROM episodes p WHERE p.run_id=r.id AND phase='eval' AND step=(SELECT MAX(step) FROM episodes WHERE run_id=r.id AND phase='eval')) AS eval_return, " +
+                "(SELECT id FROM checkpoints WHERE run_id=r.id ORDER BY step DESC,created_utc DESC,id DESC LIMIT 1) AS latest_checkpoint_id " +
+                "FROM runs r WHERE experiment_id=? ORDER BY started_utc DESC", experimentId);
+        }
         public string StartRun(string experiment, int seed, string codeVersion, string parentRun = null, string parentCheckpoint = null)
         {
             string id = Guid.NewGuid().ToString("N"), now = Utc;
@@ -135,13 +140,26 @@ namespace TanksAI.Core
             Database.Execute("INSERT INTO checkpoints VALUES(?,?,?,?,?,?)", id, runId, engine.Steps, Utc, Hash(payload), payload); return id;
         }
         public List<Dictionary<string, object>> Checkpoints(string runId)
-        { return Database.Query("SELECT id,step,created_utc,length(payload) AS bytes FROM checkpoints WHERE run_id=? ORDER BY step DESC,created_utc DESC", runId); }
-        public TrainingEngine LoadCheckpoint(string id)
+        { return Database.Query("SELECT id,step,created_utc,length(payload) AS bytes FROM checkpoints WHERE run_id=? ORDER BY step DESC,created_utc DESC,id DESC", runId); }
+        public TrainingEngine LoadCheckpoint(string id) { return TrainingEngine.Restore(ReadCheckpointPayload(id, out _)); }
+        public CheckpointPlayback LoadCheckpointPlayback(string id, CancellationToken cancellationToken = default)
         {
-            var row = Database.Query("SELECT sha256,payload FROM checkpoints WHERE id=?", id).FirstOrDefault();
+            var payload = ReadCheckpointPayload(id, out string sourceRuntime, cancellationToken);
+            bool roundLidar = Version.TryParse(sourceRuntime, out var version) && version.Major >= 5;
+            return TrainingEngine.RestorePlayback(payload, roundLidar, cancellationToken);
+        }
+        private byte[] ReadCheckpointPayload(string id, out string sourceRuntime, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var row = Database.Query("SELECT c.sha256,c.payload,r.runtime FROM checkpoints c LEFT JOIN runs r ON r.id=c.run_id WHERE c.id=?", id).FirstOrDefault();
+            cancellationToken.ThrowIfCancellationRequested();
             if (row == null) throw new KeyNotFoundException("Checkpoint не найден.");
-            var payload = (byte[])row["payload"]; if (Hash(payload) != (string)row["sha256"]) throw new InvalidDataException("Checkpoint повреждён: SHA-256 не совпал.");
-            return TrainingEngine.Restore(payload);
+            if (!(row["payload"] is byte[] payload) || payload.Length == 0) throw new InvalidDataException("Checkpoint пуст.");
+            string digest = Hash(payload);
+            cancellationToken.ThrowIfCancellationRequested();
+            if (digest != (row["sha256"] as string)) throw new InvalidDataException("Checkpoint повреждён. Контрольная сумма SHA-256 не совпала.");
+            sourceRuntime = row["runtime"] as string;
+            return payload;
         }
         public string CheckpointRun(string checkpointId)
         { return Database.Scalar("SELECT run_id FROM checkpoints WHERE id=?", checkpointId) as string ?? throw new KeyNotFoundException("Checkpoint не найден."); }

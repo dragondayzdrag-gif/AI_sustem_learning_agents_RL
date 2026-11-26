@@ -32,6 +32,7 @@ internal static class Program
             Test("сравнение запусков, кривые и CSV", () => AnalysisTests.Run(root));
             Test("background run, resume, evaluation isolation", Session);
             Test("worker argument parsing", Arguments);
+            Test("просмотр сохранённой модели, стратегия оценки и целостность", () => CheckpointPlaybackTests.Run(root));
             if (args.Contains("--benchmark")) Benchmark();
             if (args.Contains("--learning")) LearningBenchmark();
             Console.WriteLine("ALL " + passed + " TESTS PASSED. Artifacts: " + root); return 0;

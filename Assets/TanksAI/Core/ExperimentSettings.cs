@@ -198,7 +198,7 @@ namespace TanksAI.Core
         // DataContractJsonSerializer считает поля [Serializable] обязательными. Старые БД уже
         // содержат снимки до добавления некоторых полей, поэтому перед чтением дополняем JSON
         // сериализованными значениями нового стандартного эксперимента.
-        private static Dictionary<string, string> JsonObjectMembers(string json)
+        internal static Dictionary<string, string> JsonObjectMembers(string json)
         {
             if (json == null) throw new ArgumentNullException(nameof(json));
             int p = 0;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Threading;
 
 namespace TanksAI.Core
 {
@@ -150,13 +151,53 @@ namespace TanksAI.Core
         {
             using (var stream = new MemoryStream(data)) using (var zip = new GZipStream(stream, CompressionMode.Decompress)) using (var r = new BinaryReader(zip))
             {
-                if (r.ReadString() != "TANKSAI" || r.ReadInt32() != CheckpointVersion) throw new InvalidDataException("Неподдерживаемый формат checkpoint.");
-                var engine = new TrainingEngine(ExperimentSettings.FromJson(r.ReadString())); engine.Steps = r.ReadInt64(); engine.Episodes = r.ReadInt64(); engine.episodeSequence = r.ReadInt64(); engine.LastEvaluationStep = r.ReadInt64();
+                var engine = new TrainingEngine(ReadCheckpointSettings(r, out _)); engine.Steps = r.ReadInt64(); engine.Episodes = r.ReadInt64(); engine.episodeSequence = r.ReadInt64(); engine.LastEvaluationStep = r.ReadInt64();
                 engine.environmentCursor = r.ReadInt32(); if (engine.environmentCursor < 0 || engine.environmentCursor >= engine.environments.Length) throw new InvalidDataException("Invalid environment cursor.");
                 engine.LastLoss = r.ReadSingle(); engine.LastTdError = r.ReadSingle(); engine.rng.Read(r); engine.Online.Read(r); engine.target.Read(r); engine.Replay.Read(r);
                 for (int i = 0; i < engine.environments.Length; i++) { engine.environments[i].Read(r); engine.accumulators[i].Read(r); BinaryArrays.Read(r, engine.observations[i]); BinaryArrays.Read(r, engine.nextObservations[i]); engine.episodeReturns[i] = r.ReadSingle(); engine.episodeLengths[i] = r.ReadInt32(); }
                 return engine;
             }
+        }
+        internal static CheckpointPlayback RestorePlayback(byte[] data, bool roundLidar, CancellationToken cancellationToken)
+        {
+            try
+            {
+                using (var stream = new MemoryStream(data))
+                using (var zip = new GZipStream(stream, CompressionMode.Decompress))
+                using (var reader = new BinaryReader(zip))
+                {
+                    var settings = ReadCheckpointSettings(reader, out string json);
+                    long step = reader.ReadInt64();
+                    reader.ReadInt64(); // Число завершённых эпизодов.
+                    reader.ReadInt64(); // Последовательность записей эпизодов.
+                    reader.ReadInt64(); // Шаг последней оценки.
+                    int cursor = reader.ReadInt32();
+                    if (step < 0 || cursor < 0 || cursor >= settings.EnvironmentCount)
+                        throw new InvalidDataException("Некорректный шаг или индекс среды в checkpoint.");
+                    reader.ReadSingle(); // Последняя потеря.
+                    reader.ReadSingle(); // Последняя TD-ошибка.
+                    new RandomSource(0).Read(reader);
+                    var network = QNetwork.ReadEvaluationWeights(settings, reader, cancellationToken, out int observationSize);
+                    var arenaRules = new CheckpointArenaRules(settings, json, observationSize, roundLidar);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    return new CheckpointPlayback(settings, network, step, arenaRules);
+                }
+            }
+            catch (EndOfStreamException error)
+            {
+                throw new InvalidDataException("Checkpoint обрывается до конца сохранённых весов модели.", error);
+            }
+            catch (IOException error)
+            {
+                throw new InvalidDataException("Не удалось распаковать контрольную точку.", error);
+            }
+        }
+        private static ExperimentSettings ReadCheckpointSettings(BinaryReader reader, out string json)
+        {
+            if (reader.ReadString() != "TANKSAI" || reader.ReadInt32() != CheckpointVersion)
+                throw new InvalidDataException("Неподдерживаемый формат checkpoint.");
+            json = reader.ReadString();
+            return ExperimentSettings.FromJson(json);
         }
     }
 }

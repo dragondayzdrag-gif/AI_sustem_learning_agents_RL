@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Numerics;
+using System.Threading;
 
 namespace TanksAI.Core
 {
@@ -9,12 +10,44 @@ namespace TanksAI.Core
     {
         public static void Write(BinaryWriter w, float[] a) { w.Write(a.Length); foreach (float v in a) w.Write(v); }
         public static void Read(BinaryReader r, float[] a)
-        { if (r.ReadInt32() != a.Length) throw new InvalidDataException("Checkpoint array shape mismatch."); for (int i = 0; i < a.Length; i++) { a[i] = r.ReadSingle(); if (!ExperimentSettings.Finite(a[i])) throw new InvalidDataException("Non-finite checkpoint value."); } }
+        {
+            if (r.ReadInt32() != a.Length) throw new InvalidDataException("Некорректный размер блока параметров checkpoint.");
+            ReadValues(r, a, default);
+        }
+        internal static void ReadValues(BinaryReader reader, float[] values, CancellationToken cancellationToken)
+        {
+            for (int i = 0; i < values.Length; i++)
+            {
+                if ((i & 4095) == 0) cancellationToken.ThrowIfCancellationRequested();
+                values[i] = reader.ReadSingle();
+                if (!ExperimentSettings.Finite(values[i])) throw new InvalidDataException("Параметр checkpoint не является конечным числом.");
+            }
+        }
+        internal static void Skip(BinaryReader r, int length, byte[] buffer, CancellationToken cancellationToken)
+        {
+            if (r.ReadInt32() != length) throw new InvalidDataException("Некорректный размер блока параметров checkpoint.");
+            int remaining = checked(length * sizeof(float));
+            while (remaining > 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                int read = r.Read(buffer, 0, Math.Min(remaining, buffer.Length));
+                if (read == 0) throw new EndOfStreamException();
+                remaining -= read;
+            }
+        }
     }
     public sealed class Parameters
     {
         public readonly float[] Value, Gradient, FirstMoment, SecondMoment;
-        public Parameters(int length) { Value = new float[length]; Gradient = new float[length]; FirstMoment = new float[length]; SecondMoment = new float[length]; }
+        public Parameters(int length) : this(length, true) { }
+        internal Parameters(int length, bool training)
+        {
+            Value = new float[length];
+            if (!training) return;
+            Gradient = new float[length];
+            FirstMoment = new float[length];
+            SecondMoment = new float[length];
+        }
         public void Write(BinaryWriter w) { BinaryArrays.Write(w, Value); BinaryArrays.Write(w, FirstMoment); BinaryArrays.Write(w, SecondMoment); }
         public void Read(BinaryReader r) { BinaryArrays.Read(r, Value); BinaryArrays.Read(r, FirstMoment); BinaryArrays.Read(r, SecondMoment); }
     }
@@ -31,8 +64,11 @@ namespace TanksAI.Core
         public DenseLayer(int inputSize, int outputSize, bool hidden, bool noisy, ActivationKind activation, float sigma, RandomSource rng)
         {
             InputSize = inputSize; OutputSize = outputSize; this.hidden = hidden; this.activation = activation;
-            Mean = new Parameters(inputSize * outputSize + outputSize); if (noisy) Sigma = new Parameters(Mean.Value.Length);
-            Output = new float[outputSize]; InputGradient = new float[inputSize]; effective = new float[Mean.Value.Length];
+            Output = new float[outputSize];
+            Mean = new Parameters(inputSize * outputSize + outputSize, rng != null);
+            if (rng == null) return;
+            if (noisy) Sigma = new Parameters(Mean.Value.Length);
+            InputGradient = new float[inputSize]; effective = new float[Mean.Value.Length];
             noise = new float[Mean.Value.Length]; inputNoise = new float[inputSize]; outputNoise = new float[outputSize];
             float scale = (float)Math.Sqrt((hidden && activation != ActivationKind.Tanh ? 2.0 : 1.0) / inputSize);
             for (int i = 0; i < inputSize * outputSize; i++) Mean.Value[i] = rng.Normal() * scale;
@@ -104,13 +140,17 @@ namespace TanksAI.Core
         public int ParameterCount { get; private set; }
         public int ActionCount { get { return q.Length; } }
         public long Updates { get { return adamStep; } }
-        public QNetwork(ExperimentSettings s, RandomSource rng)
+        public QNetwork(ExperimentSettings s, RandomSource rng) : this(s, rng ?? throw new ArgumentNullException(nameof(rng)), s.ObservationSize) { }
+        private QNetwork(ExperimentSettings s, RandomSource rng, int input)
         {
-            int input = s.ObservationSize;
             foreach (int h in s.HiddenLayers) { var layer = new DenseLayer(input, h, true, false, s.Activation, s.NoiseSigma, rng); trunk.Add(layer); all.Add(layer); input = h; }
             advantage = new DenseLayer(input, s.ActionCount, false, s.Noisy, s.Activation, s.NoiseSigma, rng); all.Add(advantage);
             if (s.Dueling) { value = new DenseLayer(input, 1, false, s.Noisy, s.Activation, s.NoiseSigma, rng); all.Add(value); }
-            q = new float[s.ActionCount]; qGradient = new float[q.Length]; advantageGradient = new float[q.Length]; sharedGradient = new float[input];
+            q = new float[s.ActionCount];
+            if (rng != null)
+            {
+                qGradient = new float[q.Length]; advantageGradient = new float[q.Length]; sharedGradient = new float[input];
+            }
             foreach (var l in all) { parameters.Add(l.Mean); if (l.Sigma != null) parameters.Add(l.Sigma); }
             foreach (var p in parameters) ParameterCount += p.Value.Length;
         }
@@ -168,5 +208,37 @@ namespace TanksAI.Core
         public void Write(BinaryWriter w) { w.Write(adamStep); w.Write(parameters.Count); foreach (var p in parameters) p.Write(w); }
         public void Read(BinaryReader r)
         { adamStep = r.ReadInt64(); if (r.ReadInt32() != parameters.Count) throw new InvalidDataException("Network shape mismatch."); foreach (var p in parameters) p.Read(r); }
+        internal static QNetwork ReadEvaluationWeights(ExperimentSettings settings, BinaryReader reader, CancellationToken cancellationToken, out int observationSize)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (reader.ReadInt64() < 0) throw new InvalidDataException("Некорректный шаг Adam в checkpoint.");
+            int storedBlocks = reader.ReadInt32();
+            int firstBlockSize = reader.ReadInt32();
+            int firstLayerSize = settings.HiddenLayers[0];
+            observationSize = firstBlockSize / firstLayerSize - 1;
+            if (firstBlockSize % firstLayerSize != 0 || observationSize < 1 || observationSize > 8192)
+                throw new InvalidDataException("Некорректный размер входа сохранённой сети.");
+            var network = new QNetwork(settings, null, observationSize);
+            int layers = network.parameters.Count;
+            int hiddenLayers = settings.HiddenLayers.Length;
+            // В checkpoint v1 встречаются шумовые блоки только у выходных слоёв и у всех слоёв.
+            bool noisyHiddenLayers = settings.Noisy && storedBlocks == 2 * layers;
+            int noisyLayers = !settings.Noisy ? 0 : noisyHiddenLayers ? layers : layers - hiddenLayers;
+            if (storedBlocks != layers + noisyLayers) throw new InvalidDataException("Структура весов checkpoint не соответствует настройкам модели.");
+
+            var buffer = new byte[8192];
+            for (int i = 0; i < layers; i++)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var weights = network.parameters[i].Value;
+                if (i > 0 && reader.ReadInt32() != weights.Length)
+                    throw new InvalidDataException("Размер слоя сохранённой сети не соответствует настройкам модели.");
+                BinaryArrays.ReadValues(reader, weights, cancellationToken);
+                bool hasSigma = settings.Noisy && (noisyHiddenLayers || i >= hiddenLayers);
+                int arraysToSkip = hasSigma ? 5 : 2; // Два момента Adam для весов, при наличии также Sigma и её моменты.
+                for (int j = 0; j < arraysToSkip; j++) BinaryArrays.Skip(reader, weights.Length, buffer, cancellationToken);
+            }
+            return network;
+        }
     }
 }

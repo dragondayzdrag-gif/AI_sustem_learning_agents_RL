@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using TanksAI.Core;
+
+internal static class CheckpointPlaybackTests
+{
+    public static void Run(string directory)
+    {
+        LegacyArena();
+        CoreClrLidarCorner();
+        var settings = new ExperimentSettings
+        {
+            Name = "Просмотр после обучения", Sensor = SensorKind.Lidar, Shooting = true,
+            HiddenLayers = new[] { 8, 12 }, Dueling = true, Noisy = true, EpisodeSteps = 30,
+            BatchSize = 8, ReplayCapacity = 128, WarmupSteps = 16, EvaluationEpisodes = 2,
+            EvaluationSeed = int.MaxValue, UsePythonL1Layout = false, RandomTankSpawn = true
+        };
+        var engine = new TrainingEngine(settings);
+        for (int i = 0; i < 55; i++) engine.Step();
+        Assert(engine.Online.Updates > 0, "Модель должна быть обучена до сохранения.");
+
+        string path = Path.Combine(directory, "playback.db");
+        string experiment, run, checkpoint, broken;
+        using (var repository = new ExperimentRepository(path))
+        {
+            experiment = repository.CreateExperiment(settings);
+            run = repository.StartRun(experiment, settings.Seed, "test");
+            Assert(repository.Runs(experiment).Single()["latest_checkpoint_id"] == null, "У нового запуска нет сохранений.");
+            broken = repository.SaveCheckpoint(run, engine);
+            engine.Step();
+            checkpoint = repository.SaveCheckpoint(run, engine);
+            Assert((string)repository.Runs(experiment).Single()["latest_checkpoint_id"] == checkpoint, "Должно выбираться последнее сохранение.");
+            Assert((string)repository.Checkpoints(run)[0]["id"] == checkpoint, "История должна начинаться с последнего сохранения.");
+        }
+
+        using (var repository = new ExperimentRepository(path, readOnly: true))
+        {
+            var reference = repository.LoadCheckpoint(checkpoint);
+            var expected = reference.Evaluate();
+            var playback = repository.LoadCheckpointPlayback(checkpoint);
+            Assert(playback.Seed == settings.EvaluationSeed && playback.CheckpointStep == reference.Steps, "Используются шаг сохранения и seed оценки.");
+            CompareEpisode(playback, settings, reference.Online, expected[0]);
+            playback.Repeat();
+            Assert(playback.Seed == settings.EvaluationSeed, "Повтор сохраняет seed.");
+            CompareEpisode(playback, settings, reference.Online, expected[0]);
+            playback.NextSeed();
+            Assert(playback.Seed == int.MinValue, "Следующий seed совпадает с диапазоном штатной оценки.");
+            CompareEpisode(playback, settings, reference.Online, expected[1]);
+            Assert(repository.Runs(experiment).Count == 1 && repository.Checkpoints(run).Count == 2, "Просмотр работает через БД в режиме чтения.");
+            using (var cancellation = new CancellationTokenSource())
+            {
+                cancellation.Cancel();
+                Throws<OperationCanceledException>(() => repository.LoadCheckpointPlayback(checkpoint, cancellation.Token));
+            }
+            Throws<KeyNotFoundException>(() => repository.LoadCheckpointPlayback("нет такого checkpoint"));
+        }
+
+        using (var repository = new ExperimentRepository(path))
+        {
+            var invalid = new byte[] { 1, 2, 3 };
+            repository.Database.Execute("UPDATE checkpoints SET payload=? WHERE id=?", invalid, broken);
+            var checksumFailure = Throws<InvalidDataException>(() => repository.LoadCheckpointPlayback(broken));
+            Assert(checksumFailure.Message.Contains("SHA-256"), "Повреждение обнаруживается до распаковки.");
+            repository.Database.Execute("UPDATE checkpoints SET sha256=? WHERE id=?", ExperimentRepository.Hash(invalid), broken);
+            Throws<InvalidDataException>(() => repository.LoadCheckpointPlayback(broken));
+            repository.Database.Execute("UPDATE checkpoints SET payload=x'',sha256=? WHERE id=?", ExperimentRepository.Hash(Array.Empty<byte>()), broken);
+            Throws<InvalidDataException>(() => repository.LoadCheckpointPlayback(broken));
+        }
+    }
+
+    private static void CoreClrLidarCorner()
+    {
+        var settings = new ExperimentSettings { Sensor = SensorKind.Lidar, UsePythonL1Layout = false, TargetSize = 4 };
+        settings.Walls.Add(new WallSpec(548, 340, 8, 8));
+        var checkpoint = new TrainingEngine(settings).Checkpoint();
+        var playback = TrainingEngine.RestorePlayback(checkpoint, roundLidar: true, cancellationToken: default);
+        var ray = playback.Snapshot().LidarRays[4];
+        Assert(ray.HitKind == 0.6f && Math.Abs(ray.EndX - 548) < 0.0001f && Math.Abs(ray.EndY - 348) < 0.0001f,
+            "При просмотре .NET-точки луч под 45° должен касаться угла стены.");
+    }
+
+    private static void LegacyArena()
+    {
+        const int seed = 2345;
+        var settings = new ExperimentSettings { Sensor = SensorKind.Lidar, TankSize = 48, TargetSize = 48 };
+        var earlyRules = new CheckpointArenaRules(settings, "{}", 32);
+        var early = new TankEnvironment(settings, seed, earlyRules);
+        int[] oldActions = { TankEnvironment.UpAction, TankEnvironment.DownAction, TankEnvironment.LeftAction, TankEnvironment.RightAction };
+        var random = new RandomSource(seed);
+        int expectedHeading = oldActions[random.Next(oldActions.Length)];
+        var expectedTank = new Box(random.Uniform(0, settings.Width - settings.TankSize), random.Uniform(0, settings.Height - settings.TankSize), settings.TankSize, settings.TankSize);
+        var snapshot = early.Snapshot();
+        Assert(snapshot.Direction == expectedHeading && snapshot.Tank.Equals(expectedTank) && snapshot.Walls.Length == 0, "Первая схема Unity использует случайный поворот и пустой список стен из сохранения.");
+        early.Observe(new float[32]);
+
+        settings.Sensor = SensorKind.Coordinates;
+        var oldRules = new CheckpointArenaRules(settings, "{\"UsePythonL1Layout\":true,\"RandomTankSpawn\":false}", 4);
+        var old = new TankEnvironment(settings, seed, oldRules);
+        var before = old.Snapshot();
+        var observation = new float[4];
+        old.Observe(observation);
+        Assert(before.Walls.Length == 40 && Math.Abs(observation[0] - before.Tank.CenterX / settings.Width) < 0.000001f &&
+            Math.Abs(observation[2] - before.Targets[0].CenterX / settings.Width) < 0.000001f,
+            "Старая координатная модель получает четыре признака без суффикса.");
+        for (int i = 0; i < oldActions.Length; i++)
+            Assert(oldRules.MapAction(i) == oldActions[i], "Сохранённые индексы действий соответствуют старому порядку направлений.");
+        Throws<InvalidDataException>(() => new CheckpointArenaRules(settings, "{\"GridWidth\":1200,\"GridHeight\":800}", 4));
+    }
+
+    private static void CompareEpisode(CheckpointPlayback playback, ExperimentSettings settings, QNetwork reference, EpisodeRecord expected)
+    {
+        var environment = new TankEnvironment(settings, playback.Seed);
+        var observation = new float[settings.ObservationSize];
+        Assert(playback.Steps == 0 && playback.Score == 0 && playback.Return == 0 && !playback.LastAction.HasValue && !playback.Done && !playback.Terminated && playback.StepLimit == settings.EpisodeSteps,
+            "Новый эпизод начинается с чистого состояния.");
+        CompareSnapshots(playback.Snapshot(), environment.Snapshot());
+        for (int i = 0; i < expected.Length; i++)
+        {
+            environment.Observe(observation);
+            int expectedAction = QNetwork.ArgMax(reference.Forward(observation));
+            var outcome = environment.Step(expectedAction);
+            Assert(playback.Step() && playback.LastAction == expectedAction && playback.Done == outcome.Done && playback.Terminated == outcome.Terminated,
+                "При одинаковых весах и наблюдениях должны совпадать действие и состояние эпизода.");
+            CompareSnapshots(playback.Snapshot(), environment.Snapshot());
+        }
+        Assert(playback.Steps == expected.Length && playback.Score == expected.Score && Math.Abs(playback.Return - expected.Return) < 0.000001f,
+            "Итоги совпадают со штатной оценкой.");
+        Assert(playback.Done && !playback.Step() && playback.Steps == expected.Length, "Последний кадр остаётся виден после завершения эпизода.");
+    }
+
+    private static void CompareSnapshots(WorldSnapshot actual, WorldSnapshot expected)
+    {
+        Assert(actual.EpisodeSteps == expected.EpisodeSteps && actual.Score == expected.Score && actual.Direction == expected.Direction &&
+            actual.Tank.Equals(expected.Tank) && actual.Targets.SequenceEqual(expected.Targets) && actual.Walls.SequenceEqual(expected.Walls) &&
+            actual.Bullets.SequenceEqual(expected.Bullets) && actual.LidarRays.SequenceEqual(expected.LidarRays), "Расхождение снимка арены.");
+    }
+
+    private static T Throws<T>(Action action) where T : Exception
+    {
+        try { action(); }
+        catch (T error) { return error; }
+        throw new InvalidOperationException("Ожидалась ошибка " + typeof(T).Name);
+    }
+
+    private static void Assert(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+}

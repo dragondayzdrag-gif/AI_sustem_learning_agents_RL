@@ -38,7 +38,7 @@ namespace TanksAI.Runtime
         public void OpenDatabase(string path)
         {
             if (session != null && session.IsRunning) throw new InvalidOperationException("Сначала остановите обучение.");
-            var next = new ExperimentRepository(path); repository?.Dispose(); repository = next; databasePath = repository.Path;
+            var next = new ExperimentRepository(path); ClosePlayback(); repository?.Dispose(); repository = next; databasePath = repository.Path;
             transferPath = Path.Combine(Path.GetDirectoryName(databasePath), "tanksai-transfer-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".db");
             selectedExperiment = selectedRun = selectedCheckpoint = null; ResetAnalysis(); Refresh();
             groups = ExperimentSettings.Fields.Select(f => f.GetCustomAttribute<SettingAttribute>().Group).Distinct().Concat(new[] { "Стены" }).ToArray();
@@ -59,17 +59,18 @@ namespace TanksAI.Runtime
             bool running = session != null && session.IsRunning;
             if (wasRunning && !running)
             {
-                selectedExperiment = activeExperiment;
+                if (!playbackOpen) selectedExperiment = activeExperiment;
                 message = session.Snapshot.Error ?? "Запуск " + session.Snapshot.Status + ". Последний checkpoint сохранён в БД.";
-                if (session.Snapshot.RunId != null) selectedRun = session.Snapshot.RunId;
-                if (session.Snapshot.Status == "completed" && seedQueue.Count > 0) Safe(() => Launch(seedQueue.Dequeue(), null));
+                if (!playbackOpen && session.Snapshot.RunId != null) selectedRun = session.Snapshot.RunId;
+                if (session.Snapshot.Status == "completed" && seedQueue.Count > 0) Safe(() => Launch(seedQueue.Dequeue(), null, activeExperiment));
                 else seedQueue.Clear();
                 Safe(Refresh);
             }
             wasRunning = session != null && session.IsRunning;
-            if (Time.realtimeSinceStartup >= nextRefresh) { Safe(Refresh); nextRefresh = Time.realtimeSinceStartup + 3; }
+            if (playbackOpen) UpdatePlayback();
+            else if (Time.realtimeSinceStartup >= nextRefresh) { Safe(Refresh); nextRefresh = Time.realtimeSinceStartup + 3; }
         }
-        private void OnApplicationQuit() { seedQueue.Clear(); if (session != null) { session.Stop(); session.Completion.GetAwaiter().GetResult(); } repository?.Dispose(); repository = null; }
+        private void OnApplicationQuit() { ClosePlayback(); seedQueue.Clear(); if (session != null) { session.Stop(); session.Completion.GetAwaiter().GetResult(); } repository?.Dispose(); repository = null; }
         private void OnDestroy()
         {
             OnApplicationQuit();
@@ -109,6 +110,10 @@ namespace TanksAI.Runtime
             int scale = Mathf.Clamp(Mathf.FloorToInt(Math.Min(Screen.width / 1120f, Screen.height / 700f)), 1, 3);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1)); uiWidth = Screen.width / (float)scale; uiHeight = Screen.height / (float)scale;
             Paint(new Rect(0, 0, uiWidth, uiHeight), background);
+            if (playbackOpen)
+            {
+                DrawPlayback(); GUI.matrix = Matrix4x4.identity; return;
+            }
             if (page == 2 && focusWorld && session != null)
             {
                 TrainingFocus(); GUI.matrix = Matrix4x4.identity; return;
@@ -144,7 +149,7 @@ namespace TanksAI.Runtime
             foreach (var e in experiments.Where(e => Value(e, "name").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 GUILayout.BeginVertical(cardStyle); GUILayout.Label(Value(e, "name"), headingStyle); GUILayout.Label($"{Short(Value(e, "id"))} · запусков: {Value(e, "runs")}", mutedStyle);
-                if (Button(selectedExperiment == Value(e, "id") ? "Выбран" : "Открыть")) Safe(() => { selectedExperiment = Value(e, "id"); selectedRun = selectedCheckpoint = null; seedText = repository.LoadExperiment(selectedExperiment).Seed.ToString(); Refresh(); });
+                if (Button(selectedExperiment == Value(e, "id") ? "Выбран" : "Открыть")) Safe(() => { selectedExperiment = Value(e, "id"); selectedRun = selectedCheckpoint = null; runScroll = Vector2.zero; seedText = repository.LoadExperiment(selectedExperiment).Seed.ToString(); Refresh(); });
                 GUILayout.EndVertical();
             }
             if (experiments.Count == 0) GUILayout.Label("Здесь появятся эксперименты, созданные через UI.", textStyle);
@@ -161,31 +166,32 @@ namespace TanksAI.Runtime
                 GUI.enabled = true;
                 GUILayout.Space(10); GUILayout.Label("Запуски", headingStyle);
                 runScroll = GUILayout.BeginScrollView(runScroll);
+                if (runs.Count == 0) GUILayout.Label("У этого эксперимента пока нет запусков.", mutedStyle);
                 foreach (var run in runs)
                 {
+                    string runId = Value(run, "id");
                     GUILayout.BeginVertical(cardStyle);
-                    GUILayout.Label($"{Short(Value(run, "id"))} · seed {Value(run, "seed")} · {Value(run, "status")}", textStyle);
-                    GUILayout.Label($"Шаги: {Value(run, "steps")}  |  Оценка: {Value(run, "eval_return")}", mutedStyle);
+                    GUILayout.Label($"{Short(runId)} · seed {Value(run, "seed")} · {Value(run, "status")}", textStyle);
+                    string evaluation = run["eval_return"] == null ? "—" : Convert.ToDouble(run["eval_return"]).ToString("0.###");
+                    GUILayout.Label($"Шаги: {Value(run, "steps")}  |  Оценка: {evaluation}", mutedStyle);
                     GUILayout.BeginHorizontal();
-                    if (Button("Checkpoints")) Safe(() => { selectedRun = Value(run, "id"); selectedCheckpoint = null; Refresh(); });
+                    string latest = run["latest_checkpoint_id"] as string;
+                    GUI.enabled = latest != null;
+                    if (Button("Смотреть модель")) OpenPlayback(run, latest);
+                    GUI.enabled = true;
+                    if (Button(selectedRun == runId ? "Свернуть" : "Сохранения")) Safe(() =>
+                    {
+                        selectedRun = selectedRun == runId ? null : runId; selectedCheckpoint = null; checkpointPage = 0; Refresh();
+                    });
                     if (Button("График")) Safe(() =>
                     {
-                        selectedRun = Value(run, "id"); selectedCheckpoint = null;
+                        selectedRun = runId; selectedCheckpoint = null;
                         checkpoints = repository.Checkpoints(selectedRun); OpenAnalysis(selectedRun);
                     });
-                    GUILayout.EndHorizontal(); GUILayout.EndVertical();
-                }
-                if (selectedRun != null)
-                {
-                    GUILayout.Label("Checkpoint запуска " + Short(selectedRun), headingStyle);
-                    foreach (var cp in checkpoints.Take(30))
-                    {
-                        if (Button($"{(selectedCheckpoint == Value(cp, "id") ? "✓ " : "")}Шаг {Value(cp, "step")} · {Convert.ToInt64(cp["bytes"]) / 1048576.0:F2} MiB")) selectedCheckpoint = Value(cp, "id");
-                    }
-                    GUI.enabled = !Busy && selectedCheckpoint != null;
-                    if (Button("Продолжить из выбранного checkpoint")) Safe(() => { seedQueue.Clear(); Launch(null, selectedCheckpoint); });
-                    GUI.enabled = true;
-                    if (Button("Отметить зависший запуск прерванным")) Safe(() => { repository.MarkInterrupted(selectedRun); message = "Отметка применяется только без heartbeat более 5 минут."; Refresh(); });
+                    GUILayout.EndHorizontal();
+                    if (latest == null) GUILayout.Label("Модель появится после первого сохранения.", mutedStyle);
+                    if (selectedRun == runId) DrawRunCheckpoints(run);
+                    GUILayout.EndVertical();
                 }
                 GUILayout.EndScrollView();
             }
@@ -199,13 +205,14 @@ namespace TanksAI.Runtime
             if (seeds.Length == 0 || seeds.Length > 100 || seeds.Any(s => s <= 0)) throw new ArgumentException("Укажите 1–100 положительных seed.");
             seedQueue.Clear(); foreach (int seed in seeds.Skip(1)) seedQueue.Enqueue(seed); Launch(seeds[0], null);
         }
-        private void Launch(int? seed, string checkpoint)
+        private void Launch(int? seed, string checkpoint, string experiment = null)
         {
             if (Busy) throw new InvalidOperationException("Обучение уже запущено.");
             long steps = long.Parse(stepsText, CultureInfo.InvariantCulture);
-            activeExperiment = selectedExperiment; cachedViewSettings = repository.LoadExperiment(selectedExperiment);
-            session = new TrainingSession(); session.Start(repository.Path, selectedExperiment, checkpoint, seed, steps, Application.version);
-            wasRunning = true; page = 2; focusWorld = true; message = "Запуск готовится. Настройки эксперимента сохранены в БД.";
+            activeExperiment = experiment ?? selectedExperiment; cachedViewSettings = repository.LoadExperiment(activeExperiment);
+            session = new TrainingSession(); session.Start(repository.Path, activeExperiment, checkpoint, seed, steps, Application.version);
+            wasRunning = true; if (!playbackOpen) { page = 2; focusWorld = true; }
+            message = "Запуск готовится. Настройки эксперимента сохранены в БД.";
         }
         private void Editor()
         {
@@ -440,14 +447,14 @@ namespace TanksAI.Runtime
             }
             bulletTexture.Apply(false, true); return bulletTexture;
         }
-        private void DrawWorld(Rect rect, WorldSnapshot world)
+        private void DrawWorld(Rect rect, WorldSnapshot world, bool? sensors = null)
         {
             Paint(rect, new Color(0.025f, 0.04f, 0.05f)); float scale = Math.Min((rect.width - 24) / world.Width, (rect.height - 24) / world.Height);
             float ox = rect.x + (rect.width - world.Width * scale) / 2, oy = rect.y + (rect.height - world.Height * scale) / 2;
             var arena = PixelRect(ox, oy, ox + world.Width * scale, oy + world.Height * scale); Paint(arena, new Color(1f, 184f / 255f, 74f / 255f));
             // Соседние блоки должны иметь общую пиксельную границу без просвечивающих швов.
             Action<Box, Color> draw = (b, c) => Paint(PixelRect(ox + b.X * scale, oy + b.Y * scale, ox + (b.X + b.W) * scale, oy + (b.Y + b.H) * scale), c);
-            if (showSensors && world.LidarRays != null)
+            if ((sensors ?? showSensors) && world.LidarRays != null)
             {
                 foreach (var ray in world.LidarRays)
                 {
@@ -483,7 +490,7 @@ namespace TanksAI.Runtime
         internal void SmokeFocus(bool value) { focusWorld = value; }
         internal void SmokeCreateAndStart()
         { selectedExperiment = repository.CreateExperiment(draft); seedText = draft.Seed.ToString(); stepsText = "0"; Refresh(); Launch(draft.Seed, null); }
-        internal void SmokePage(int target) { Navigate(target); if (target != 3) Safe(Refresh); }
+        internal void SmokePage(int target) { ClosePlayback(); Navigate(target); if (target != 3) Safe(Refresh); }
         internal TrainingSession SmokeSession { get { return session; } }
 #endif
     }

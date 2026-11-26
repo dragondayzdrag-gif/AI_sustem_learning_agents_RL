@@ -9,7 +9,7 @@ using UnityEngine;
 namespace TanksAI.Runtime
 {
     // Проверка development-сборки запускается только с явной папкой для снимков.
-    public sealed class RuntimeSmoke : MonoBehaviour
+    public sealed partial class RuntimeSmoke : MonoBehaviour
     {
         private string output;
         private bool failed;
@@ -23,6 +23,14 @@ namespace TanksAI.Runtime
             output = SqliteDatabase.WritablePath(args[index + 1]); Directory.CreateDirectory(output);
             var ui = GetComponent<ExperimentApp>();
             yield return new WaitForSecondsRealtime(0.5f);
+            int playback = Array.IndexOf(args, "--smoke-playback-run");
+            if (playback >= 0)
+            {
+                if (playback + 1 >= args.Length) Debug.LogError("Укажите запуск для проверки просмотра.");
+                else yield return CheckSavedModel(ui, args[Array.IndexOf(args, "--db") + 1], args[playback + 1], Array.IndexOf(args, "--smoke-playback-frames") >= 0);
+                yield return Finish("Загрузка контрольной точки, арена и воспроизведение записанной оценки");
+                yield break;
+            }
             int comparison = Array.IndexOf(args, "--smoke-analysis-runs");
             if (comparison >= 0)
             {

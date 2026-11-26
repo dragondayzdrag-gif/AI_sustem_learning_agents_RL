@@ -46,6 +46,7 @@ namespace TanksAI.Core
         // Индексы действий входят в формат эксперимента и совпадают с Tank(keys=(0,1,2,3,4)) в Python.
         public const int LeftAction = 0, RightAction = 1, UpAction = 2, DownAction = 3, ShotAction = 4;
         private readonly ExperimentSettings settings;
+        private readonly CheckpointArenaRules arenaRules;
         private readonly RandomSource rng;
         private readonly float[] lidarAngles;
         private readonly int observationSize;
@@ -58,10 +59,13 @@ namespace TanksAI.Core
         public IReadOnlyList<Box> Targets { get { return targets; } }
         public int Steps { get { return steps; } }
         public int Score { get { return score; } }
-        public TankEnvironment(ExperimentSettings settings, int seed)
+        public TankEnvironment(ExperimentSettings settings, int seed) : this(settings, seed, null) { }
+        internal TankEnvironment(ExperimentSettings settings, int seed, CheckpointArenaRules arenaRules)
         {
-            this.settings = settings; rng = new RandomSource(seed); lidarAngles = settings.LidarAngles(); observationSize = settings.ObservationSize;
-            var configuredWalls = settings.EffectiveWalls(); walls = new Box[configuredWalls.Count];
+            this.settings = settings; this.arenaRules = arenaRules;
+            rng = new RandomSource(seed); lidarAngles = settings.LidarAngles(); observationSize = arenaRules?.ObservationSize ?? settings.ObservationSize;
+            var configuredWalls = arenaRules?.OriginalRandomStart == true ? settings.Walls : settings.EffectiveWalls();
+            walls = new Box[configuredWalls.Count];
             for (int i = 0; i < walls.Length; i++) { var w = configuredWalls[i]; walls[i] = new Box(w.X, w.Y, w.Width, w.Height); }
             targets = new Box[settings.TargetCount]; Reset(true);
         }
@@ -71,8 +75,16 @@ namespace TanksAI.Core
             if (respawnTargets) Array.Clear(targets, 0, targets.Length);
             bullets.Clear(); steps = score = cooldown = 0; ended = false; direction = UpAction;
             tank = new Box();
-            var pythonStart = new Box(Math.Min(settings.Width - settings.TankSize, settings.Width * 0.5f), Math.Min(settings.Height - settings.TankSize, settings.Height * 0.5f), settings.TankSize, settings.TankSize);
-            tank = settings.RandomTankSpawn || !Free(pythonStart, -1) ? Spawn(settings.TankSize, -1) : pythonStart;
+            if (arenaRules?.OriginalRandomStart == true)
+            {
+                direction = arenaRules.MapAction(rng.Next(4));
+                tank = Spawn(settings.TankSize, -1);
+            }
+            else
+            {
+                var pythonStart = new Box(Math.Min(settings.Width - settings.TankSize, settings.Width * 0.5f), Math.Min(settings.Height - settings.TankSize, settings.Height * 0.5f), settings.TankSize, settings.TankSize);
+                tank = settings.RandomTankSpawn || !Free(pythonStart, -1) ? Spawn(settings.TankSize, -1) : pythonStart;
+            }
             if (respawnTargets) for (int i = 0; i < targets.Length; i++) targets[i] = Spawn(settings.TargetSize, i);
         }
         private bool Free(Box box, int ignoreTarget)
@@ -86,7 +98,9 @@ namespace TanksAI.Core
         {
             for (int i = 0; i < 4096; i++)
             {
-                var b = new Box(rng.Uniform(0, settings.Width - size), rng.Uniform(0, settings.Height - size), size, size);
+                var b = arenaRules?.FractionalSpawns == false
+                    ? SpawnIntegerCandidate(size)
+                    : new Box(rng.Uniform(0, settings.Width - size), rng.Uniform(0, settings.Height - size), size, size);
                 if (Free(b, ignoreTarget)) return b;
             }
             // Bounded fallback; a crowded arena must report an error, never recurse forever.
@@ -95,6 +109,13 @@ namespace TanksAI.Core
                 for (float x = 0; x <= settings.Width - size; x += stride)
                 { var b = new Box(x, y, size, size); if (Free(b, ignoreTarget)) return b; }
             throw new InvalidOperationException("Нет места для танка или цели. Уменьшите число/размер объектов или уберите стены.");
+        }
+        private Box SpawnIntegerCandidate(float size)
+        {
+            // pygame.randint включал обе целые границы; целые позиции также сохраняют пиксельную геометрию исходной среды.
+            int maxX = Math.Max(0, (int)Math.Floor(settings.Width - size));
+            int maxY = Math.Max(0, (int)Math.Floor(settings.Height - size));
+            return new Box(rng.Next(maxX + 1), rng.Next(maxY + 1), size, size);
         }
         private int NearestTarget()
         {
@@ -122,16 +143,27 @@ namespace TanksAI.Core
                 direction = action; DirectionVector(direction, out float dx, out float dy);
                 tank.X += dx * settings.MoveSpeed; tank.Y += dy * settings.MoveSpeed;
                 bool blocked = tank.X < 0 || tank.Y < 0 || tank.X + tank.W > settings.Width || tank.Y + tank.H > settings.Height;
-                // Python проверяет позицию после дискретного сдвига на 10 px и затем восстанавливает oldX/oldY.
-                for (int i = 0; i < walls.Length; i++) blocked |= tank.Intersects(walls[i]);
+                var wallTest = arenaRules?.LegacyObservations == true
+                    ? new Box(Math.Min(old.X, tank.X), Math.Min(old.Y, tank.Y), old.W + Math.Abs(tank.X - old.X), old.H + Math.Abs(tank.Y - old.Y))
+                    : tank;
+                for (int i = 0; i < walls.Length; i++) blocked |= wallTest.Intersects(walls[i]);
                 if (blocked) { tank = old; result.Reward += settings.CollisionReward; }
             }
             else if (cooldown == 0)
             {
                 DirectionVector(direction, out float dx, out float dy);
                 float size = settings.BulletSize;
-                float x = direction == RightAction ? tank.X + tank.W + 5 : direction == LeftAction ? tank.X - 5 : tank.X + tank.W / 2;
-                float y = direction == DownAction ? tank.Y + tank.H + 5 : direction == UpAction ? tank.Y - 5 : tank.Y + tank.H / 2;
+                float x, y;
+                if (arenaRules?.LegacyObservations == true)
+                {
+                    x = tank.CenterX - size / 2 + dx * tank.W / 2;
+                    y = tank.CenterY - size / 2 + dy * tank.H / 2;
+                }
+                else
+                {
+                    x = direction == RightAction ? tank.X + tank.W + 5 : direction == LeftAction ? tank.X - 5 : tank.X + tank.W / 2;
+                    y = direction == DownAction ? tank.Y + tank.H + 5 : direction == UpAction ? tank.Y - 5 : tank.Y + tank.H / 2;
+                }
                 bullets.Add(new Projectile { Body = new Box(x, y, size, size), Dx = dx, Dy = dy });
                 cooldown = settings.FireCooldown; result.Reward += settings.ShotReward;
             }
@@ -185,8 +217,18 @@ namespace TanksAI.Core
                 case SensorKind.AngleDistance:
                     float dx = target.CenterX - tank.CenterX, dy = target.CenterY - tank.CenterY;
                     float d = (float)Math.Sqrt(dx * dx + dy * dy);
-                    output[p++] = (float)Math.Atan2(dy, dx) / (float)Math.PI;
-                    output[p++] = Math.Min(1200f, d) / 1200f; break;
+                    if (arenaRules?.LegacyObservations == true)
+                    {
+                        output[p++] = d > 0 ? dx / d : 0;
+                        output[p++] = d > 0 ? dy / d : 0;
+                        output[p++] = d / (float)Math.Sqrt(settings.Width * settings.Width + settings.Height * settings.Height);
+                    }
+                    else
+                    {
+                        output[p++] = (float)Math.Atan2(dy, dx) / (float)Math.PI;
+                        output[p++] = Math.Min(1200f, d) / 1200f;
+                    }
+                    break;
                 case SensorKind.Lidar:
                     foreach (var ray in BuildLidarRays())
                     {
@@ -196,7 +238,8 @@ namespace TanksAI.Core
                     }
                     break;
                 case SensorKind.Grid:
-                    int cols = (int)Math.Ceiling(settings.Width / settings.GridCellSize), rows = (int)Math.Ceiling(settings.Height / settings.GridCellSize);
+                    int cols = arenaRules?.GridColumns ?? (int)Math.Ceiling(settings.Width / settings.GridCellSize);
+                    int rows = arenaRules?.GridRows ?? (int)Math.Ceiling(settings.Height / settings.GridCellSize);
                     for (int x = 0; x < cols; x++) for (int y = 0; y < rows; y++)
                     {
                         var cell = new Box(x * settings.GridCellSize, y * settings.GridCellSize, settings.GridCellSize, settings.GridCellSize); float value = 0;
@@ -206,15 +249,25 @@ namespace TanksAI.Core
                     }
                     break;
             }
-            // Этот постоянный суффикс даёт исходному Lidar 38 входов: 16 лучей × 2 + 6 признаков контекста.
-            output[p++] = direction == UpAction ? 1 : 0;
-            output[p++] = direction == DownAction ? 1 : 0;
-            output[p++] = direction == LeftAction ? 1 : 0;
-            output[p++] = direction == RightAction ? 1 : 0;
-            float targetDx = target.CenterX - tank.CenterX, targetDy = target.CenterY - tank.CenterY;
-            float targetDistance = (float)Math.Sqrt(targetDx * targetDx + targetDy * targetDy);
-            output[p++] = (float)Math.Atan2(targetDy, targetDx) / (float)Math.PI;
-            output[p++] = Math.Min(1200f, targetDistance) / 1200f;
+            bool legacy = arenaRules?.LegacyObservations == true;
+            if (!legacy || settings.Shooting || (settings.Sensor == SensorKind.Lidar && settings.LidarRotate))
+            {
+                output[p++] = direction == UpAction ? 1 : 0;
+                output[p++] = direction == DownAction ? 1 : 0;
+                output[p++] = direction == LeftAction ? 1 : 0;
+                output[p++] = direction == RightAction ? 1 : 0;
+            }
+            if (legacy)
+            {
+                if (settings.Shooting) output[p++] = (float)cooldown / settings.FireCooldown;
+            }
+            else
+            {
+                float targetDx = target.CenterX - tank.CenterX, targetDy = target.CenterY - tank.CenterY;
+                float targetDistance = (float)Math.Sqrt(targetDx * targetDx + targetDy * targetDy);
+                output[p++] = (float)Math.Atan2(targetDy, targetDx) / (float)Math.PI;
+                output[p++] = Math.Min(1200f, targetDistance) / 1200f;
+            }
             if (p != output.Length) throw new InvalidOperationException("Observation was written with an unexpected length.");
         }
         private LidarRay[] BuildLidarRays()
@@ -222,16 +275,26 @@ namespace TanksAI.Core
             if (settings.Sensor != SensorKind.Lidar) return Array.Empty<LidarRay>();
             DirectionVector(direction, out float fx, out float fy);
             float baseAngle = settings.LidarRotate ? (float)Math.Atan2(fy, fx) : -(float)Math.PI / 2;
+            bool roundLidar = arenaRules?.RoundLidar == true;
             var result = new LidarRay[lidarAngles.Length];
             for (int i = 0; i < lidarAngles.Length; i++)
             {
-                float radians = baseAngle + lidarAngles[i] * (float)Math.PI / 180f;
+                // При просмотре checkpoint из .NET сохраняем его округление угла и направления на Unity Mono.
+                float radians = roundLidar
+                    ? RoundToSingle(baseAngle + RoundToSingle(RoundToSingle(lidarAngles[i] * (float)Math.PI) / 180f))
+                    : baseAngle + lidarAngles[i] * (float)Math.PI / 180f;
                 float rx = (float)Math.Cos(radians), ry = (float)Math.Sin(radians);
+                if (roundLidar)
+                {
+                    rx = RoundToSingle(rx);
+                    ry = RoundToSingle(ry);
+                }
                 TraceLidar(rx, ry, out float distance, out float kind);
                 result[i] = new LidarRay(tank.CenterX, tank.CenterY, tank.CenterX + rx * distance, tank.CenterY + ry * distance, kind);
             }
             return result;
         }
+        private static float RoundToSingle(float value) { return BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(value)); }
         private void TraceLidar(float dx, float dy, out float nearest, out float kind)
         {
             nearest = settings.LidarDistance; kind = 0;
