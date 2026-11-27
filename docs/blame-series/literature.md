@@ -24,6 +24,12 @@
 
 **010 · Две ветви PPO T=1**. Quantifying Generalization in Reinforcement Learning. контроль — 69 целей за 60 прогонов, 0 после шага 128, 0 в последние 5 000, выходов из повтора 0, из них с захватом 0. кандидат — 66 целей за 60 прогонов, 0 после шага 128, 0 в последние 5 000, выходов из повтора 0, из них с захватом 0. Устойчивый поздний сбор не наблюдался ни у одного метода.
 
+**011 · DQN n=3 / n=12**. Rainbow: Combining Improvements in Deep Reinforcement Learning, Revisiting Fundamentals of Experience Replay. N=3 — 205 целей за 60 прогонов, 20 после шага 128, 0 в последние 5 000, выходов из повтора 0, из них с захватом 0. N=12 — 157 целей за 60 прогонов, 8 после шага 128, 0 в последние 5 000, выходов из повтора 0, из них с захватом 0. Основной K (n=3: 0/60, n=12: 0/60), ΔK=0, положительных пар seed: 0. Точечный прогноз совпал. Критерий поддержки не выполнен.
+
+Исходный прогноз. Моё доопытное точечное ожидание для 011 — D = 0 показов при 60 показах на ветвь и 0 строго положительных пар из 6 обучающих seed. Ожидаю, что показы с повторным поздним захватом останутся редкими в обеих ветвях. Равенство качества при других стартах или бюджетах из этого прогноза не следует.
+
+Критерий поддержки. K — число жадных показов, в каждом из которых агент сделал не менее двух захватов на шагах 15 001–20 000 включительно. На ветвь приходится 60 показов: 6 обучающих seed × 2 отложенные карты × 5 общих стартов. Гипотеза получает поддержку только при одновременном выполнении двух условий: D = K12 − K3 ≥ 3 и хотя бы у 3 из 6 seed разница K12 − K3 строго положительна на его 10 парных условиях.
+
 ## Источники
 
 ### A Brief Look at Generalization in Visual Meta-Reinforcement Learning
@@ -290,7 +296,7 @@ Karl Cobbe, Oleg Klimov, Chris Hesse, Taehoon Kim, John Schulman. Перенос
 
 Matteo Hessel и др.. Совмещение улучшений DQN на Atari, включая многошаговые возвраты. [Работа авторов](https://arxiv.org/abs/1710.02298).
 
-Поиск arXiv в раундах —. Каталог в раундах 001, 002, 003, 004, 005, 006, 007. Помогает описать базовую сеть серии. Вклад каждого улучшения потребовал бы отдельного сравнения.
+Поиск arXiv в раундах —. Каталог в раундах 001, 002, 003, 004, 005, 006, 007. Источник предрегистрации 011. Hessel et al., Rainbow: Combining Improvements in Deep Reinforcement Learning, AAAI 2018. hyperparameter selection, table 1. Rainbow compared 1, 3 and 5 on Atari. The authors selected 3 for final performance; 12 was not tested in that comparison. Помогает описать базовую сеть серии. Вклад каждого улучшения потребовал бы отдельного сравнения.
 
 Самостоятельный эффект этой работы в данных серии не установлен.
 
@@ -299,6 +305,14 @@ Matteo Hessel и др.. Совмещение улучшений DQN на Atari, 
 Jerry Zikun Chen. Исследование переноса на изменённые среды при использовании минимизации неожиданности. [Работа авторов](https://arxiv.org/abs/2004.12399v2).
 
 Поиск arXiv в раундах 007. Каталог в раундах —. Источник о поведении на новых картах. Такую цель обучения в этой серии не проверяли.
+
+Самостоятельный эффект этой работы в данных серии не установлен.
+
+### Revisiting Fundamentals of Experience Replay
+
+Fedus et al.. Revisiting Fundamentals of Experience Replay [Работа авторов](https://proceedings.mlr.press/v119/fedus20a.html).
+
+Поиск arXiv в раундах —. Каталог в раундах —. Источник предрегистрации 011. Fedus et al., Revisiting Fundamentals of Experience Replay, ICML 2020. sections 4.1–4.2, 5.1–5.2. Uncorrected multi-step returns interacted with replay capacity and agent. The experiments with increasing replay capacity typically used n=3. Greater variance and off-policy discrepancy are relevant. This does not establish a local benefit of n=12. Uncorrected multi-step returns interacted with replay capacity and agent. The experiments with increasing replay capacity typically used n=3. Greater variance and off-policy discrepancy are relevant. This does not establish a local benefit of n=12.
 
 Самостоятельный эффект этой работы в данных серии не установлен.
 
