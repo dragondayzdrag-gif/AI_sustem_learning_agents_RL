@@ -24,6 +24,8 @@ namespace TanksAI.Runtime
                 if (!ui.SmokePlaybackIsDemonstration) Debug.LogError("Просмотр сохранения должен открываться в режиме демонстрации.");
                 if (Array.IndexOf(Environment.GetCommandLineArgs(), "--smoke-continuous") >= 0)
                     yield return CheckContinuousPlayback(ui);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "--smoke-lidar-transfer") >= 0)
+                    yield return CheckLidarTransfer(ui);
                 ui.SmokePlaybackDemonstration(false);
                 ui.SmokePausePlayback(true);
                 ui.SmokeRepeatPlayback();
@@ -79,6 +81,38 @@ namespace TanksAI.Runtime
                 }
                 yield return Capture("04-model-library");
             }
+        }
+
+        private IEnumerator CheckLidarTransfer(ExperimentApp ui)
+        {
+            var model = ui.SmokePlayback;
+            if (!model.LidarOnly) { Debug.LogError("Для проверки переноса нужна модель с чистым лидарным входом."); yield break; }
+            ui.SmokePausePlayback(true);
+            ui.SmokeRepeatPlayback();
+            var original = model.Snapshot().Walls;
+            foreach (int layout in new[] { 0, 53, 431 })
+            {
+                if (layout != 0) ui.SmokeChangeWalls(layout);
+                var start = model.Snapshot();
+                if (layout != 0 && (start.WallLayoutSeed != layout || start.Walls.SequenceEqual(original)))
+                    Debug.LogError("Кнопка перестановки стен не применила выбранную карту.");
+                var last = start.Tank;
+                int blocked = 0, worst = 0, still = 0;
+                for (int i = 1; i <= 3000; i++)
+                {
+                    ui.SmokeStepPlayback();
+                    var tank = model.Snapshot().Tank;
+                    if (tank.X == last.X && tank.Y == last.Y) { blocked++; still++; } else still = 0;
+                    last = tank; worst = Math.Max(worst, still);
+                    if (i % 128 == 0) yield return null;
+                }
+                if (model.Steps != 3000) Debug.LogError("Прервался непрерывный просмотр.");
+                Debug.Log($"TANKSAI_LIDAR_TRANSFER: layout={layout}, steps={model.Steps}, captures={model.Score}, blocked={blocked}, longest={worst}");
+                yield return Capture($"lidar-map-{layout}");
+            }
+            ui.SmokePlaybackDemonstration(false);
+            if (!model.Snapshot().Walls.SequenceEqual(original) || model.Steps != 0)
+                Debug.LogError("При переходе к оценке не восстановлены исходные стены.");
         }
 
         private IEnumerator CheckContinuousPlayback(ExperimentApp ui)

@@ -54,7 +54,12 @@ namespace TanksAI.Runtime
             ui.SmokeConfigure(new ExperimentSettings { Name = "Unity smoke / интеграция", Sensor = SensorKind.Lidar, Shooting = true, HiddenLayers = new[] { 16, 16 }, ReplayCapacity = 512, BatchSize = 16, WarmupSteps = 32, EnvironmentCount = 2, EpisodeSteps = 40, TotalSteps = 800, EvaluationEpisodes = 2, EvaluationInterval = 400, CheckpointInterval = 400 });
             yield return Capture("01-network");
             ui.SmokeSelectGroup("Среда", false); yield return Capture("02-environment");
-            ui.SmokeSelectGroup("Стены", true); yield return Capture("03-python-l1-layout");
+            ui.SmokeSelectGroup("Сенсоры", false); yield return Capture("02b-sensors");
+            ui.SmokeSelectGroup("Обучение", false); yield return Capture("02c-training");
+            ui.SmokeSelectGroup("Стратегия", false); yield return Capture("02d-strategy");
+            ui.SmokeSelectGroup("Награды", false); yield return Capture("02e-rewards");
+            ui.SmokeSelectGroup("Оценка", false); yield return Capture("02f-evaluation");
+            ui.SmokeSelectGroup("Стены", true); ui.SmokeMovePreview(); yield return Capture("03-python-l1-layout");
             ui.SmokeCreateAndStart();
             ui.SmokeSession.Pause(true);
             yield return new WaitForSecondsRealtime(0.5f);
@@ -130,18 +135,30 @@ namespace TanksAI.Runtime
                 }
                 if (name == "03-python-l1-layout" || name == "04-training-with-lidar" || name == "04b-training-panel")
                 {
-                    bool lidarVisible = false, rayOutsidePanel = false;
+                    bool lidarVisible = false, rayOutsidePanel = false, rayOutsideArena = false;
                     int uiScale = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(frame.width / 1120f, frame.height / 700f)), 1, 3);
+                    int minArenaX = frame.width, minArenaY = frame.height, maxArenaX = -1, maxArenaY = -1;
+                    for (int i = 0; i < pixels.Length; i++)
+                    {
+                        Color32 pixel = pixels[i];
+                        if (pixel.r < 235 || pixel.g < 145 || pixel.g > 215 || pixel.b > 115) continue;
+                        int x = i % frame.width, y = i / frame.width;
+                        minArenaX = Math.Min(minArenaX, x); maxArenaX = Math.Max(maxArenaX, x);
+                        minArenaY = Math.Min(minArenaY, y); maxArenaY = Math.Max(maxArenaY, y);
+                    }
                     for (int i = 0; i < pixels.Length; i++)
                     {
                         Color32 pixel = pixels[i];
                         if (pixel.g < 180 || pixel.r > 110 || pixel.b > 140) continue;
                         lidarVisible = true;
-                        int x = i % frame.width, top = frame.height - 1 - i / frame.width;
+                        int x = i % frame.width, y = i / frame.width, top = frame.height - 1 - y;
                         if (name != "04-training-with-lidar" && (x < 224 * uiScale || top < 72 * uiScale)) rayOutsidePanel = true;
+                        if (maxArenaX >= 0 && (x < minArenaX - 3 || x > maxArenaX + 3 || y < minArenaY - 3 || y > maxArenaY + 3)) rayOutsideArena = true;
                     }
                     if (!lidarVisible) Debug.LogError("Лидары отсутствуют на кадре UI: " + name);
                     if (rayOutsidePanel) Debug.LogError("Луч лидара вышел за область UI: " + name);
+                    if (maxArenaX < 0) Debug.LogError("Арена отсутствует на кадре UI: " + name);
+                    if (rayOutsideArena) Debug.LogError("Луч лидара вышел за границы арены: " + name);
                 }
                 File.WriteAllBytes(Path.Combine(output, name + ".png"), frame.EncodeToPNG());
                 Destroy(frame);

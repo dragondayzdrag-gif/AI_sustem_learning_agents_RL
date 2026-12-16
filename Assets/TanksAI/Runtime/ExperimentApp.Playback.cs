@@ -19,6 +19,9 @@ namespace TanksAI.Runtime
         private bool playbackOpen, playbackPaused, playbackSensors, playbackDemonstration;
         private float playbackCredit;
         private Vector2 playbackScroll;
+        private int playbackNextLayout;
+        private bool playbackWallsChanged;
+        private string playbackWallsNote;
         private string playbackName, playbackRunId, playbackTrainingSeed, playbackError;
         private CancellationTokenSource playbackCancellation;
         private Task<CheckpointPlayback> playbackLoad;
@@ -65,7 +68,10 @@ namespace TanksAI.Runtime
                     GUILayout.EndHorizontal();
                 }
                 GUI.enabled = !Busy && selectedCheckpoint != null;
-                if (Button("Продолжить обучение из выбранного сохранения")) Safe(() => { seedQueue.Clear(); Launch(null, selectedCheckpoint); });
+                string continueLabel = Value(run, "code_version") == "lidar-rl-import-v1"
+                    ? "Начать DQN с выбранных обученных весов"
+                    : "Продолжить обучение из выбранного сохранения";
+                if (Button(continueLabel)) Safe(() => { seedQueue.Clear(); Launch(null, selectedCheckpoint); });
                 GUI.enabled = true;
             }
             if (Button("Отметить зависший запуск прерванным")) Safe(() =>
@@ -86,6 +92,9 @@ namespace TanksAI.Runtime
             playbackPaused = false;
             playbackSensors = true;
             playbackDemonstration = true;
+            playbackNextLayout = 1;
+            playbackWallsChanged = false;
+            playbackWallsNote = null;
             playbackScroll = Vector2.zero;
             playbackCredit = 0;
             if (checkpointId == null)
@@ -186,7 +195,45 @@ namespace TanksAI.Runtime
         {
             if (playbackDemonstration == enabled) return;
             playbackDemonstration = enabled;
+            if (!enabled && playbackWallsChanged)
+            {
+                ChangePlaybackWalls(playback.RestartOnSavedWalls, null, false);
+                return;
+            }
             RestartPlayback(false);
+        }
+
+        private void ChangePlaybackWalls(Action restart, string note, bool changed)
+        {
+            try
+            {
+                restart();
+                playbackWorld = playback.Snapshot();
+                playbackCredit = 0;
+                playbackWallsChanged = changed;
+                playbackWallsNote = note;
+            }
+            catch (Exception error) { playbackWallsNote = error.Message; }
+        }
+
+        private void DrawPlaybackWalls()
+        {
+            GUILayout.Space(8);
+            GUILayout.Label("Стены для демонстрации", mutedStyle);
+            if (Button("Переставить стены"))
+            {
+                int layout = playbackNextLayout++;
+                ChangePlaybackWalls(() => playback.RestartOnWallLayout(layout), $"Карта {layout}", true);
+            }
+            if (Button("Стены из настроек"))
+            {
+                if (draft.Width != playbackWorld.Width || draft.Height != playbackWorld.Height)
+                    playbackWallsNote = $"Нужна арена размером {playbackWorld.Width} × {playbackWorld.Height}.";
+                else ChangePlaybackWalls(() => playback.RestartOnWalls(draft.EffectiveWalls()), "Стены из редактора настроек", true);
+            }
+            if (playbackWallsChanged && Button("Вернуть исходные стены"))
+                ChangePlaybackWalls(playback.RestartOnSavedWalls, null, false);
+            if (playbackWallsNote != null) GUILayout.Label(playbackWallsNote, textStyle);
         }
 
         private void SetPlaybackRate(int rate)
@@ -237,7 +284,7 @@ namespace TanksAI.Runtime
             playbackScroll = GUILayout.BeginScrollView(playbackScroll);
             var episode = playback;
             GUILayout.Label(episode.Done && !playbackDemonstration ? "Эпизод завершён" : playbackPaused ? "Пауза" : "Модель играет", headingStyle);
-            GUILayout.Label("Жадная политика", mutedStyle);
+            GUILayout.Label(episode.PlaybackTemperature > 0 ? $"Выбор по вероятностям · T = {episode.PlaybackTemperature:0.###}" : "Жадная политика", mutedStyle);
             GUILayout.Space(8);
             GUILayout.Label("Режим просмотра", mutedStyle);
             GUILayout.BeginHorizontal();
@@ -272,6 +319,7 @@ namespace TanksAI.Runtime
             GUILayout.Space(16);
             if (Button("Повторить расстановку")) RestartPlayback(false);
             if (Button("Следующая расстановка")) RestartPlayback(true);
+            if (episode.LidarOnly && playbackDemonstration) DrawPlaybackWalls();
             if (playbackWorld != null && playbackWorld.LidarRays.Length > 0)
             {
                 GUILayout.Space(8);
@@ -309,6 +357,7 @@ namespace TanksAI.Runtime
         internal void SmokeStepPlayback() { StepPlayback(); }
         internal void SmokeRepeatPlayback() { RestartPlayback(false); }
         internal void SmokeNextPlayback() { RestartPlayback(true); }
+        internal void SmokeChangeWalls(int seed) { ChangePlaybackWalls(() => playback.RestartOnWallLayout(seed), $"Карта {seed}", true); }
         internal void SmokeClosePlayback() { ClosePlayback(); }
 #endif
     }

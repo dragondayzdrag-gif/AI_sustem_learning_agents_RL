@@ -23,6 +23,7 @@ internal static class Program
         {
             Test("settings roundtrip, dimensions, validation", Settings);
             Test("environment seeds, sensors and episodes", EnvironmentTest);
+            Test("action policies respect warmup and Python movement exploration", ActionPolicies);
             Test("terminal vs truncated N-step returns", NStep);
             Test("PER sampling and ring overwrite", Replay);
             Test("finite-difference MLP / dueling / noisy gradients", Gradients);
@@ -74,10 +75,12 @@ internal static class Program
         var s = Small(); s.Notes = "Описание 🚀"; s.Shooting = true; s.Sensor = SensorKind.Lidar; s.HiddenLayers = new[] { 8, 16, 12 };
         var restored = ExperimentSettings.FromJson(s.ToJson()); Assert(restored.ToJson() == s.ToJson(), "JSON roundtrip"); Assert(s.ObservationSize == 38, "16 rays * 2 + Python context");
         Assert(s.LidarAngles().Length == 16, "Python mirrored lidar ray count"); Assert(s.EffectiveWalls().Count == 40, "Python L1 wall sequence");
-        s.Sensor = SensorKind.Grid; s.Width = 1250; Assert(s.ObservationSize == 13 * 8 + 6, "Partial grid cells and Python context");
+        s.Sensor = SensorKind.Grid; s.GridWidth = 1250; Assert(s.ObservationSize == 12 * 8 + 6, "Python grid uses only full cells plus context");
         s.BatchSize = 1024; Assert(s.Validate().Count > 0, "Invalid batch accepted"); s = Small(); s.LearningRate = float.NaN; Assert(s.Validate().Count > 0, "NaN accepted");
         var legacy = ExperimentSettings.FromJson("{\"Name\":\"Старый эксперимент\",\"Notes\":\"\",\"Seed\":7,\"EpisodeSteps\":27}");
-        Assert(legacy.Name == "Старый эксперимент" && legacy.Seed == 7 && legacy.EpisodeSteps == 27 && legacy.UsePythonL1Layout && legacy.TankSprite == 2, "Legacy settings defaults");
+        Assert(legacy.Name == "Старый эксперимент" && legacy.Seed == 7 && legacy.EpisodeSteps == 27 && legacy.UsePythonL1Layout && legacy.TankSprite == 2 && legacy.GridWidth == 1200 && legacy.GridHeight == 800, "Legacy settings defaults");
+        var defaults = new ExperimentSettings();
+        Assert(defaults.EpisodeSteps == 25000 && defaults.HitReward == 0 && defaults.CollisionReward == 0, "Python reward/episode defaults");
     }
     private static void EnvironmentTest()
     {
@@ -95,6 +98,9 @@ internal static class Program
         }
         var python = new ExperimentSettings { Sensor = SensorKind.Lidar }; var pythonEnvironment = new TankEnvironment(python, 3); var world = pythonEnvironment.Snapshot();
         Assert(world.Walls.Length == 40 && world.Tank.X == 600 && world.Tank.Y == 400 && world.Direction == TankEnvironment.UpAction && world.LidarRays.Length == 16, "Python-compatible L1 reset");
+        var expectedAngles = new[] { 0f, 22.5f, -22.5f, 45f, -45f, 67.5f, -67.5f, 90f, -90f, -180f, 202.5f, 157.5f, 225f, 135f, 247.5f, 112.5f };
+        Assert(python.LidarAngles().SequenceEqual(expectedAngles), "Python lidar angle order");
+        Assert(world.Targets.All(t => t.X == Math.Floor(t.X) && t.Y == Math.Floor(t.Y)), "Python target spawn must use integer coordinates");
         var pythonObservation = new float[python.ObservationSize]; pythonEnvironment.Observe(pythonObservation);
         Assert(pythonObservation.Length == 38 && pythonObservation[32] == 1 && pythonObservation[33] == 0 && pythonObservation[34] == 0 && pythonObservation[35] == 0, "Python Lidar context");
         Assert(world.LidarRays[7].EndX > world.LidarRays[7].StartX && Math.Abs(world.LidarRays[7].EndY - world.LidarRays[7].StartY) < 0.001f, "Positive Python Lidar angle points right");
@@ -103,11 +109,38 @@ internal static class Program
         var directionEnvironment = new TankEnvironment(direction, 9); var start = directionEnvironment.Tank;
         directionEnvironment.Step(TankEnvironment.LeftAction); Assert(directionEnvironment.Tank.X == start.X - direction.MoveSpeed, "Python action 0 must move left");
         directionEnvironment.Reset(); start = directionEnvironment.Tank; directionEnvironment.Step(TankEnvironment.UpAction); Assert(directionEnvironment.Tank.Y == start.Y - direction.MoveSpeed, "Python action 2 must move up");
+        var rotating = new ExperimentSettings { UsePythonL1Layout = false, Sensor = SensorKind.Lidar, LidarRotate = true, EpisodeSteps = 10 };
+        var rotatingEnvironment = new TankEnvironment(rotating, 11); rotatingEnvironment.Step(TankEnvironment.RightAction); var rotatedRay = rotatingEnvironment.Snapshot().LidarRays[0];
+        Assert(rotatedRay.EndX > rotatedRay.StartX && Math.Abs(rotatedRay.EndY - rotatedRay.StartY) < 0.001f, "Rotating lidar must follow tank direction");
+        var wallLidar = new ExperimentSettings { UsePythonL1Layout = false, Sensor = SensorKind.Lidar, EpisodeSteps = 10 };
+        wallLidar.Walls.Add(new WallSpec(600, 300, 96, 64)); var wallRay = new TankEnvironment(wallLidar, 13).Snapshot().LidarRays[0];
+        Near(wallRay.HitKind, 0.6, 0.0001, "Python lidar wall code");
         TankEnvironment.DirectionVector(TankEnvironment.RightAction, out float rightX, out float rightY); TankEnvironment.DirectionVector(TankEnvironment.DownAction, out float downX, out float downY);
         Assert(rightX == 1 && rightY == 0 && downX == 0 && downY == 1, "Python right/down directions");
         Assert(TankEnvironment.RayBox(0, 5, 1, 0, new Box(4, 0, 1, 10), out float distance) && distance == 4, "Swept collision");
         var impossible = Small(); impossible.UsePythonL1Layout = false; impossible.Walls.Add(new WallSpec(0, 0, impossible.Width, impossible.Height));
         bool rejected = false; try { new TankEnvironment(impossible, 1); } catch (InvalidOperationException) { rejected = true; } Assert(rejected, "Crowded layout must fail boundedly");
+    }
+    private static void ActionPolicies()
+    {
+        var greedy = Small(); greedy.UsePythonL1Layout = false; greedy.EnvironmentCount = 1; greedy.Sensor = SensorKind.Coordinates;
+        greedy.Policy = ActionPolicy.Greedy; greedy.Dueling = false; greedy.HiddenLayers = new[] { 4 }; greedy.WarmupSteps = 100; greedy.NStep = 1; greedy.EpisodeSteps = 200;
+        var engine = new TrainingEngine(greedy);
+        foreach (var block in engine.Online.ParameterBlocks) Array.Clear(block.Value, 0, block.Value.Length);
+        var output = engine.Online.ParameterBlocks[engine.Online.ParameterBlocks.Count - 1];
+        output.Value[output.Value.Length - engine.Online.ActionCount + TankEnvironment.RightAction] = 10;
+        for (int i = 0; i < 5; i++) { engine.Step(); Assert(engine.Snapshot().Direction == TankEnvironment.RightAction, "Warmup replaced Greedy policy"); }
+
+        var linear = Small(); linear.UsePythonL1Layout = false; linear.EnvironmentCount = 1; linear.Shooting = true; linear.Policy = ActionPolicy.LinearRandom;
+        linear.EpsilonStart = linear.EpsilonEnd = 1; linear.NStep = 1; linear.EpisodeSteps = 400; linear.WarmupSteps = 100;
+        var movementOnly = new TrainingEngine(linear); for (int i = 0; i < 200; i++) movementOnly.Step();
+        var state = new float[linear.ObservationSize]; var next = new float[state.Length]; var rng = new RandomSource(91);
+        for (int i = 0; i < 1000; i++) Assert(movementOnly.Replay.Sample(rng, false, 0, 0, 1, state, next).Action < 4, "Python LinearRandom selected shooting");
+
+        linear.Policy = ActionPolicy.EpsilonGreedy; var epsilon = new TrainingEngine(linear); for (int i = 0; i < 200; i++) epsilon.Step();
+        bool selectedShot = false; rng = new RandomSource(92);
+        for (int i = 0; i < 1000; i++) selectedShot |= epsilon.Replay.Sample(rng, false, 0, 0, 1, state, next).Action == TankEnvironment.ShotAction;
+        Assert(selectedShot, "EpsilonGreedy cannot explore shooting action");
     }
     private static void NStep()
     {

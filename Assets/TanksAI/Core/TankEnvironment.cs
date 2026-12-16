@@ -38,7 +38,8 @@ namespace TanksAI.Core
         public Box[] Targets, Walls;
         public Projectile[] Bullets;
         public LidarRay[] LidarRays;
-        public int Direction, EpisodeSteps, Score, TankSprite;
+        public int Direction, EpisodeSteps, Score, TankSprite, NearestTargetIndex;
+        public int? WallLayoutSeed;
         public float Width, Height;
     }
     public sealed class TankEnvironment
@@ -49,8 +50,11 @@ namespace TanksAI.Core
         private readonly CheckpointArenaRules arenaRules;
         private readonly RandomSource rng;
         private readonly float[] lidarAngles;
+        private readonly int environmentSeed;
         private readonly int observationSize;
-        private readonly Box[] walls, targets;
+        private readonly Box[] targets;
+        private Box[] walls;
+        private int wallLayoutIndex = -1;
         private readonly List<Projectile> bullets = new List<Projectile>();
         private Box tank;
         private int direction, cooldown, steps, score;
@@ -59,19 +63,37 @@ namespace TanksAI.Core
         public IReadOnlyList<Box> Targets { get { return targets; } }
         public int Steps { get { return steps; } }
         public int Score { get { return score; } }
+        public int? WallLayoutSeed { get; private set; }
         public TankEnvironment(ExperimentSettings settings, int seed) : this(settings, seed, null) { }
         internal TankEnvironment(ExperimentSettings settings, int seed, CheckpointArenaRules arenaRules)
         {
             this.settings = settings; this.arenaRules = arenaRules;
+            environmentSeed = seed;
             rng = new RandomSource(seed); lidarAngles = settings.LidarAngles(); observationSize = arenaRules?.ObservationSize ?? settings.ObservationSize;
-            var configuredWalls = arenaRules?.OriginalRandomStart == true ? settings.Walls : settings.EffectiveWalls();
-            walls = new Box[configuredWalls.Count];
-            for (int i = 0; i < walls.Length; i++) { var w = configuredWalls[i]; walls[i] = new Box(w.X, w.Y, w.Width, w.Height); }
+            if (!settings.RandomizeWalls)
+                SetWalls(arenaRules?.OriginalRandomStart == true ? settings.Walls : settings.EffectiveWalls());
             targets = new Box[settings.TargetCount]; Reset(true);
+        }
+        private void SetWalls(IReadOnlyList<WallSpec> configuredWalls)
+        {
+            if (walls == null || walls.Length != configuredWalls.Count) walls = new Box[configuredWalls.Count];
+            for (int i = 0; i < walls.Length; i++)
+            {
+                var wall = configuredWalls[i];
+                walls[i] = new Box(wall.X, wall.Y, wall.Width, wall.Height);
+            }
+        }
+        private void SetWallLayout(int episodeIndex)
+        {
+            int layoutSeed = settings.GetWallLayoutSeed(environmentSeed, episodeIndex);
+            SetWalls(settings.GenerateWallLayout(layoutSeed));
+            wallLayoutIndex = episodeIndex;
+            WallLayoutSeed = layoutSeed;
         }
         public void Reset() { Reset(true); }
         public void Reset(bool respawnTargets)
         {
+            if (settings.RandomizeWalls && respawnTargets) SetWallLayout(unchecked(wallLayoutIndex + 1));
             if (respawnTargets) Array.Clear(targets, 0, targets.Length);
             bullets.Clear(); steps = score = cooldown = 0; ended = false; direction = UpAction;
             tank = new Box();
@@ -98,7 +120,7 @@ namespace TanksAI.Core
         {
             for (int i = 0; i < 4096; i++)
             {
-                var b = arenaRules?.FractionalSpawns == false
+                var b = settings.LidarOnly || arenaRules?.FractionalSpawns != true
                     ? SpawnIntegerCandidate(size)
                     : new Box(rng.Uniform(0, settings.Width - size), rng.Uniform(0, settings.Height - size), size, size);
                 if (Free(b, ignoreTarget)) return b;
@@ -212,6 +234,18 @@ namespace TanksAI.Core
         public void Observe(float[] output)
         {
             if (output.Length != observationSize) throw new ArgumentException("Observation dimension mismatch.");
+            if (settings.LidarOnly)
+            {
+                float baseAngle = LidarBaseAngle();
+                for (int i = 0; i < lidarAngles.Length; i++)
+                {
+                    LidarDirection(baseAngle, lidarAngles[i], out float dx, out float dy);
+                    TraceLidar(dx, dy, out float distance, out float kind);
+                    output[2 * i] = distance / settings.LidarDistance;
+                    output[2 * i + 1] = kind;
+                }
+                return;
+            }
             Box target = targets[NearestTarget()]; int p = 0;
             switch (settings.Sensor)
             {
@@ -242,8 +276,8 @@ namespace TanksAI.Core
                     }
                     break;
                 case SensorKind.Grid:
-                    int cols = arenaRules?.GridColumns ?? (int)Math.Ceiling(settings.Width / settings.GridCellSize);
-                    int rows = arenaRules?.GridRows ?? (int)Math.Ceiling(settings.Height / settings.GridCellSize);
+                    int cols = arenaRules?.GridColumns ?? settings.GridWidth / settings.GridCellSize;
+                    int rows = arenaRules?.GridRows ?? settings.GridHeight / settings.GridCellSize;
                     for (int x = 0; x < cols; x++) for (int y = 0; y < rows; y++)
                     {
                         var cell = new Box(x * settings.GridCellSize, y * settings.GridCellSize, settings.GridCellSize, settings.GridCellSize); float value = 0;
@@ -282,26 +316,33 @@ namespace TanksAI.Core
         private LidarRay[] BuildLidarRays()
         {
             if (settings.Sensor != SensorKind.Lidar) return Array.Empty<LidarRay>();
-            DirectionVector(direction, out float fx, out float fy);
-            float baseAngle = settings.LidarRotate ? (float)Math.Atan2(fy, fx) : -(float)Math.PI / 2;
-            bool roundLidar = arenaRules?.RoundLidar == true;
+            float baseAngle = LidarBaseAngle();
             var result = new LidarRay[lidarAngles.Length];
             for (int i = 0; i < lidarAngles.Length; i++)
             {
-                // При просмотре checkpoint из .NET сохраняем его округление угла и направления на Unity Mono.
-                float radians = roundLidar
-                    ? RoundToSingle(baseAngle + RoundToSingle(RoundToSingle(lidarAngles[i] * (float)Math.PI) / 180f))
-                    : baseAngle + lidarAngles[i] * (float)Math.PI / 180f;
-                float rx = (float)Math.Cos(radians), ry = (float)Math.Sin(radians);
-                if (roundLidar)
-                {
-                    rx = RoundToSingle(rx);
-                    ry = RoundToSingle(ry);
-                }
+                LidarDirection(baseAngle, lidarAngles[i], out float rx, out float ry);
                 TraceLidar(rx, ry, out float distance, out float kind);
                 result[i] = new LidarRay(tank.CenterX, tank.CenterY, tank.CenterX + rx * distance, tank.CenterY + ry * distance, kind);
             }
             return result;
+        }
+        private float LidarBaseAngle()
+        {
+            DirectionVector(direction, out float fx, out float fy);
+            return settings.LidarRotate ? (float)Math.Atan2(fy, fx) : -(float)Math.PI / 2;
+        }
+        private void LidarDirection(float baseAngle, float angle, out float dx, out float dy)
+        {
+            // При просмотре checkpoint из .NET сохраняем его округление угла и направления на Unity Mono.
+            bool roundLidar = arenaRules?.RoundLidar == true;
+            float radians = roundLidar
+                ? RoundToSingle(baseAngle + RoundToSingle(RoundToSingle(angle * (float)Math.PI) / 180f))
+                : baseAngle + angle * (float)Math.PI / 180f;
+            dx = (float)Math.Cos(radians);
+            dy = (float)Math.Sin(radians);
+            if (!roundLidar) return;
+            dx = RoundToSingle(dx);
+            dy = RoundToSingle(dy);
         }
         private static float RoundToSingle(float value) { return BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(value)); }
         private void TraceLidar(float dx, float dy, out float nearest, out float kind)
@@ -319,12 +360,13 @@ namespace TanksAI.Core
                 if (RayBox(tank.CenterX, tank.CenterY, dx, dy, projectile.Body, out float hit) && hit < nearest) { nearest = hit; kind = 0; }
         }
         public WorldSnapshot Snapshot()
-        { return new WorldSnapshot { Tank = tank, Targets = (Box[])targets.Clone(), Walls = (Box[])walls.Clone(), Bullets = bullets.ToArray(), LidarRays = BuildLidarRays(), Direction = direction, EpisodeSteps = steps, Score = score, TankSprite = settings.TankSprite, Width = settings.Width, Height = settings.Height }; }
+        { return new WorldSnapshot { Tank = tank, Targets = (Box[])targets.Clone(), Walls = (Box[])walls.Clone(), Bullets = bullets.ToArray(), LidarRays = BuildLidarRays(), Direction = direction, EpisodeSteps = steps, Score = score, TankSprite = settings.TankSprite, NearestTargetIndex = NearestTarget(), WallLayoutSeed = WallLayoutSeed, Width = settings.Width, Height = settings.Height }; }
         public void Write(BinaryWriter w)
         {
             rng.Write(w); tank.Write(w); w.Write(direction); w.Write(cooldown); w.Write(steps); w.Write(score); w.Write(ended);
             foreach (var t in targets) t.Write(w);
             w.Write(bullets.Count); foreach (var b in bullets) { b.Body.Write(w); w.Write(b.Dx); w.Write(b.Dy); }
+            if (settings.RandomizeWalls) w.Write(wallLayoutIndex);
         }
         public void Read(BinaryReader r)
         {
@@ -332,6 +374,7 @@ namespace TanksAI.Core
             for (int i = 0; i < targets.Length; i++) targets[i] = Box.Read(r);
             bullets.Clear(); int count = r.ReadInt32(); if (count < 0 || count > 100000) throw new InvalidDataException("Invalid projectile count.");
             for (int i = 0; i < count; i++) bullets.Add(new Projectile { Body = Box.Read(r), Dx = r.ReadSingle(), Dy = r.ReadSingle() });
+            if (settings.RandomizeWalls) SetWallLayout(r.ReadInt32());
         }
     }
 }

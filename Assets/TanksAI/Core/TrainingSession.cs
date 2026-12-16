@@ -96,7 +96,7 @@ namespace TanksAI.Core
                             previewNetwork = new QNetwork(engine.Settings, previewRng); previewNetwork.CopyWeightsFrom(engine.Online); previewNetwork.ResetNoise(previewRng, false); previewState = new float[engine.Settings.ObservationSize];
                         }
                         preview.Observe(previewState);
-                        int action = QNetwork.ArgMax(previewNetwork.Forward(previewState));
+                        int action = TrainingEngine.SelectAction(engine.Settings, engine.Steps, previewState, previewNetwork, previewRng);
                         var outcome = preview.StepDemonstration(action);
                         previewWorld = preview.Snapshot();
                         if (outcome.Terminated) { publish(); preview.Reset(); }

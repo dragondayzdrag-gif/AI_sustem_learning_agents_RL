@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 
 namespace TanksAI.Core
 {
@@ -23,11 +25,12 @@ namespace TanksAI.Core
             int legacySize = baseSize + (settings.Sensor == SensorKind.AngleDistance ? 1 : 0)
                 + (settings.Shooting || (settings.Sensor == SensorKind.Lidar && settings.LidarRotate) ? 4 : 0) + (settings.Shooting ? 1 : 0);
             // Ранний Unity и среда Python L1 записывали разные наблюдения под одной версией checkpoint.
-            LegacyObservations = !explicitGrid && !settings.IncludesLidarPosition && observationSize == legacySize;
-            if (!LegacyObservations && observationSize != baseSize + 6 + (settings.IncludesLidarPosition ? 2 : 0))
+            LegacyObservations = !settings.LidarOnly && !explicitGrid && !settings.IncludesLidarPosition && observationSize == legacySize;
+            int currentSize = settings.LidarOnly ? baseSize : baseSize + 6 + (settings.IncludesLidarPosition ? 2 : 0);
+            if (!LegacyObservations && observationSize != currentSize)
                 throw new InvalidDataException("Размер входа сохранённой сети не соответствует известным форматам сенсоров.");
             OriginalRandomStart = LegacyObservations && !fields.ContainsKey(nameof(ExperimentSettings.UsePythonL1Layout)) && !fields.ContainsKey(nameof(ExperimentSettings.RandomTankSpawn));
-            FractionalSpawns = !explicitGrid;
+            FractionalSpawns = !settings.LidarOnly && !explicitGrid;
             ObservationSize = observationSize;
             RoundLidar = roundLidar;
         }
@@ -49,6 +52,10 @@ namespace TanksAI.Core
         private readonly CheckpointArenaRules arenaRules;
         private readonly float[] observation;
         private TankEnvironment environment;
+        private RandomSource actionRandom;
+        private ExperimentSettings layoutOverride;
+        private int? overrideLayoutSeed;
+        private int actionIndex;
 
         public long CheckpointStep { get; }
         public int Seed { get; private set; }
@@ -59,6 +66,9 @@ namespace TanksAI.Core
         public int? LastAction { get; private set; }
         public bool Done { get; private set; }
         public bool Terminated { get; private set; }
+        public float PlaybackTemperature => settings.PlaybackTemperature;
+        public int EvaluationActionRepeat => settings.EvaluationActionRepeat;
+        public bool LidarOnly => settings.LidarOnly;
 
         internal CheckpointPlayback(ExperimentSettings settings, QNetwork network, long checkpointStep, CheckpointArenaRules arenaRules)
         {
@@ -67,7 +77,7 @@ namespace TanksAI.Core
             this.arenaRules = arenaRules;
             CheckpointStep = checkpointStep;
             observation = new float[arenaRules.ObservationSize];
-            Start(settings.EvaluationSeed);
+            SetSeed(settings.EvaluationSeed);
         }
 
         public bool Step()
@@ -86,8 +96,8 @@ namespace TanksAI.Core
 
         private void Advance(bool demonstration)
         {
-            environment.Observe(observation);
-            int action = arenaRules.MapAction(QNetwork.ArgMax(network.Forward(observation)));
+            actionIndex = TrainingEngine.EvaluationStepAction(settings, environment, observation, network, actionRandom, actionIndex);
+            int action = arenaRules.MapAction(actionIndex);
             var outcome = demonstration ? environment.StepDemonstration(action) : environment.Step(action);
             LastAction = action;
             Return += outcome.Reward;
@@ -95,13 +105,43 @@ namespace TanksAI.Core
             Terminated = outcome.Terminated;
         }
 
-        public void Repeat() { Start(Seed); }
-        public void NextSeed() { Start(unchecked(Seed + 1)); }
-        public WorldSnapshot Snapshot() { return environment.Snapshot(); }
-
-        private void Start(int seed)
+        public void Repeat() { SetSeed(Seed); }
+        public void NextSeed() { SetSeed(unchecked(Seed + 1)); }
+        public void SetSeed(int seed) { Start(seed, layoutOverride, overrideLayoutSeed); }
+        public static RandomSource CreateActionRandom(int seed) { return new RandomSource(unchecked(seed ^ (int)0xA511E9B3u)); }
+        public WorldSnapshot Snapshot()
         {
-            environment = new TankEnvironment(settings, seed, arenaRules);
+            var snapshot = environment.Snapshot();
+            if (overrideLayoutSeed.HasValue) snapshot.WallLayoutSeed = overrideLayoutSeed;
+            return snapshot;
+        }
+        public void RestartOnWalls(IEnumerable<WallSpec> walls)
+        {
+            if (walls == null) throw new ArgumentNullException(nameof(walls));
+            RestartOnWalls(walls, null);
+        }
+        public void RestartOnWallLayout(int mapSeed)
+        {
+            RestartOnWalls(settings.GenerateWallLayout(mapSeed), mapSeed);
+        }
+        public void RestartOnSavedWalls() { Start(Seed, null, null); }
+        private void RestartOnWalls(IEnumerable<WallSpec> walls, int? mapSeed)
+        {
+            var copy = settings.Copy();
+            copy.RandomizeWalls = false;
+            copy.UsePythonL1Layout = false;
+            copy.Walls = walls.Take(129).Select(ExperimentSettings.CopyWall).ToList();
+            copy.RequireValid();
+            Start(Seed, copy, mapSeed);
+        }
+
+        private void Start(int seed, ExperimentSettings layout, int? mapSeed)
+        {
+            environment = new TankEnvironment(layout ?? settings, seed, arenaRules);
+            layoutOverride = layout;
+            overrideLayoutSeed = mapSeed;
+            actionRandom = CreateActionRandom(seed);
+            actionIndex = 0;
             Seed = seed;
             LastAction = null;
             Return = 0;

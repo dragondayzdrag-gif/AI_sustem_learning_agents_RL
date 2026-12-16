@@ -143,7 +143,7 @@ namespace TanksAI.Core
         public QNetwork(ExperimentSettings s, RandomSource rng) : this(s, rng ?? throw new ArgumentNullException(nameof(rng)), s.ObservationSize) { }
         private QNetwork(ExperimentSettings s, RandomSource rng, int input)
         {
-            foreach (int h in s.HiddenLayers) { var layer = new DenseLayer(input, h, true, false, s.Activation, s.NoiseSigma, rng); trunk.Add(layer); all.Add(layer); input = h; }
+            foreach (int h in s.HiddenLayers) { var layer = new DenseLayer(input, h, true, s.Noisy, s.Activation, s.NoiseSigma, rng); trunk.Add(layer); all.Add(layer); input = h; }
             advantage = new DenseLayer(input, s.ActionCount, false, s.Noisy, s.Activation, s.NoiseSigma, rng); all.Add(advantage);
             if (s.Dueling) { value = new DenseLayer(input, 1, false, s.Noisy, s.Activation, s.NoiseSigma, rng); all.Add(value); }
             q = new float[s.ActionCount];

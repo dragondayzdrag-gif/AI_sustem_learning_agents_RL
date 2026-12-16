@@ -13,6 +13,9 @@ internal static class CheckpointPlaybackTests
         CoreClrLidarCorner();
         Demonstration();
         LidarPositionInputs();
+        LidarOnlyInputs();
+        RandomizedWallLayouts();
+        StochasticPlayback();
         PretrainedInitialization();
         var settings = new ExperimentSettings
         {
@@ -128,6 +131,192 @@ internal static class CheckpointPlaybackTests
             "Целевая сеть должна начинать с тех же загруженных весов, что и основная.");
     }
 
+    private static void LidarOnlyInputs()
+    {
+        var settings = new ExperimentSettings
+        {
+            Width = 640, Height = 400, TankSize = 32, TargetSize = 16, UsePythonL1Layout = false,
+            LidarOnly = true, LidarLevel = 1, LidarAngle = 10, LidarMirrored = false, LidarDistance = 30
+        };
+        string oldJson = settings.ToJson().Replace("\"LidarOnly\":true,", "")
+            .Replace("\"PlaybackTemperature\":0,", "").Replace("\"RandomizeWalls\":false,", "")
+            .Replace("\"WallLayoutSeed\":1,", "").Replace("\"EvaluationActionRepeat\":1,", "");
+        var old = ExperimentSettings.FromJson(oldJson);
+        Assert(!old.LidarOnly && !old.RandomizeWalls && old.WallLayoutSeed == 1 && old.PlaybackTemperature == 0 &&
+            old.EvaluationActionRepeat == 1 && old.ObservationSize == settings.ObservationSize + 6,
+            "Старые настройки сохраняют формат входа, стен и оценки.");
+        var first = new TankEnvironment(settings, 332);
+        var second = new TankEnvironment(settings, 333);
+        var firstObservation = new float[settings.ObservationSize];
+        var secondObservation = new float[settings.ObservationSize];
+        first.Observe(firstObservation);
+        second.Observe(secondObservation);
+        Assert(settings.ObservationSize == 2 * settings.LidarAngles().Length && !first.Targets.SequenceEqual(second.Targets) &&
+            firstObservation.SequenceEqual(secondObservation) && firstObservation.SequenceEqual(new[] { 1f, 0, 1, 0, 1, 0 }),
+            "Разные цели вне поля зрения дают одинаковый вход без признаков направления и координат.");
+
+        settings.LidarDistance = 140;
+        settings.Walls.Add(new WallSpec(300, 100, 130, 15));
+        first = new TankEnvironment(settings, 332);
+        first.Observe(firstObservation);
+        Assert(firstObservation[1] == 0.6f && Math.Abs(firstObservation[0] - 101f / 140) < 0.000001f,
+            "Первый луч кодирует расстояние до видимой стены и тип попадания.");
+        Assert(ExperimentSettings.FromJson(settings.ToJson()).LidarOnly &&
+            !new CheckpointArenaRules(settings, "{}", settings.ObservationSize).LegacyObservations,
+            "Явный режим лидара не использует ранний формат наблюдений такого же размера.");
+        settings.LidarPosition = true;
+        Throws<ArgumentException>(settings.RequireValid);
+        settings.LidarPosition = false;
+        settings.Sensor = SensorKind.Coordinates;
+        Throws<ArgumentException>(settings.RequireValid);
+    }
+
+    private static ExperimentSettings WallLayoutSettings()
+    {
+        return new ExperimentSettings
+        {
+            UsePythonL1Layout = false, RandomizeWalls = true, WallLayoutSeed = 1, RandomTankSpawn = true,
+            LidarOnly = true, TargetCount = 10, EpisodeSteps = 17, EnvironmentCount = 2, LidarDistance = 3000,
+            HiddenLayers = new[] { 8 }, Dueling = false, BatchSize = 8, WarmupSteps = 16, ReplayCapacity = 128,
+            Walls = new List<WallSpec>
+            {
+                new WallSpec(977, 240, 32, 128), new WallSpec(540, 240, 54, 128), new WallSpec(540, 24, 32, 128),
+                new WallSpec(54, 240, 32, 128), new WallSpec(200, 120, 32, 300), new WallSpec(540, 500, 320, 128),
+                new WallSpec(600, 300, 128, 128)
+            }
+        };
+    }
+
+    private static void RandomizedWallLayouts()
+    {
+        var settings = WallLayoutSettings();
+        var serialized = ExperimentSettings.FromJson(settings.ToJson());
+        Assert(serialized.RandomizeWalls && serialized.WallLayoutSeed == settings.WallLayoutSeed,
+            "Настройки перестановки стен сохраняются.");
+        var layouts = new HashSet<string>();
+        var first = new TankEnvironment(settings, 42);
+        var second = new TankEnvironment(settings, 42);
+        float clearance = settings.TankSize + settings.MoveSpeed;
+        for (int episode = 0; episode < 32; episode++)
+        {
+            var snapshot = first.Snapshot();
+            CompareSnapshots(snapshot, second.Snapshot());
+            Assert(snapshot.WallLayoutSeed == settings.GetWallLayoutSeed(42, episode), "Очередная карта воспроизводится по индексу эпизода.");
+            var regenerated = settings.GenerateWallLayout(snapshot.WallLayoutSeed.Value);
+            Assert(regenerated.Select(wall => new Box(wall.X, wall.Y, wall.Width, wall.Height)).SequenceEqual(snapshot.Walls),
+                "Показанный seed воспроизводит карту.");
+            layouts.Add(string.Join(";", snapshot.Walls.Select(wall => wall.X + "," + wall.Y)));
+            for (int i = 0; i < snapshot.Walls.Length; i++)
+            {
+                var wall = snapshot.Walls[i];
+                var shape = settings.Walls[i];
+                var buffer = new Box(wall.X - clearance, wall.Y - clearance, wall.W + 2 * clearance, wall.H + 2 * clearance);
+                Assert(wall.W == shape.Width && wall.H == shape.Height && buffer.X >= 0 && buffer.Y >= 0 &&
+                    buffer.X + buffer.W <= settings.Width && buffer.Y + buffer.H <= settings.Height &&
+                    !snapshot.Walls.Take(i).Any(other => buffer.Intersects(other)), "Формы сохраняются, проходы между стенами и границами остаются свободными.");
+            }
+            first.Reset();
+            second.Reset();
+        }
+        Assert(layouts.Count >= 28, "На учебном профиле разные seed дают разные карты.");
+
+        var engine = new TrainingEngine(settings);
+        var originalEpisodeSeeds = new List<int?>();
+        engine.EpisodeCompleted += episode => originalEpisodeSeeds.Add(episode.WallLayoutSeed);
+        for (int i = 0; i < 73; i++) engine.Step();
+        Assert(originalEpisodeSeeds.Count == 4 && originalEpisodeSeeds.All(seed => seed.HasValue) &&
+            originalEpisodeSeeds.Distinct().Count() == 4, "Учебные эпизоды передают использованные seed в журнал.");
+        originalEpisodeSeeds.Clear();
+        var restored = TrainingEngine.Restore(engine.Checkpoint());
+        var restoredEpisodeSeeds = new List<int?>();
+        restored.EpisodeCompleted += episode => restoredEpisodeSeeds.Add(episode.WallLayoutSeed);
+        CompareSnapshots(engine.Snapshot(), restored.Snapshot());
+        for (int i = 0; i < 100; i++)
+        {
+            engine.Step();
+            restored.Step();
+        }
+        Assert(originalEpisodeSeeds.SequenceEqual(restoredEpisodeSeeds) && engine.Checkpoint().SequenceEqual(restored.Checkpoint()),
+            "Восстановление сохраняет текущую карту, историю RNG и последующее обучение через смену карт.");
+    }
+
+    private static void StochasticPlayback()
+    {
+        var settings = WallLayoutSettings();
+        settings.EpisodeSteps = 40;
+        settings.EvaluationEpisodes = 3;
+        settings.PlaybackTemperature = 0.5f;
+        Assert(ExperimentSettings.FromJson(settings.ToJson()).PlaybackTemperature == settings.PlaybackTemperature,
+            "Положительная температура оценки сохраняется.");
+        var engine = RightMovingEngine(settings);
+        var playback = TrainingEngine.RestorePlayback(engine.Checkpoint(), false, default);
+        var episodes = engine.Evaluate();
+        Assert(playback.PlaybackTemperature == settings.PlaybackTemperature && playback.LidarOnly,
+            "Показ сообщает действующие настройки сохранённой модели.");
+        var actions = new int[settings.ActionCount];
+        foreach (var expected in episodes)
+        {
+            Assert(playback.Snapshot().WallLayoutSeed == expected.WallLayoutSeed, "Оценка и показ начинают на одной карте.");
+            CompareEpisode(playback, settings, engine.Online, expected, actions);
+            playback.NextSeed();
+        }
+        Assert(actions[TankEnvironment.RightAction] > actions.Sum() / 2 &&
+            actions[TankEnvironment.RightAction] < actions.Sum(), "Softmax чаще выбирает высокий Q и выполняет другие действия.");
+
+        settings.EvaluationActionRepeat = 4;
+        Assert(ExperimentSettings.FromJson(settings.ToJson()).EvaluationActionRepeat == 4, "Повтор решения сохраняется.");
+        engine = RightMovingEngine(settings);
+        episodes = engine.Evaluate();
+        playback = TrainingEngine.RestorePlayback(engine.Checkpoint(), false, default);
+        Assert(playback.EvaluationActionRepeat == 4, "Показ сообщает число физических шагов на решение.");
+        foreach (var expected in episodes)
+        {
+            CompareEpisode(playback, settings, engine.Online, expected);
+            playback.NextSeed();
+        }
+
+        playback.SetSeed(settings.EvaluationSeed);
+        var original = playback.Snapshot();
+        const int alternateMap = -127;
+        playback.RestartOnWallLayout(alternateMap);
+        var alternate = playback.Snapshot();
+        Assert(playback.Seed == settings.EvaluationSeed && alternate.WallLayoutSeed == alternateMap &&
+            !alternate.Walls.SequenceEqual(original.Walls) && playback.Steps == 0, "Перестановка стен сохраняет модель и seed расстановки объектов.");
+        var alternateActions = new List<int?>();
+        for (int i = 0; i < 60; i++)
+        {
+            playback.AdvanceDemonstration();
+            alternateActions.Add(playback.LastAction);
+        }
+        Assert(playback.Steps == 60 && !playback.Done, "Softmax в демонстрации продолжает выбирать действия после лимита оценки.");
+        Assert(!Enumerable.Range(1, alternateActions.Count - 1).Any(index => index % 4 != 0 && alternateActions[index] != alternateActions[index - 1]),
+            "Демонстрация удерживает решение на протяжении заданного числа физических шагов.");
+        playback.Repeat();
+        CompareSnapshots(playback.Snapshot(), alternate);
+        foreach (int? action in alternateActions)
+        {
+            playback.AdvanceDemonstration();
+            Assert(playback.LastAction == action, "Повтор воспроизводит выбор действий и альтернативную карту.");
+        }
+
+        Throws<ArgumentException>(() => playback.RestartOnWalls(new[] { new WallSpec(-1, 0, 8, 8) }));
+        Assert(playback.Steps == 60 && playback.Snapshot().WallLayoutSeed == alternateMap, "Некорректная карта не меняет действующий показ.");
+        var wall = new WallSpec(150, 200, 32, 128);
+        playback.RestartOnWalls(new[] { wall });
+        wall.X = 400;
+        playback.Repeat();
+        Assert(playback.Snapshot().Walls.Single().X == 150, "Показ хранит собственную копию ручной карты.");
+        playback.RestartOnSavedWalls();
+        CompareSnapshots(playback.Snapshot(), original);
+        CompareEpisode(playback, settings, engine.Online, episodes[0]);
+
+        var imported = new TrainingEngine(settings, null, initialSteps: 1234);
+        Assert(TrainingEngine.Restore(imported.Checkpoint()).Steps == 1234 &&
+            TrainingEngine.RestorePlayback(imported.Checkpoint(), false, default).CheckpointStep == 1234,
+            "Шаг начальных весов сохраняется в контрольной точке.");
+        Throws<ArgumentOutOfRangeException>(() => new TrainingEngine(settings, null, initialSteps: -1));
+    }
+
     private static void Demonstration()
     {
         var settings = new ExperimentSettings
@@ -224,17 +413,23 @@ internal static class CheckpointPlaybackTests
         Throws<InvalidDataException>(() => new CheckpointArenaRules(settings, "{\"GridWidth\":1200,\"GridHeight\":800}", 4));
     }
 
-    private static void CompareEpisode(CheckpointPlayback playback, ExperimentSettings settings, QNetwork reference, EpisodeRecord expected)
+    private static void CompareEpisode(CheckpointPlayback playback, ExperimentSettings settings, QNetwork reference, EpisodeRecord expected, int[] actions = null)
     {
         var environment = new TankEnvironment(settings, playback.Seed);
+        var actionRandom = CheckpointPlayback.CreateActionRandom(playback.Seed);
         var observation = new float[settings.ObservationSize];
         Assert(playback.Steps == 0 && playback.Score == 0 && playback.Return == 0 && !playback.LastAction.HasValue && !playback.Done && !playback.Terminated && playback.StepLimit == settings.EpisodeSteps,
             "Новый эпизод начинается с чистого состояния.");
         CompareSnapshots(playback.Snapshot(), environment.Snapshot());
+        int expectedAction = 0;
         for (int i = 0; i < expected.Length; i++)
         {
-            environment.Observe(observation);
-            int expectedAction = QNetwork.ArgMax(reference.Forward(observation));
+            if (i % settings.EvaluationActionRepeat == 0)
+            {
+                environment.Observe(observation);
+                expectedAction = TrainingEngine.SelectEvaluationAction(settings, observation, reference, actionRandom);
+            }
+            if (actions != null) actions[expectedAction]++;
             var outcome = environment.Step(expectedAction);
             Assert(playback.Step() && playback.LastAction == expectedAction && playback.Done == outcome.Done && playback.Terminated == outcome.Terminated,
                 "При одинаковых весах и наблюдениях должны совпадать действие и состояние эпизода.");
@@ -248,6 +443,7 @@ internal static class CheckpointPlaybackTests
     private static void CompareSnapshots(WorldSnapshot actual, WorldSnapshot expected)
     {
         Assert(actual.EpisodeSteps == expected.EpisodeSteps && actual.Score == expected.Score && actual.Direction == expected.Direction &&
+            actual.WallLayoutSeed == expected.WallLayoutSeed &&
             actual.Tank.Equals(expected.Tank) && actual.Targets.SequenceEqual(expected.Targets) && actual.Walls.SequenceEqual(expected.Walls) &&
             actual.Bullets.SequenceEqual(expected.Bullets) && actual.LidarRays.SequenceEqual(expected.LidarRays), "Расхождение снимка арены.");
     }

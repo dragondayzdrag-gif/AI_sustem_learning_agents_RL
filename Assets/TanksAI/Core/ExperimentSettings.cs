@@ -46,15 +46,17 @@ namespace TanksAI.Core
         [Setting("Среда", "Ширина", "Размер арены в единицах симуляции.", 128, 8192)] public float Width = 1200;
         [Setting("Среда", "Высота", "Размер арены в единицах симуляции.", 128, 8192)] public float Height = 800;
         [Setting("Среда", "Планировка Python L1", "Точная планировка стен исходной Python-среды. Выключите для ручного списка стен.")] public bool UsePythonL1Layout = true;
+        [Setting("Среда", "Переставлять стены", "В начале каждого эпизода меняет положение прямоугольников из ручного списка стен.")] public bool RandomizeWalls = false;
+        [Setting("Среда", "Seed планировки", "Вместе с seed среды и номером эпизода определяет расстановку стен.", int.MinValue, int.MaxValue)] public int WallLayoutSeed = 1;
         [Setting("Среда", "Случайный старт танка", "В исходной среде танк начинает в точке (600, 400), лицом вверх.")] public bool RandomTankSpawn = false;
         [Setting("Среда", "Спрайт танка", "Номер исходного спрайта: 1–4. Python-эксперименты использовали tank_2.", 1, 4)] public int TankSprite = 2;
         [Setting("Среда", "Размер танка", "Квадратный корпус для столкновений. Исходный спрайт 16×16 масштабировался в 96×96.", 4, 128)] public float TankSize = 96;
         [Setting("Среда", "Скорость танка", "Расстояние за одно действие.", 1, 128)] public float MoveSpeed = 10;
         [Setting("Среда", "Целей", "Количество одновременно доступных целей.", 1, 32)] public int TargetCount = 1;
         [Setting("Среда", "Размер цели", "Квадрат захвата. В Python это блок 4×16 = 64.", 4, 128)] public float TargetSize = 64;
-        [Setting("Среда", "Шагов в эпизоде", "Лимит времени: truncation с bootstrap, затем сброс среды.", 1, 1000000)] public int EpisodeSteps = 1000;
+        [Setting("Среда", "Шагов в эпизоде", "Исходная Python-среда сбрасывала танк и цели через 25 000 шагов. Здесь лимит оформлен как truncation с bootstrap.", 1, 1000000)] public int EpisodeSteps = 25000;
         [Setting("Среда", "Завершать при захвате", "Истинный terminal: целевая Q не переносится за захват.")] public bool EndOnCapture = false;
-        [Setting("Среда", "Стрельба", "Добавляет пятое действие. Вход всегда содержит четыре признака ориентации, как в Python.")] public bool Shooting = false;
+        [Setting("Среда", "Стрельба", "Добавляет пятое действие.")] public bool Shooting = false;
         [Setting("Среда", "Скорость пули", "Расстояние за шаг; исходное значение Python — 20.", 1, 1000)] public float BulletSpeed = 20;
         [Setting("Среда", "Размер пули", "Диаметр белой пули исходной среды.", 1, 32)] public float BulletSize = 20;
         [Setting("Среда", "Перезарядка, шаги", "1 повторяет Python: выстрел возможен в каждом действии «стрельба».", 1, 1000)] public int FireCooldown = 1;
@@ -64,54 +66,122 @@ namespace TanksAI.Core
         [Setting("Сенсоры", "Лидар сзади", "Добавить зеркальный веер; совпадающие лучи исключаются.")] public bool LidarMirrored = true;
         [Setting("Сенсоры", "Вращать лидар", "Относительно ориентации танка.")] public bool LidarRotate = false;
         [Setting("Сенсоры", "Дальность лидара", "Расстояния нормализованы на дальность.", 1, 12000)] public float LidarDistance = 300;
+        [Setting("Сенсоры", "Только лучи лидара", "Передаёт сети расстояние и тип попадания каждого луча. Выберите Lidar и отключите положение танка.")] public bool LidarOnly = false;
         [Setting("Сенсоры", "Положение танка при лидаре", "При входе Lidar добавляет в конец наблюдения координаты центра танка относительно размеров арены. Используйте для маршрутов на знакомой карте.")] public bool LidarPosition = false;
         [Setting("Сенсоры", "Полуугол лидара", "От центрального луча до края веера, в градусах.", 1, 90)] public float LidarAngle = 90;
-        [Setting("Сенсоры", "Размер клетки", "Grid покрывает всю арену, включая неполные крайние клетки.", 4, 1024)] public int GridCellSize = 100;
+        [Setting("Сенсоры", "Ширина Grid", "Ширина сеточного сенсора; исходное значение — 1200.", 4, 8192)] public int GridWidth = 1200;
+        [Setting("Сенсоры", "Высота Grid", "Высота сеточного сенсора; исходное значение — 800.", 4, 8192)] public int GridHeight = 800;
+        [Setting("Сенсоры", "Размер клетки Grid", "Как в Python, неполная крайняя клетка не создаётся.", 4, 1024)] public int GridCellSize = 100;
         [Setting("Нейросеть", "Скрытые слои", "Размер каждого скрытого слоя; от 1 до 6 слоёв.", 4, 512)] public int[] HiddenLayers = { 64, 64 };
         [Setting("Нейросеть", "Активация", "Нелинейность скрытых слоёв.")] public ActivationKind Activation = ActivationKind.Relu;
         [Setting("Нейросеть", "Dueling DQN", "Отдельные линейные value и advantage головы.")] public bool Dueling = true;
         [Setting("Нейросеть", "Double DQN", "Online выбирает действие, target оценивает его.")] public bool DoubleDqn = true;
-        [Setting("Нейросеть", "NoisyNet", "Обучаемый факторизованный шум в выходных головах; при оценке отключён.")] public bool Noisy = false;
-        [Setting("Нейросеть", "Начальная sigma шума", "Масштаб обучаемого шума NoisyNet.", 0.001, 2)] public float NoiseSigma = 0.5f;
-        [Setting("Обучение", "Learning rate", "Шаг оптимизатора Adam.", 0.000001, 0.1)] public float LearningRate = 0.0003f;
-        [Setting("Обучение", "Gamma", "Дисконтирование будущих наград.", 0, 1)] public float Gamma = 0.99f;
-        [Setting("Обучение", "Batch size", "Размер минибатча.", 1, 1024)] public int BatchSize = 64;
-        [Setting("Обучение", "Replay capacity", "Кольцевой буфер переходов.", 64, 1000000)] public int ReplayCapacity = 50000;
+        [Setting("Нейросеть", "NoisyNet", "Обучаемый факторизованный шум во всех линейных слоях, как в исходной Python-модели; при оценке отключён.")] public bool Noisy = false;
+        [Setting("Нейросеть", "Начальная сигма шума", "Масштаб обучаемого шума NoisyNet.", 0.001, 2)] public float NoiseSigma = 0.5f;
+        [Setting("Обучение", "Скорость обучения", "Шаг оптимизатора Adam.", 0.000001, 0.1)] public float LearningRate = 0.0003f;
+        [Setting("Обучение", "Дисконтирование (gamma)", "Коэффициент будущих наград.", 0, 1)] public float Gamma = 0.99f;
+        [Setting("Обучение", "Размер минибатча", "Число переходов в одном обновлении.", 1, 1024)] public int BatchSize = 64;
+        [Setting("Обучение", "Ёмкость replay", "Размер кольцевого буфера переходов.", 64, 1000000)] public int ReplayCapacity = 50000;
         [Setting("Обучение", "Прогрев, шаги", "Переходов до первой оптимизации.", 1, 1000000)] public int WarmupSteps = 1000;
         [Setting("Обучение", "Обновлять каждые N шагов", "Отношение сбора данных к обучению.", 1, 10000)] public int TrainEvery = 4;
         [Setting("Обучение", "Обновлений за итерацию", "Количество минибатчей на один момент обновления.", 1, 32)] public int GradientSteps = 1;
-        [Setting("Обучение", "N-step return", "Награда на нескольких последовательных шагах одной среды.", 1, 32)] public int NStep = 3;
-        [Setting("Обучение", "Huber delta", "Порог устойчивой к выбросам функции ошибки.", 0.01, 100)] public float HuberDelta = 1;
+        [Setting("Обучение", "Шагов в N-step return", "Награда на нескольких последовательных шагах одной среды.", 1, 32)] public int NStep = 3;
+        [Setting("Обучение", "Порог Huber", "Порог устойчивой к выбросам функции ошибки.", 0.01, 100)] public float HuberDelta = 1;
         [Setting("Обучение", "Ограничение градиента", "Максимальная глобальная L2-норма градиента.", 0.01, 1000)] public float GradientClip = 10;
-        [Setting("Обучение", "Target каждые N обновлений", "Период копирования/смешивания target-сети.", 1, 100000)] public int TargetUpdateInterval = 250;
-        [Setting("Обучение", "Target tau", "1 = полное копирование; меньше 1 = Polyak averaging.", 0.0001, 1)] public float TargetTau = 1;
+        [Setting("Обучение", "Целевая сеть каждые N обновлений", "Период копирования или смешивания целевой сети.", 1, 100000)] public int TargetUpdateInterval = 250;
+        [Setting("Обучение", "Коэффициент смешивания target tau", "1 = полное копирование; меньше 1 = Polyak averaging.", 0.0001, 1)] public float TargetTau = 1;
         [Setting("Обучение", "Приоритетный replay", "Sum/min tree и importance sampling; выключение даёт uniform replay.")] public bool PrioritizedReplay = true;
-        [Setting("Обучение", "PER alpha", "Степень влияния TD-error на приоритет.", 0, 1)] public float PriorityAlpha = 0.6f;
-        [Setting("Обучение", "PER beta start", "Компенсация смещения; линейно возрастает до 1.", 0, 1)] public float PriorityBeta = 0.4f;
-        [Setting("Обучение", "PER epsilon", "Минимальная добавка к приоритету.", 0.000001, 1)] public float PriorityEpsilon = 0.00001f;
+        [Setting("Обучение", "Степень приоритета PER alpha", "Степень влияния TD-error на приоритет.", 0, 1)] public float PriorityAlpha = 0.6f;
+        [Setting("Обучение", "Начальная поправка PER beta", "Компенсация смещения; линейно возрастает до 1.", 0, 1)] public float PriorityBeta = 0.4f;
+        [Setting("Обучение", "Минимум приоритета PER epsilon", "Минимальная добавка к приоритету.", 0.000001, 1)] public float PriorityEpsilon = 0.00001f;
         [Setting("Стратегия", "Выбор действия", "Greedy, epsilon, фиксированная/линейная случайность или softmax.")] public ActionPolicy Policy = ActionPolicy.EpsilonGreedy;
-        [Setting("Стратегия", "Epsilon start", "Начальная вероятность случайного действия.", 0, 1)] public float EpsilonStart = 1;
-        [Setting("Стратегия", "Epsilon end", "Конечная вероятность случайного действия.", 0, 1)] public float EpsilonEnd = 0.05f;
-        [Setting("Стратегия", "Epsilon decay steps", "Длина линейного спада; учитываются переходы всех сред.", 1, 1000000000)] public int EpsilonDecaySteps = 50000;
+        [Setting("Стратегия", "Начальная вероятность epsilon", "Начальная вероятность случайного действия.", 0, 1)] public float EpsilonStart = 1;
+        [Setting("Стратегия", "Конечная вероятность epsilon", "Конечная вероятность случайного действия.", 0, 1)] public float EpsilonEnd = 0.05f;
+        [Setting("Стратегия", "Шагов снижения epsilon", "Длина линейного спада; учитываются переходы всех сред.", 1, 1000000000)] public int EpsilonDecaySteps = 50000;
         [Setting("Стратегия", "Фиксированная случайность", "Вероятность для FixedRandom.", 0, 1)] public float RandomProbability = 0.05f;
-        [Setting("Стратегия", "Температура softmax", "Меньше — ближе к жадной стратегии.", 0.001, 100)] public float Temperature = 0.1f;
+        [Setting("Стратегия", "Температура Softmax", "Меньше — ближе к жадной стратегии.", 0.001, 100)] public float Temperature = 0.1f;
         [Setting("Награды", "Захват корпусом", "Награда за касание цели.", -1000, 1000)] public float CaptureReward = 1;
-        [Setting("Награды", "Попадание пулей", "Награда в момент попадания.", -1000, 1000)] public float HitReward = 1;
+        [Setting("Награды", "Попадание пулей", "Награда в момент попадания; в исходном config_neural.yml равна 0.", -1000, 1000)] public float HitReward = 0;
         [Setting("Награды", "Шаг", "Награда за каждый переход.", -1000, 1000)] public float StepReward = -0.001f;
-        [Setting("Награды", "Столкновение", "Штраф за стену/границу; позиция откатывается.", -1000, 1000)] public float CollisionReward = -0.01f;
+        [Setting("Награды", "Столкновение", "Штраф за стену/границу; исходная среда только откатывала позицию и не штрафовала.", -1000, 1000)] public float CollisionReward = 0;
         [Setting("Награды", "Выстрел", "Применяется только когда выстрел действительно произошёл.", -1000, 1000)] public float ShotReward = -0.01f;
         [Setting("Награды", "Лимит эпизода", "Награда при истечении лимита шагов.", -1000, 1000)] public float TimeoutReward = 0;
         [Setting("Награды", "Приближение", "Добавлять награду за сокращение расстояния до прежней цели.")] public bool ApproachReward = false;
         [Setting("Награды", "Коэффициент приближения", "Множитель изменения расстояния.", 0, 100)] public float ApproachScale = 0.00009f;
         [Setting("Награды", "Минимум приближения", "Нижняя граница изменения расстояния до умножения.", -10000, 0)] public float ApproachMinimum = -1;
         [Setting("Оценка", "Оценивать каждые N шагов", "Отдельные среды и RNG; 0 отключает периодическую оценку.", 0, 1000000000)] public int EvaluationInterval = 10000;
-        [Setting("Оценка", "Эпизодов оценки", "Оценка жадной политики без replay, шума и обновлений.", 1, 1000)] public int EvaluationEpisodes = 5;
+        [Setting("Оценка", "Эпизодов оценки", "Оценка сохранённого правила без replay, шума сети и обновлений.", 1, 1000)] public int EvaluationEpisodes = 5;
         [Setting("Оценка", "Seed оценки", "Одинаковый набор начальных состояний для сравнения запусков.", 1, int.MaxValue)] public int EvaluationSeed = 10001;
+        [Setting("Оценка", "Температура оценки и показа", "0 выбирает действие с наибольшим Q. Положительное число задаёт Softmax с seed эпизода.", 0, 100)] public float PlaybackTemperature = 0;
+        [Setting("Оценка", "Повтор действия", "Число физических шагов с одним действием перед новым решением при оценке и показе.", 1, 16)] public int EvaluationActionRepeat = 1;
 
         public int ActionCount { get { return Shooting ? 5 : 4; } }
         public List<WallSpec> EffectiveWalls()
         {
-            return UsePythonL1Layout ? PythonL1Walls(Width, Height) : (Walls ?? new List<WallSpec>()).Select(w => new WallSpec(w.X, w.Y, w.Width, w.Height)).ToList();
+            return UsePythonL1Layout ? PythonL1Walls(Width, Height) : (Walls ?? new List<WallSpec>()).Select(CopyWall).ToList();
+        }
+        internal static WallSpec CopyWall(WallSpec wall)
+        {
+            return wall == null ? null : new WallSpec(wall.X, wall.Y, wall.Width, wall.Height);
+        }
+        public int GetWallLayoutSeed(int environmentSeed, int episodeIndex)
+        {
+            return unchecked(WallLayoutSeed + environmentSeed * (int)0x9E3779B9u + episodeIndex * (int)0x85EBCA6Bu);
+        }
+        public List<WallSpec> GenerateWallLayout(int mapSeed)
+        {
+            if (UsePythonL1Layout || Walls == null || Walls.Count == 0 || Walls.Any(wall => !ValidWall(wall)))
+                throw new ArgumentException("Для перестановки задайте корректный ручной список стен.");
+            var layout = TryGenerateWallLayout(mapSeed);
+            // Для плотных арен используем опорную карту, которую проверила валидация.
+            if (layout == null && mapSeed != WallLayoutSeed) layout = TryGenerateWallLayout(WallLayoutSeed);
+            return layout ?? throw new ArgumentException("На арене не хватает места для перестановки стен с проходами для танка.");
+        }
+        private List<WallSpec> TryGenerateWallLayout(int mapSeed)
+        {
+            float clearance = TankSize + MoveSpeed + 1;
+            int margin = (int)Math.Ceiling(clearance);
+            var random = new RandomSource(mapSeed);
+            var order = Enumerable.Range(0, Walls.Count)
+                .OrderByDescending(i => (Walls[i].Width + clearance) * (Walls[i].Height + clearance)).ToArray();
+            var maxX = order.Select(i => (int)Math.Floor(Width - margin - Walls[i].Width)).ToArray();
+            var maxY = order.Select(i => (int)Math.Floor(Height - margin - Walls[i].Height)).ToArray();
+            if (maxX.Any(value => value < margin) || maxY.Any(value => value < margin)) return null;
+            var placed = new Box[Walls.Count];
+            for (int attempt = 0; attempt < 32; attempt++)
+            {
+                int count = 0;
+                for (; count < order.Length; count++)
+                {
+                    var shape = Walls[order[count]];
+                    bool found = false;
+                    for (int probe = 0; probe < 128; probe++)
+                    {
+                        var candidate = new Box(margin + random.Next(maxX[count] - margin + 1),
+                            margin + random.Next(maxY[count] - margin + 1), shape.Width, shape.Height);
+                        var buffer = new Box(candidate.X - clearance, candidate.Y - clearance,
+                            candidate.W + 2 * clearance, candidate.H + 2 * clearance);
+                        bool blocked = false;
+                        for (int previous = 0; previous < count; previous++)
+                        {
+                            if (!buffer.Intersects(placed[previous])) continue;
+                            blocked = true;
+                            break;
+                        }
+                        if (blocked) continue;
+                        placed[count] = candidate;
+                        found = true;
+                        break;
+                    }
+                    if (!found) break;
+                }
+                if (count != order.Length) continue;
+                var result = new WallSpec[Walls.Count];
+                for (int i = 0; i < placed.Length; i++)
+                    result[order[i]] = new WallSpec(placed[i].X, placed[i].Y, placed[i].W, placed[i].H);
+                return result.ToList();
+            }
+            return null;
         }
         public static List<WallSpec> PythonL1Walls(float width = 1200, float height = 800)
         {
@@ -152,10 +222,10 @@ namespace TanksAI.Core
             get
             {
                 int count = Sensor == SensorKind.Coordinates ? 4 : Sensor == SensorKind.AngleDistance ? 2 :
-                    Sensor == SensorKind.Lidar ? LidarAngles().Length * 2 : (int)Math.Ceiling(Width / GridCellSize) * (int)Math.Ceiling(Height / GridCellSize);
+                    Sensor == SensorKind.Lidar ? LidarAngles().Length * 2 : (GridWidth / GridCellSize) * (GridHeight / GridCellSize);
                 // tank.get_data в Python всегда дополнял вход: up, down, left, right,
                 // угол до цели / 180 и min(1200, расстояние до цели) / 1200.
-                return count + 6 + (IncludesLidarPosition ? 2 : 0);
+                return LidarOnly ? count : count + 6 + (IncludesLidarPosition ? 2 : 0);
             }
         }
         internal bool IncludesLidarPosition => Sensor == SensorKind.Lidar && LidarPosition;
@@ -178,6 +248,8 @@ namespace TanksAI.Core
             if (EpsilonEnd > EpsilonStart) errors.Add("Epsilon end должен быть ≤ start.");
             if (TankSize * 2 >= Math.Min(Width, Height) || TargetSize * 2 >= Math.Min(Width, Height)) errors.Add("Арена слишком мала для танка/цели.");
             if (MoveSpeed > TankSize) errors.Add("Скорость танка должна быть ≤ его размера.");
+            if (GridWidth < GridCellSize || GridHeight < GridCellSize) errors.Add("Grid должен содержать хотя бы одну полную клетку по каждой оси.");
+            if (LidarOnly && (Sensor != SensorKind.Lidar || LidarPosition)) errors.Add("Для режима «Только лучи лидара» выберите Lidar и отключите положение танка.");
             if (GridCellSize > 0 && LidarLevel > 0 && Width > 0 && Height > 0)
             {
                 if (ObservationSize > 8192) errors.Add("Максимум 8192 входных признака; увеличьте размер клетки.");
@@ -189,10 +261,20 @@ namespace TanksAI.Core
             {
                 var effectiveWalls = EffectiveWalls();
                 if (effectiveWalls.Count > 128) errors.Add("Максимум 128 стен.");
-                foreach (var w in effectiveWalls)
-                    if (w == null || !Finite(w.X) || !Finite(w.Y) || !Finite(w.Width) || !Finite(w.Height) || w.X < 0 || w.Y < 0 || w.Width <= 0 || w.Height <= 0 || w.X + w.Width > Width || w.Y + w.Height > Height) errors.Add("Стена должна находиться внутри арены и иметь положительный размер.");
+                if (effectiveWalls.Any(wall => !ValidWall(wall)))
+                    errors.Add("Стена должна находиться внутри арены и иметь положительный размер.");
+                if (RandomizeWalls && (UsePythonL1Layout || Walls.Count == 0))
+                    errors.Add("Для перестановки стен задайте ручной список стен.");
+                if (RandomizeWalls && errors.Count == 0 && TryGenerateWallLayout(WallLayoutSeed) == null)
+                    errors.Add("На арене не хватает места для перестановки стен с проходами для танка.");
             }
             return errors;
+        }
+        private bool ValidWall(WallSpec wall)
+        {
+            return wall != null && Finite(wall.X) && Finite(wall.Y) && Finite(wall.Width) && Finite(wall.Height) &&
+                wall.X >= 0 && wall.Y >= 0 && wall.Width > 0 && wall.Height > 0 &&
+                wall.X + wall.Width <= Width && wall.Y + wall.Height <= Height;
         }
         public static bool Finite(float v) { return !float.IsNaN(v) && !float.IsInfinity(v); }
         public void RequireValid() { var errors = Validate(); if (errors.Count != 0) throw new ArgumentException(string.Join("\n", errors)); }

@@ -264,11 +264,17 @@ namespace TanksAI.Runtime
         {
             var attr = f.GetCustomAttribute<SettingAttribute>(); object value = f.GetValue(draft);
             GUILayout.BeginVertical(cardStyle); GUILayout.Label(new GUIContent(attr.Label, attr.Help), textStyle);
-            if (f.FieldType == typeof(bool)) f.SetValue(draft, GUILayout.Toggle((bool)value, (bool)value ? "Включено" : "Выключено"));
+            if (f.FieldType == typeof(bool))
+            {
+                bool enabled = (bool)value; GUI.backgroundColor = enabled ? accent : Color.white;
+                if (Button(enabled ? "✓ Включено" : "Выключено")) f.SetValue(draft, !enabled);
+                GUI.backgroundColor = Color.white;
+            }
             else if (f.FieldType.IsEnum)
             {
                 string[] names = Enum.GetNames(f.FieldType); int selected = Array.IndexOf(names, value.ToString());
-                int next = GUILayout.SelectionGrid(selected, names, Math.Min(3, names.Length), buttonStyle); f.SetValue(draft, Enum.Parse(f.FieldType, names[next]));
+                string[] labels = names.Select(name => EnumLabel((Enum)Enum.Parse(f.FieldType, name))).ToArray();
+                int next = GUILayout.SelectionGrid(selected, labels, Math.Min(3, names.Length), buttonStyle); f.SetValue(draft, Enum.Parse(f.FieldType, names[next]));
             }
             else
             {
@@ -287,6 +293,22 @@ namespace TanksAI.Runtime
                 if (invalid.Contains(f.Name)) GUILayout.Label("Введите корректное значение.", mutedStyle);
             }
             GUILayout.EndVertical();
+        }
+        private static string EnumLabel(Enum value)
+        {
+            if (value is SensorKind) return value.ToString() == "Coordinates" ? "Координаты" : value.ToString() == "AngleDistance" ? "Угол и расстояние" : value.ToString();
+            if (value is ActionPolicy)
+            {
+                switch ((ActionPolicy)(object)value)
+                {
+                    case ActionPolicy.Greedy: return "Жадная";
+                    case ActionPolicy.FixedRandom: return "Фикс. случайность";
+                    case ActionPolicy.LinearRandom: return "Линейная случайность";
+                    case ActionPolicy.Softmax: return "Softmax";
+                    default: return "Epsilon-greedy";
+                }
+            }
+            return value.ToString() == "Relu" ? "ReLU" : value.ToString() == "LeakyRelu" ? "Leaky ReLU" : value.ToString();
         }
         private float WallNumber(int index, string part, float value)
         {
@@ -423,18 +445,19 @@ namespace TanksAI.Runtime
         }
         private static void Line(Vector2 from, Vector2 to, Color color, float width = 1)
         {
-            Vector2 delta = to - from; float distance = delta.magnitude; if (distance < 0.0001f) return;
-            // Одна непрерывная полоска не распадается на точки при масштабировании графика и лидара.
-            Vector2 center = (from + to) * 0.5f;
-            // GUI.matrix действует в экранных координатах, а прямоугольник внутри GUILayout.BeginArea — в локальных.
-            // Поворот вокруг локального центра сдвигает линию на величину области и выводит лидары за арену.
-            Matrix4x4 previous = GUI.matrix;
-            Vector2 screenPivot = GUIUtility.GUIToScreenPoint(center);
-            Vector3 pivot = previous.inverse.MultiplyPoint3x4(new Vector3(screenPivot.x, screenPivot.y, 0));
-            GUI.matrix = previous * Matrix4x4.TRS(new Vector3(pivot.x, pivot.y, 0), Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg), Vector3.one)
-                * Matrix4x4.Translate(new Vector3(-pivot.x, -pivot.y, 0));
-            Paint(new Rect(center.x - distance / 2, center.y - width / 2, distance, width), color);
-            GUI.matrix = previous;
+            Vector2 delta = to - from;
+            float major = Math.Max(Math.Abs(delta.x), Math.Abs(delta.y));
+            if (major < 0.0001f) return;
+            // Поворот GUI.matrix не учитывает clip/offset вложенного GUILayout.BeginArea и сдвигал
+            // отдельные лучи при движении танка. Полупиксельная растеризация остаётся в локальных
+            // координатах панели и повторяет поведение pygame.draw.line.
+            int samples = Math.Max(1, Mathf.CeilToInt(major * 2));
+            float size = Math.Max(1, width) + 0.75f;
+            for (int i = 0; i <= samples; i++)
+            {
+                Vector2 point = from + delta * (i / (float)samples);
+                Paint(new Rect(point.x - size / 2, point.y - size / 2, size, size), color);
+            }
         }
         private Texture2D TankTexture(int number, int direction)
         {
@@ -493,7 +516,8 @@ namespace TanksAI.Runtime
                 }
             }
             foreach (var w in world.Walls) draw(w, new Color(1f, 10f / 255f, 0));
-            foreach (var t in world.Targets) draw(t, new Color(0, 146f / 255f, 0));
+            for (int i = 0; i < world.Targets.Length; i++)
+                draw(world.Targets[i], i == world.NearestTargetIndex ? new Color(0, 220f / 255f, 0) : new Color(0, 146f / 255f, 0));
             foreach (var b in world.Bullets)
             {
                 // pygame рисует пулю белым кругом с центром в rect.x / rect.y.
@@ -514,6 +538,13 @@ namespace TanksAI.Runtime
         {
             page = 1; group = Math.Max(0, Array.IndexOf(groups, name)); editorScroll = Vector2.zero;
             if (preview) editorWorld = new TankEnvironment(draft, draft.Seed).Snapshot();
+        }
+        internal void SmokeMovePreview()
+        {
+            var environment = new TankEnvironment(draft, draft.Seed);
+            for (int i = 0; i < 20; i++) environment.Step(TankEnvironment.LeftAction);
+            for (int i = 0; i < 10; i++) environment.Step(TankEnvironment.UpAction);
+            editorWorld = environment.Snapshot();
         }
         internal void SmokeShowSensors() { renderWorld = true; showSensors = true; }
         internal void SmokeFocus(bool value) { focusWorld = value; }

@@ -12,6 +12,7 @@ namespace TanksAI.Core
         public int Environment, Length, Score;
         public float Return;
         public bool Success;
+        public int? WallLayoutSeed;
         public string Phase = "train";
     }
     public sealed class TrainingEngine
@@ -36,9 +37,12 @@ namespace TanksAI.Core
         public float LastTdError { get; private set; }
         public event Action<EpisodeRecord> EpisodeCompleted;
         public TrainingEngine(ExperimentSettings settings) : this(settings, null) { }
-        public TrainingEngine(ExperimentSettings settings, Action<QNetwork> initializeOnline)
+        public TrainingEngine(ExperimentSettings settings, Action<QNetwork> initializeOnline) : this(settings, initializeOnline, 0) { }
+        public TrainingEngine(ExperimentSettings settings, Action<QNetwork> initializeOnline, long initialSteps)
         {
+            if (initialSteps < 0) throw new ArgumentOutOfRangeException(nameof(initialSteps));
             settings.RequireValid(); Settings = settings.Copy(); rng = new RandomSource(settings.Seed);
+            Steps = initialSteps;
             Online = new QNetwork(Settings, rng);
             initializeOnline?.Invoke(Online);
             target = new QNetwork(Settings, rng); target.CopyWeightsFrom(Online);
@@ -56,25 +60,49 @@ namespace TanksAI.Core
         }
         public float Epsilon
         {
-            get
-            {
-                if (Settings.Policy == ActionPolicy.Greedy || Settings.Policy == ActionPolicy.Softmax || Settings.Noisy) return 0;
-                if (Settings.Policy == ActionPolicy.FixedRandom) return Settings.RandomProbability;
-                return Settings.EpsilonStart + Math.Min(1f, (float)Steps / Settings.EpsilonDecaySteps) * (Settings.EpsilonEnd - Settings.EpsilonStart);
-            }
+            get { return ExplorationProbability(Settings, Steps); }
         }
-        private int Action(float[] state)
+        public static float ExplorationProbability(ExperimentSettings settings, long steps)
         {
-            // NoisyNet supplies exploration after warmup, regardless of epsilon policy.
-            if (Steps < Settings.WarmupSteps || rng.Unit() < Epsilon) return rng.Next(Settings.ActionCount);
-            Online.ResetNoise(rng, Settings.Noisy); var q = Online.Forward(state);
-            if (Settings.Policy != ActionPolicy.Softmax || Settings.Noisy) return QNetwork.ArgMax(q);
-            float max = q[QNetwork.ArgMax(q)]; double total = 0;
-            for (int i = 0; i < q.Length; i++) total += Math.Exp((q[i] - max) / Settings.Temperature);
-            double pick = rng.Unit() * total;
-            for (int i = 0; i < q.Length; i++) { pick -= Math.Exp((q[i] - max) / Settings.Temperature); if (pick <= 0) return i; }
+            if (settings.Policy == ActionPolicy.Greedy || settings.Policy == ActionPolicy.Softmax || settings.Noisy) return 0;
+            if (settings.Policy == ActionPolicy.FixedRandom) return settings.RandomProbability;
+            return settings.EpsilonStart + Math.Min(1f, (float)steps / settings.EpsilonDecaySteps) * (settings.EpsilonEnd - settings.EpsilonStart);
+        }
+        public static int SelectAction(ExperimentSettings settings, long steps, float[] state, QNetwork network, RandomSource random)
+        {
+            // Warmup определяет начало оптимизации replay, но не подменяет выбранную пользователем стратегию действий.
+            float probability = ExplorationProbability(settings, steps);
+            if (probability > 0 && random.Unit() < probability)
+            {
+                // Python get_action_random исследовал только четыре действия движения даже при включённой стрельбе.
+                return random.Next(settings.Policy == ActionPolicy.LinearRandom ? Math.Min(4, settings.ActionCount) : settings.ActionCount);
+            }
+            network.ResetNoise(random, settings.Noisy); var q = network.Forward(state);
+            float temperature = settings.Policy == ActionPolicy.Softmax && !settings.Noisy ? settings.Temperature : 0;
+            return SelectByTemperature(q, temperature, random);
+        }
+        public static int SelectEvaluationAction(ExperimentSettings settings, float[] observation, QNetwork network, RandomSource random)
+        {
+            return SelectByTemperature(network.Forward(observation), settings.PlaybackTemperature, random);
+        }
+        internal static int EvaluationStepAction(ExperimentSettings settings, TankEnvironment environment,
+            float[] observation, QNetwork network, RandomSource random, int previousAction)
+        {
+            if (environment.Steps % settings.EvaluationActionRepeat != 0) return previousAction;
+            environment.Observe(observation);
+            return SelectEvaluationAction(settings, observation, network, random);
+        }
+        private static int SelectByTemperature(float[] q, float temperature, RandomSource random)
+        {
+            int greedy = QNetwork.ArgMax(q);
+            if (temperature == 0) return greedy;
+            float max = q[greedy]; double total = 0;
+            for (int i = 0; i < q.Length; i++) total += Math.Exp((q[i] - max) / temperature);
+            double pick = random.Unit() * total;
+            for (int i = 0; i < q.Length; i++) { pick -= Math.Exp((q[i] - max) / temperature); if (pick <= 0) return i; }
             return q.Length - 1;
         }
+        private int Action(float[] state) { return SelectAction(Settings, Steps, state, Online, rng); }
         public void Step()
         {
             int env = environmentCursor; environmentCursor = (environmentCursor + 1) % environments.Length;
@@ -84,7 +112,7 @@ namespace TanksAI.Core
             if (outcome.Done)
             {
                 Episodes++;
-                EpisodeCompleted?.Invoke(new EpisodeRecord { Sequence = ++episodeSequence, Step = Steps, Environment = env, Length = episodeLengths[env], Score = environments[env].Score, Return = episodeReturns[env], Success = environments[env].Score > 0 });
+                EpisodeCompleted?.Invoke(new EpisodeRecord { Sequence = ++episodeSequence, Step = Steps, Environment = env, Length = episodeLengths[env], Score = environments[env].Score, Return = episodeReturns[env], Success = environments[env].Score > 0, WallLayoutSeed = environments[env].WallLayoutSeed });
                 environments[env].Reset(); environments[env].Observe(nextObservations[env]); episodeReturns[env] = 0; episodeLengths[env] = 0;
             }
             var swap = observations[env]; observations[env] = nextObservations[env]; nextObservations[env] = swap;
@@ -120,18 +148,22 @@ namespace TanksAI.Core
         public bool EvaluationDue { get { return Settings.EvaluationInterval > 0 && Steps - LastEvaluationStep >= Settings.EvaluationInterval; } }
         public List<EpisodeRecord> Evaluate(Func<bool> shouldStop = null)
         {
-            var result = new List<EpisodeRecord>(); var evaluationRng = new RandomSource(Settings.EvaluationSeed);
-            Online.ResetNoise(evaluationRng, false); float[] state = new float[Settings.ObservationSize];
+            var result = new List<EpisodeRecord>();
+            Online.ResetNoise(null, false); float[] state = new float[Settings.ObservationSize];
             for (int i = 0; i < Settings.EvaluationEpisodes; i++)
             {
-                var environment = new TankEnvironment(Settings, unchecked(Settings.EvaluationSeed + i)); float reward = 0;
+                int seed = unchecked(Settings.EvaluationSeed + i);
+                var environment = new TankEnvironment(Settings, seed); float reward = 0;
+                var actionRandom = CheckpointPlayback.CreateActionRandom(seed);
+                int action = 0;
                 while (true)
                 {
                     if (shouldStop != null && shouldStop()) return result;
-                    environment.Observe(state); var outcome = environment.Step(QNetwork.ArgMax(Online.Forward(state))); reward += outcome.Reward;
+                    action = EvaluationStepAction(Settings, environment, state, Online, actionRandom, action);
+                    var outcome = environment.Step(action); reward += outcome.Reward;
                     if (outcome.Done) break;
                 }
-                var episode = new EpisodeRecord { Sequence = ++episodeSequence, Step = Steps, Environment = i, Length = environment.Steps, Score = environment.Score, Return = reward, Success = environment.Score > 0, Phase = "eval" };
+                var episode = new EpisodeRecord { Sequence = ++episodeSequence, Step = Steps, Environment = i, Length = environment.Steps, Score = environment.Score, Return = reward, Success = environment.Score > 0, Phase = "eval", WallLayoutSeed = environment.WallLayoutSeed };
                 result.Add(episode); EpisodeCompleted?.Invoke(episode);
             }
             LastEvaluationStep = Steps; return result;
