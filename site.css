@@ -284,4 +284,7 @@ summary {cursor:pointer;padding:15px 0;font-weight:650}
   .intro .actions a {font-size:13px}
   .intro .actions .text-link svg {display:none}
   .switch {gap:11px}
-  .switch but
+  .switch button {font-size:12px}
+  .switch button svg {width:16px}
+  .fields {grid-template-columns:1fr}
+}
