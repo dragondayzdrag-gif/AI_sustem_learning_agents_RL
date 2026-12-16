@@ -1,0 +1,2 @@
+web/data/**/*.json text eol=lf
+web/data/*.json text eol=lf

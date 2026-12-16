@@ -1,0 +1,1 @@
+{"id":"R031","metrics":[{"step":100,"loss":0.0,"tdError":0.0,"epsilon":0.0,"replay":100,"updates":0,"stepsPerSecond":0.0}],"train":[{"step":100,"episodes":1,"meanScore":2.0,"meanReturn":3.0045607,"successRate":1.0}],"eval":[{"step":100,"episodes":30,"meanScore":1.4666667,"meanReturn":2.424102,"successRate":0.76666667}],"windows":null}

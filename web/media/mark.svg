@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="tanksAI">
+  <rect width="32" height="32" rx="5" fill="#FFB64E"/>
+  <g shape-rendering="crispEdges">
+    <path fill="#101B2C" d="M14 4h4v8h2v2h2v-4h6v18h-6v-2H10v2H4V10h6v4h2v-2h2z"/>
+    <path fill="#1672E8" d="M10 16h12v8H10zM6 12h2v14H6zM24 12h2v14h-2z"/>
+    <path fill="#72DFFF" d="M12 16h8v4h-8zM6 12h2v4H6zM24 12h2v4h-2z"/>
+    <path fill="#101B2C" d="M6 18h2v2H6zM24 18h2v2h-2zM14 22h4v2h-4z"/>
+  </g>
+</svg>
