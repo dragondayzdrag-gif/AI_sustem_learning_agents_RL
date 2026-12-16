@@ -1,5 +1,5 @@
 import { arena } from './arena.js';
-import { builder, el, sensors, settingsPanel } from './builder.js';
+import { builder, el, rayCount, sensors, settingsPanel } from './builder.js';
 
 const $ = selector => document.querySelector(selector);
 const format = new Intl.NumberFormat('ru-RU', {maximumFractionDigits:4});
@@ -40,11 +40,11 @@ $('#fullscreen').onclick = async () => {
   else video.webkitEnterFullscreen?.();
 };
 function manualMode(manual) {
-  $('#watch').setAttribute('aria-pressed', !manual); $('#manual').setAttribute('aria-pressed', manual);
+  $('#watch').setAttribute('aria-pressed', !manual); $('#drive').setAttribute('aria-pressed', manual);
   $('#movie').hidden = manual; $('#player').hidden = !manual;
   if (manual) { video.pause(); home.focus(); } else home.stop();
 }
-$('#manual').onclick = () => manualMode(true);
+$('#drive').onclick = () => manualMode(true);
 $('#watch').onclick = () => manualMode(false);
 
 function values(items) {
@@ -59,36 +59,127 @@ function renderSummary() {
   strip.replaceChildren();
   for (const [value, label, route] of [
     [summary.experiments, 'экспериментов'], [summary.runs, 'запусков'],
-    [summary.evalEpisodes, 'эпизода оценки'], [index.rounds.length, 'раундов сравнения', 'rounds/' + index.rounds[0].id]
+    [summary.evalEpisodes, 'эпизода оценки'], [index.manual.summary.experiments, 'ручных конфигураций', 'manual']
   ]) {
     const link = el('a'); link.href = '#' + (route || 'experiments');
     link.append(el('strong', num(value)), el('span', label)); strip.append(link);
   }
   $('#as-of').textContent = 'Данные на ' + date(index.asOf);
   $('#snapshot-date').textContent = 'Срез на ' + date(index.asOf);
-  const selector = $('#choose-round');
-  selector.replaceChildren(...index.rounds.map(r => new Option(r.id, r.id)));
-  selector.onchange = () => { location.hash = 'rounds/' + selector.value; };
 }
-function renderRound(id) {
-  const r = index.rounds.find(item => item.id === id) || index.rounds[0];
-  $('#choose-round').value = r.id;
-  const panel = el('div', null, 'round-body'), left = el('div'), right = el('div');
-  left.append(el('h3', r.title), el('p', r.description),
-    el('p', num(r.stepsPerModel) + ' учебных шагов на модель. Число проверочных заездов в каждой группе — ' + num(r.arms[0].runs) + '.', 'small'),
-    el('p', r.conclusion, 'conclusion'));
-  const max = Math.max(1,...r.arms.map(a => a.captures));
-  for (const [key,label] of [['captures','Всего собрано целей'], ['after128','После шага 128'], ['lateCaptures','За последние 5 000 шагов']]) {
-    const group = el('div', null, 'bar-group');
-    group.append(el('h4', label));
-    for (const arm of r.arms) {
-      const row = el('div',null,'bar-item'), track = el('div',null,'track'), fill = el('i');
-      fill.style.width = 100 * arm[key] / max + '%';
-      track.append(fill); row.append(el('span',arm.name), track, el('strong',num(arm[key]))); group.append(row);
-    }
-    right.append(group);
+
+const metric = $('#compare-metric');
+const average = new Intl.NumberFormat('ru-RU', {minimumFractionDigits:3, maximumFractionDigits:3});
+function profileLink(row, cls) {
+  const link = el('a',null,cls);
+  link.href = '#experiments/' + row.experimentId + (row.runId ? '/' + row.runId : '');
+  return link;
+}
+function sensorLabel(settings) {
+  return settings.Sensor === 2 ? 'Лидар · ' + rayCount(settings) + ' лучей' : sensors[settings.Sensor];
+}
+function bar(value, max) {
+  const track = el('div',null,'track'), fill = el('i');
+  track.setAttribute('aria-hidden','true');
+  fill.style.width = 100 * value / max + '%';
+  track.append(fill); return track;
+}
+function renderDuel(pair) {
+  const results = el('div',null,'duel-results');
+  const plural = new Intl.PluralRules('ru-RU');
+  for (const row of pair) {
+    const s = experiments.get(row.experimentId).settings, totals = row.first400k;
+    const unit = {one:'цель',few:'цели',many:'целей'}[plural.select(totals.captures)];
+    const link = profileLink(row);
+    link.append(el('strong',row.experimentId + ' ↗'), el('span',s.HiddenLayers.join(' × ')),
+      el('b',num(totals.captures) + ' ' + unit),
+      el('span',average.format(totals.meanScore) + ' за эпизод'),
+      el('span','С целью ' + totals.nonzero + '/' + totals.episodes));
+    results.append(link);
   }
-  panel.append(left, right); $('#round-result').replaceChildren(panel);
+  const max = Math.max(...pair.flatMap(r => r.first400kBlocks.map(b => b.meanScore)));
+  const chart = el('div',null,'segments');
+  chart.append(el('h4','Целей за эпизод по отрезкам'));
+  for (const [i,block] of pair[0].first400kBlocks.entries()) {
+    const group = el('div',null,'period');
+    group.append(el('span',(block.toStep / 1000 - 100) + '–' + (block.toStep / 1000) + ' тыс.'));
+    for (const row of pair) {
+      const value = row.first400kBlocks[i].meanScore;
+      group.append(el('span',row.experimentId),bar(value,max),el('strong',num(value)));
+    }
+    chart.append(group);
+  }
+  $('#duel').replaceChildren(results,chart);
+}
+function renderWindows(rows) {
+  const max = Math.max(...rows.flatMap(r => [r.early.meanScore,r.late.meanScore]));
+  const chart = $('#windows');
+  chart.replaceChildren(el('h4','Целей за эпизод'));
+  for (const row of rows) {
+    const link = profileLink(row,'window-group');
+    const title = el('div',null,'row');
+    title.append(el('strong',row.experimentId + ' ↗'),el('span',sensorLabel(experiments.get(row.experimentId).settings)));
+    link.append(title);
+    for (const [label,part] of [['Первые 500',row.early],['Последние 500',row.late]]) {
+      const line = el('div',null,'window-bar');
+      line.append(el('span',label),bar(part.meanScore,max),el('b',average.format(part.meanScore)));
+      link.append(line);
+    }
+    chart.append(link);
+  }
+}
+function renderProfiles() {
+  const {rows} = index.manual, key = metric.value;
+  const max = key === 'successRate' ? 1 : Math.max(1,...rows.map(r => r.full?.meanScore || 0));
+  const table = $('#profiles'), header = el('div',null,'profile labels');
+  const label = metric.selectedOptions[0].text;
+  for (const title of ['Опыт','Сенсор и сеть','Шагов','Эпизодов',label,'']) header.append(el('span',title));
+  table.replaceChildren(header);
+  for (const row of rows) {
+    const s = experiments.get(row.experimentId).settings;
+    const link = profileLink(row,'profile'), id = el('div'), info = el('div'), result = el('div',null,'profile-score');
+    id.append(el('strong',row.experimentId), el('small',row.runId || ''));
+    info.append(el('span',sensorLabel(s)),el('small',s.HiddenLayers.join(' × ')));
+    const steps = el('span',num(row.steps),'steps'), episodes = el('span',num(row.full?.episodes),'episodes');
+    if (row.full) {
+      const value = row.full[key];
+      result.append(bar(value,max),el('strong',key === 'successRate' ? percent(value) : average.format(value)));
+    } else {
+      result.textContent = !row.runId ? 'Без запуска' : row.incompleteChecks ? 'Неполная проверка' : 'Без оценки';
+    }
+    const arrow = el('span','↗');
+    arrow.setAttribute('aria-hidden','true');
+    link.append(id,info,steps,episodes,result,arrow);
+    link.setAttribute('aria-label',[row.experimentId,row.runId,sensorLabel(s),'Слои ' + s.HiddenLayers.join(' на '),
+      row.runId && num(row.steps) + ' шагов',row.full && num(row.full.episodes) + ' эпизодов',
+      row.full && label,result.textContent,'Открыть в архиве'].filter(Boolean).join(' · '));
+    table.append(link);
+  }
+}
+function renderManual() {
+  const {rows,summary} = index.manual;
+  const pick = (...ids) => ids.map(id => rows.find(r => r.experimentId === id));
+  renderDuel(pick('E129','E130'));
+  renderWindows(pick('E130','E134','E148'));
+  $('#collection-info').textContent = 'Полные проверки есть у ' + summary.withFullChecks + ' из ' + summary.experiments +
+    ' конфигураций. В них ' + num(summary.episodes) + ' эпизодов оценки. Длительность обучения, сенсоры и настройки различаются. Откройте строку, чтобы увидеть графики и параметры.';
+  $('#collection-note').textContent = 'В сравнение не вошли ' + summary.incompleteChecks + ' неполные проверки (' +
+    summary.incompleteEpisodes + ' эпизодов). В архиве сохранены все результаты, в том числе неполные.';
+  metric.onchange = renderProfiles;
+  renderProfiles();
+}
+function validManual(data) {
+  const {rows,summary,ids} = data.manual;
+  const valid = stats => stats && Number.isInteger(stats.checks) && stats.checks > 0 &&
+    stats.episodes === stats.checks * 5 && Number.isFinite(stats.meanScore) && stats.meanScore >= 0 &&
+    Number.isFinite(stats.successRate) && stats.successRate >= 0 && stats.successRate <= 1;
+  return rows.length === 20 && rows.length === ids.length && rows.length === summary.experiments &&
+    rows.every((r,i) => r.experimentId === ids[i] && ids[i] === 'E' + (148-i) &&
+      experiments.get(ids[i])?.runIds.length === (r.runId ? 1 : 0) &&
+      (!r.runId || runs.get(r.runId)?.experimentId === ids[i]) && (r.full == null || valid(r.full)) &&
+      (!['E130','E134','E148'].includes(ids[i]) || [r.early,r.late].every(s => valid(s) && s.checks === 100)) &&
+      (!['E129','E130'].includes(ids[i]) || (valid(r.first400k) && r.first400k.checks === 40 &&
+        r.first400kBlocks.length === 4 && r.first400kBlocks.every(s => valid(s) && s.checks === 10))));
 }
 for (const [i, name] of sensors.entries()) $('#sensor-filter').add(new Option(name, i));
 function filterList() {
@@ -204,10 +295,12 @@ async function loadDetails(run, body) {
         detail[key].length <= 1000 && detail[key].every(p => Number.isFinite(p.step) && chartOptions.every(([phase,k]) => phase !== key || Number.isFinite(p[k]))))) throw new Error();
     if (!box.isConnected) return;
     drawPlot(box,detail);
-    if (detail.windows) {
+    const manual = index.manual.rows.find(row => row.runId === run.id);
+    const windows = manual || detail.windows;
+    if (windows?.early && windows.late) {
       const panel = el('div',null,'metric-summary');
-      panel.append(el('h3','Первые и последние 100 серий оценки'));
-      for (const time of [detail.windows.early,detail.windows.late]) {
+      panel.append(el('h3',manual ? 'Первые и последние 100 полных проверок' : 'Первые и последние 100 серий оценки'));
+      for (const time of [windows.early,windows.late]) {
         panel.append(el('p','Шаги ' + num(time.fromStep) + ' — ' + num(time.toStep),'muted'),
           values([['Эпизодов',num(time.episodes)],['Целей за эпизод',num(time.meanScore)],['С успехом',percent(time.successRate)]]));
       }
@@ -266,12 +359,12 @@ function route() {
     else link.removeAttribute('aria-current');
   }
   for (const section of ['overview','experiments','constructor']) $('#'+section).hidden = page !== section;
-  if (page !== 'overview' || name === 'rounds') { video.pause(); home.stop(); }
-  if (page !== 'overview') $('.transfer video').pause();
+  if (page !== 'overview' || name === 'manual') { video.pause(); home.stop(); }
+  $('.transfer video').pause();
   document.title = (page === 'experiments' ? 'Эксперименты' : page === 'constructor' ? 'Конструктор' : 'Лаборатория') + ' · tanksAI';
   if (index && page === 'experiments') renderExperiment(id,runId);
-  if (index && name === 'rounds') {
-    renderRound(id); $('#rounds').scrollIntoView();
+  if (index && name === 'manual') {
+    $('#manual').scrollIntoView();
   } else if (index && page === 'experiments' && id && matchMedia('(max-width:900px)').matches) {
     $('#experiment').scrollIntoView();
   } else window.scrollTo(0,0);
@@ -282,14 +375,13 @@ async function load() {
     const response = await fetch('data/index.json');
     if (!response.ok) throw new Error();
     const data = await response.json();
-    if (data.schemaVersion !== 1 || !data.experiments?.length || !data.rounds?.length ||
+    if (data.schemaVersion !== 1 || !data.experiments?.length || !data.manual?.rows?.length ||
         !data.experiments.every(e => /^E\d+$/.test(e.id) && Array.isArray(e.runIds) && Array.isArray(e.settings?.HiddenLayers)) ||
-        !data.runs.every(r => /^R\d+$/.test(r.id) && Object.hasOwn(statusNames,r.status)) ||
-        !data.rounds.every(r => /^\d{3}$/.test(r.id) && r.arms?.length)) throw new Error();
+        !data.runs.every(r => /^R\d+$/.test(r.id) && Object.hasOwn(statusNames,r.status))) throw new Error();
     runs = new Map(data.runs.map(r => [r.id,r]));
     experiments = new Map(data.experiments.map(e => [e.id,e]));
-    if (data.experiments.some(e => e.runIds.some(key => runs.get(key)?.experimentId !== e.id))) throw new Error();
-    index = data; renderSummary(); renderRound(); route();
+    if (!validManual(data) || data.experiments.some(e => e.runIds.some(key => runs.get(key)?.experimentId !== e.id))) throw new Error();
+    index = data; renderSummary(); renderManual(); route();
   } catch { $('#load-error').hidden = false; }
 }
 $('#retry').onclick = load;

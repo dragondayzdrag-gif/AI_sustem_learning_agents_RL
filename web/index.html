@@ -40,19 +40,19 @@
           <div class="intro">
             <div class="kicker"><i></i>Обучение с подкреплением</div>
             <h1>Как танк учится<br><em>собирать цели</em></h1>
-            <p>Посмотрите на арену глазами агента, попробуйте управлять им и сравните результаты обучения.</p>
+            <p>Посмотрите на арену глазами агента, возьмите управление и сравните 20 ручных конфигураций DQN.</p>
             <div class="actions">
               <a class="btn primary" href="#constructor">Создать эксперимент <svg><use href="#arrow"/></svg></a>
-              <a class="text-link" href="#experiments"><svg><use href="#bars"/></svg>Результаты</a>
+              <a class="text-link" href="#manual"><svg><use href="#bars"/></svg>Результаты</a>
             </div>
           </div>
           <div class="theatre">
             <div class="switch" aria-label="Режим арены" role="group">
               <button id="watch" aria-pressed="true"><svg><use href="#play"/></svg>Запись агента</button>
-              <button id="manual" aria-pressed="false"><svg><use href="#pad"/></svg>Управлять танком</button>
+              <button id="drive" aria-pressed="false"><svg><use href="#pad"/></svg>Управлять танком</button>
             </div>
             <div id="movie" class="movie">
-              <video id="arena-video" src="media/arena.mp4" poster="media/arena.jpg" preload="metadata" playsinline aria-label="Запись PPO с шестнадцатью лучами лидара"></video>
+              <video id="arena-video" src="media/arena.mp4" poster="media/arena.jpg" preload="metadata" playsinline aria-label="E130, агент DQN с 20 лучами лидара собирает 18 целей"></video>
               <div class="playbar">
                 <button id="toggle-video" aria-label="Воспроизвести запись"><svg><use href="#play"/></svg></button>
                 <span id="elapsed">0:00</span>
@@ -60,24 +60,51 @@
                 <span id="duration">–:––</span>
                 <button id="fullscreen" aria-label="На весь экран"><svg><use href="#expand"/></svg></button>
               </div>
-              <p class="movie-caption">PPO · 16 лучей · 8 целей за 240 шагов</p>
+              <p class="movie-caption"><a href="#experiments/E130/R130">E130 ↗</a> · 20 лучей · 18 целей к шагу 331 · лучший из пяти стартов</p>
             </div>
             <div class="manual" id="player" hidden></div>
           </div>
         </div>
       </section>
       <div class="wrap stat-strip" id="totals" aria-label="Состав исследования" aria-live="polite"></div>
-      <section class="wrap compare" id="rounds">
+      <section class="wrap compare" id="manual" aria-labelledby="manual-title">
         <div class="heading">
-          <div><div class="kicker">Серия «Эра Блейма»</div><h2>Проверка на новых картах</h2></div>
-          <label class="inline-field">Раунд<select id="choose-round" aria-label="Выбрать раунд"></select></label>
+          <div><div class="kicker">E129–E148 · DQN</div><h2 id="manual-title">20 ручных конфигураций</h2></div>
+          <a class="text-link" href="#experiments">Весь архив <svg><use href="#arrow"/></svg></a>
         </div>
-        <div id="round-result" aria-live="polite"></div>
+        <p class="method">Во всех запусках DQN использует Double, Dueling, Noisy, приоритетную память PER и возврат за три шага (n = 3). Обучение идёт с одним seed 42. Каждые 10 000 шагов агент проходит те же пять стартов с seed 10001–10005.</p>
+        <div class="comparisons">
+          <article class="matchup">
+            <div class="kicker">E129 и E130 · 20 лучей лидара</div>
+            <h3>Кто впереди за 400 тысяч шагов?</h3>
+            <p>Меняется только размер скрытых слоёв. Каждый отрезок охватывает 100 тысяч шагов и 50 эпизодов оценки.</p>
+            <div id="duel"></div>
+            <p>E130 выигрывает третий отрезок. На остальных трёх и по сумме за всю дистанцию впереди E129.</p>
+          </article>
+          <article class="progress">
+            <div class="kicker">Начало и конец обучения</div>
+            <h3>Что изменилось за весь запуск?</h3>
+            <p>Сравним первые и последние 500 эпизодов оценки. В каждом отрезке 100 полных проверок по пять стартов.</p>
+            <div id="windows"></div>
+            <p>У E130 средний счёт вырос больше чем вдвое. У E148 с сеткой среднее осталось тем же. По одному запуску нельзя установить причину различий.</p>
+          </article>
+        </div>
+        <div class="heading collection-heading">
+          <div><div class="kicker">Только полные проверки</div><h3>Все 20 конфигураций</h3></div>
+          <label class="inline-field">Показатель<select id="compare-metric">
+            <option value="meanScore">Целей за эпизод</option>
+            <option value="successRate">С хотя бы одной целью</option>
+          </select></label>
+        </div>
+        <p class="method" id="collection-info"></p>
+        <div id="profiles"></div>
+        <p class="small" id="collection-note"></p>
         <div class="transfer">
-          <video src="media/transfer.mp4" controls preload="none" poster="media/transfer.jpg" playsinline aria-label="Пример DQN на знакомой расстановке 23017"></video>
-          <div><div class="kicker">Отдельная демонстрация</div><h3>Как выглядит знакомый старт</h3>
-            <p>Агент DQN с возвратом за три хода собрал 19 целей к шагу 188, затем стал повторять движения. Это знакомая расстановка 23017. Пример не входит в контрольные заезды на новых картах.</p>
-            <a class="text-link" href="#experiments">К архиву экспериментов <svg><use href="#arrow"/></svg></a>
+          <video src="media/transfer.mp4" controls preload="none" poster="media/transfer.jpg" playsinline aria-label="E134, агент DQN с 40 лучами лидара собирает 14 целей"></video>
+          <div><div class="kicker">E134 · 40 лучей лидара</div><h3>14 целей к шагу 143</h3>
+            <p>Здесь показаны первые 168 шагов E134. Сохранение на 3 250 000 шагов, старт 10005. Вверху страницы — 350 шагов E130, сохранение на 4 700 000 шагов, старт 10003.</p>
+            <p>Для каждого сохранения выбран лучший из пяти заездов. Итоговый счёт за весь заезд составил 14 и 18 целей соответственно. Скорость воспроизведения разная.</p>
+            <a class="text-link" href="#experiments/E134/R134">Графики E134 <svg><use href="#arrow"/></svg></a>
           </div>
         </div>
       </section>
@@ -85,7 +112,7 @@
     <section id="experiments" class="wrap page" hidden>
       <div class="heading">
         <div><div class="kicker" id="snapshot-date">Данные лаборатории</div><h1>Эксперименты</h1></div>
-        <a class="text-link" href="#rounds/011">Раунды на новых картах <svg><use href="#arrow"/></svg></a>
+        <a class="text-link" href="#manual">20 ручных конфигураций <svg><use href="#arrow"/></svg></a>
       </div>
       <div class="library">
         <aside class="catalog">

@@ -156,10 +156,12 @@ function buildFields() {
     panel.append(section);
   }
 }
-function dimension(s) {
+export function rayCount(s) {
   const rays = 2 * s.LidarLevel + 1;
-  const count = rays + (s.LidarMirrored ? rays - (s.LidarAngle === 90 ? 2 : 0) : 0);
-  const n = [4, 2, count * 2, Math.floor(s.GridWidth / s.GridCellSize) * Math.floor(s.GridHeight / s.GridCellSize)][s.Sensor];
+  return rays + (s.LidarMirrored ? rays - (s.LidarAngle === 90 ? 2 : 0) : 0);
+}
+function dimension(s) {
+  const n = [4, 2, rayCount(s) * 2, Math.floor(s.GridWidth / s.GridCellSize) * Math.floor(s.GridHeight / s.GridCellSize)][s.Sensor];
   return s.LidarOnly ? n : n + 6 + (s.Sensor === 2 && s.LidarPosition ? 2 : 0);
 }
 

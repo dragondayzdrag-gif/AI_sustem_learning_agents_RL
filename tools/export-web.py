@@ -1,10 +1,10 @@
 """Публичный снимок лаборатории. Из корня проекта запустите python -B tools/export-web.py.
 
-Нужны Python 3.10+ без пакетов, закрытая data/tanksai.db и документы docs/blame-series.
+Нужны Python 3.10+ без пакетов и закрытая data/tanksai.db.
 Ключ --check сверяет все JSON с источниками, не записывая файлы.
 
 Контракт версии 1
-  web/data/index.json — asOf (UTC), summary, experiments, runs и отдельно rounds.
+  web/data/index.json — asOf (UTC), summary, experiments, runs и подборка manual.
   В experiments настройки с исходными числовыми кодами enum. Для старых настроек
   без поля Device подразумевается CPU. Код Sensor соответствует порядку
   Coordinates, AngleDistance, Lidar, Grid. Порядок Policy — EpsilonGreedy,
@@ -16,12 +16,14 @@
   означают хотя бы один захват. Сводки рассчитаны до прореживания. Для трасс
   сохраняем края и локальные экстремумы. Для windows берём по 100 первых
   и последних шагов оценки, если они не пересекаются. null означает нет данных.
-  В rounds учитываются только независимые проверки. lateCaptures — число
-  захватов за шаги 15 001–20 000. source и csv заданы от корня Git-репозитория.
+  В manual сопоставлены настройки E129–E148. Учитываем только полные проверки
+  по пять эпизодов на запланированных шагах. В early и late — первые и последние
+  100 полных проверок без пересечения. В first240k, first400k и firstMillion —
+  все оценки с начала по соответствующий шаг обучения включительно.
+  Неполные группы остаются в архиве. Их число дано отдельно от полных проверок.
 """
 
 import argparse
-import csv
 import json
 import math
 import os
@@ -34,7 +36,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "data" / "tanksai.db"
-DOCS = ROOT / "docs" / "blame-series"
 OUT = ROOT / "web" / "data"
 
 # Никакие строки, введённые в лаборатории, в сайт не попадают. Новые поля
@@ -135,95 +136,72 @@ def episode_series(cx, rid, phase):
                          FROM episodes WHERE run_id=? AND phase=? GROUP BY step ORDER BY step""",
                       (rid, phase)).fetchall()
     if not rows:
-        return None, [], None
+        return None, [], None, []
     steps = [{"step": number(row[0]), **aggregate([row])} for row in rows]
     summary = {**aggregate(rows), "last": steps[-1]}
     windows = None
     if phase == "eval" and len(rows) >= 200:
         windows = {key: {"fromStep": group[0][0], "toStep": group[-1][0], **aggregate(group)}
                    for key, group in (("early", rows[:100]), ("late", rows[-100:]))}
-    return summary, sample(steps, len(steps), ("meanScore", "meanReturn")), windows
+    return summary, sample(steps, len(steps), ("meanScore", "meanReturn")), windows, rows
 
 
-# Утверждения и названия приведены по соответствующим отчётам. Числа читаются
-# из первичных таблиц, ссылки и тексты не копируются из произвольных полей БД.
-ROUNDS = [
-    ("Штраф за возврат", ["Контроль", "Штраф за повтор"],
-     "При обучении штрафовали возврат в одну из восьми недавних позиций.",
-     "Все дополнительные захваты пришлись на первые 128 шагов."),
-    ("Путь в обход стен", ["Контроль", "Награда за приближение"],
-     "Награда учитывала сокращение доступного пути к цели с учётом стен.",
-     "У кандидата были два захвата после шага 128. В конце заезда сбор прекратился."),
-    ("Примеры ходов к цели", ["Контроль", "Обучение по примерам"],
-     "При обучении сеть получала подсказку о кратчайших ходах из посещённых позиций.",
-     "Ранних захватов стало больше, после шага 128 обе ветви перестали собирать цели."),
-    ("Короткая помощь учителя", ["Контроль", "Помощь при обучении"],
-     "После 48 ходов без захвата учитель показывал путь до цели не дольше 24 шагов.",
-     "На новых картах ни одна ветвь не продолжила сбор после шага 128."),
-    ("Карта всей арены", ["Лидар", "Карта арены"],
-     "Проверяли, поможет ли обзор всей карты выйти из повторяющегося движения.",
-     "С картой арены ранних захватов оказалось меньше. Поздних не было."),
-    ("Длина учебного эпизода", ["128 шагов", "512 шагов"],
-     "При равном бюджете переходов кандидат дольше оставался на одной расстановке.",
-     "Увеличение эпизода не привело к устойчивому сбору."),
-    ("Серии случайных действий", ["Один ход", "Серия ходов"],
-     "Во время исследования среды кандидат повторял выбранное случайное действие до 16 шагов.",
-     "Ранний счёт вырос. На двух новых картах после шага 128 захватов не было."),
-    ("Сравнение трёх алгоритмов", ["DQN", "PPO", "A2C"],
-     "Три метода получили одинаковое число взаимодействий с обучающей средой.",
-     "DQN собрал больше ранних целей. Ни один алгоритм не продолжил сбор после шага 128."),
-    ("Температура действий PPO", ["Постоянная", "Снижение до 0,5"],
-     "В одной ветви температура при обучении снижалась от 1 до 0,5. На проверке действия выбирали жадно.",
-     "Снижение температуры не устранило остановки и повторяющееся движение."),
-    ("Число учебных карт PPO", ["Одна карта", "Четыре карты"],
-     "Одинаковый бюджет обучения распределили между одной или четырьмя картами.",
-     "Все захваты произошли в первые 128 шагов. Преимущества по позднему сбору нет."),
-    ("Длина возврата DQN", ["3 хода", "12 ходов"],
-     "Сравнили награду за три и за двенадцать ходов при одинаковом объёме обучения.",
-     "В последние 5 000 шагов ни одна из двух ветвей не взяла ни одной цели. Устойчивый сбор не подтверждён."),
-]
+# Фиксированный диапазон доклада. Новые записи архива не подменяют эту выборку.
+MANUAL_IDS = tuple(f"E{n:03d}" for n in range(148, 128, -1))
+INTERVAL = 10_000
+EPISODES_PER_CHECK = 5
 
 
-def round_data(index, spec):
-    title, names, description, conclusion = spec
-    path = DOCS / f"round-{index:03d}.md"
-    report = path.read_text(encoding="utf-8-sig")
-    arms = []
-    if index < 11:
-        with path.with_suffix(".csv").open(encoding="utf-8-sig", newline="") as stream:
-            rows = [r for r in csv.DictReader(stream) if r["phase"] == "holdout" and r["label"] != "old145"]
-        keys = ["dqn", "ppo", "a2c"] if index == 8 else ["baseline", "candidate"]
-        steps, = {int(row["checkpoint_step"]) for row in rows}
-        for key, name in zip(keys, names):
-            group = [r for r in rows if re.fullmatch(key + r"-14[1-6]", r["label"])]
-            conditions = {(r["label"], r["map"], r["start_seed"]) for r in group}
-            if len(group) != 60 or len(conditions) != 60 or len(rows) != len(keys) * 60:
-                raise ValueError("Нарушена полнота независимых показов.")
-            arms.append({"name": name, "runs": len(group),
-                         "captures": sum(int(r["total_captures"]) for r in group),
-                         "after128": sum(int(r["captures_after_128"]) for r in group),
-                         "lateCaptures": sum(int(r["captures_15001_20000"]) for r in group)})
-    else:
-        # В раунде 011 таблица в самом отчёте. Вторую таблицу с выбранными
-        # демонстрациями нельзя смешивать с результатом всех шести пар.
-        lines = [line.strip("|").split("|") for line in report.splitlines() if line.startswith("|")]
-        table = {row[0].strip().replace("\u202f", " "): [int(v) for v in row[1:]]
-                 for row in lines if len(row) == 3 and all(v.strip().isdigit() for v in row[1:])}
-        match = re.search(r"по ([\d\s]+) учебных переходов на сеть", report)
-        if not match:
-            raise ValueError("В раунде 011 не найден общий рубеж.")
-        steps = int("".join(match[1].split()))
-        for i, name in enumerate(names):
-            arms.append({"name": name, "runs": table["Заездов"][i],
-                         "captures": table["Всего взято целей"][i],
-                         "after128": table["Захватов после шага 128"][i],
-                         "lateCaptures": table["Захватов на шагах 15 001–20 000"][i],
-                         "lastCaptureStep": table["Самый поздний захват, шаг"][i],
-                         "stationaryEnds": table["Заездов с неподвижным танком в конце"][i]})
-    return {"id": f"{index:03d}", "title": title, "description": description,
-            "conclusion": conclusion, "stepsPerModel": steps, "arms": arms,
-            "source": path.relative_to(ROOT).as_posix(),
-            "csv": path.with_suffix(".csv").relative_to(ROOT).as_posix() if index < 11 else None}
+def check_stats(group):
+    if not group:
+        return None
+    return {"fromStep": group[0][0], "toStep": group[-1][0], "checks": len(group),
+            "captures": sum(row[2] for row in group), "nonzero": sum(row[4] for row in group),
+            **aggregate(group)}
+
+
+def manual_comparison(profiles, runs, evaluations):
+    by_id = {profile["id"]: profile for profile in profiles.values()}
+    by_run = {run["id"]: run for run in runs}
+    all_checks, results = [], []
+    for key in MANUAL_IDS:
+        profile = by_id[key]
+        settings = profile["settings"]
+        expected = {"EvaluationInterval": INTERVAL, "EvaluationEpisodes": EPISODES_PER_CHECK,
+                    "EvaluationSeed": 10001, "EpisodeSteps": 25000, "Seed": 42}
+        if len(profile["runIds"]) > 1 or any(settings.get(k) != v for k, v in expected.items()):
+            raise ValueError(f"Изменились условия сравнения {key}. Уточните отбор запусков.")
+        run_id = next(iter(profile["runIds"]), None)
+        run = by_run.get(run_id)
+        if run and (run["parentId"] or run["seed"] != settings["Seed"]):
+            raise ValueError(f"У {key} изменился старт или seed.")
+        checks = evaluations.get(key, [])
+        complete = [row for row in checks if row[1] == EPISODES_PER_CHECK]
+        partial = [row for row in checks if row[1] != EPISODES_PER_CHECK]
+        # За пропуск проверки нельзя выдавать более позднюю оценку.
+        if any(row[0] != i * INTERVAL for i, row in enumerate(complete, 1)):
+            raise ValueError(f"Нарушена последовательность полных проверок {key}.")
+        all_checks.extend(complete)
+        result = {"experimentId": key, "runId": run_id, "steps": run["steps"] if run else None,
+                  "full": check_stats(complete),
+                  "early": check_stats(complete[:100]) if len(complete) >= 200 else None,
+                  "late": check_stats(complete[-100:]) if len(complete) >= 200 else None,
+                  "incompleteChecks": len(partial),
+                  "incompleteEpisodes": sum(row[1] for row in partial)}
+        for name, count in (("first240k", 24), ("first400k", 40), ("firstMillion", 100)):
+            result[name] = check_stats(complete[:count]) if len(complete) >= count else None
+        result["first400kBlocks"] = ([check_stats(complete[i:i + 10]) for i in range(0, 40, 10)]
+                                      if result["first400k"] else [])
+        results.append(result)
+    summary = {"experiments": len(results), "runs": sum(bool(r["runId"]) for r in results),
+               "steps": sum(r["steps"] or 0 for r in results),
+               "withFullChecks": sum(bool(r["full"]) for r in results), "fullChecks": len(all_checks),
+               "incompleteChecks": sum(r["incompleteChecks"] for r in results),
+               "incompleteEpisodes": sum(r["incompleteEpisodes"] for r in results),
+               "captures": sum(row[2] for row in all_checks), "nonzero": sum(row[4] for row in all_checks),
+               **(aggregate(all_checks) if all_checks else {"episodes": 0, "meanScore": None,
+                                                           "meanReturn": None, "successRate": None})}
+    return {"ids": MANUAL_IDS, "summary": summary, "rows": results}
 
 
 def snapshot(cx):
@@ -244,7 +222,7 @@ def snapshot(cx):
     devices = dict(cx.execute("""SELECT run_id,message FROM events WHERE kind='training_device'
                                AND message IN ('CPU','GPU') ORDER BY utc,id"""))
     counts = dict(cx.execute("SELECT run_id,COUNT(*) FROM checkpoints GROUP BY run_id"))
-    runs, files = [], {}
+    runs, files, evaluations = [], {}, {}
     for rid, uid, status, seed, steps, started, ended, parent in reversed(rows):
         key = ids[rid]
         if status not in STATUSES:
@@ -252,8 +230,10 @@ def snapshot(cx):
         profile = profiles[uid]
         profile["runIds"].append(key)
         count, points = metrics(cx, rid)
-        train, train_points, _ = episode_series(cx, rid, "train")
-        evaluation, eval_points, windows = episode_series(cx, rid, "eval")
+        train, train_points, _, _ = episode_series(cx, rid, "train")
+        evaluation, eval_points, windows, checks = episode_series(cx, rid, "eval")
+        if profile["id"] in MANUAL_IDS:
+            evaluations[profile["id"]] = checks
         detail = f"runs/{key}.json"
         runs.append({"id": key, "experimentId": profile["id"], "parentId": ids.get(parent),
                      "startedAt": timestamp(started), "endedAt": timestamp(ended), "status": status,
@@ -272,7 +252,7 @@ def snapshot(cx):
     dates = [e["createdAt"] for e in profiles.values()] + [r["endedAt"] or r["startedAt"] for r in runs]
     files["index.json"] = {"schemaVersion": 1, "asOf": max(dates, default=None), "summary": summary,
                            "experiments": list(reversed(profiles.values())), "runs": runs,
-                           "rounds": [round_data(i, ROUNDS[i - 1]) for i in range(len(ROUNDS), 0, -1)]}
+                           "manual": manual_comparison(profiles, runs, evaluations)}
     return files
 
 

@@ -26,11 +26,23 @@ def catalogue():
     require(data["schemaVersion"] == 1, "Неизвестный формат снимка.")
     records = {r["id"]: r for r in data["runs"]}
     ids = {e["id"] for e in data["experiments"]}
-    rounds = [r["id"] for r in data["rounds"]]
+    manual = data["manual"]
     require(len(records) == len(data["runs"]) == data["summary"]["runs"], "Проверьте номера запусков.")
     require(len(ids) == len(data["experiments"]) == data["summary"]["experiments"], "Проверьте номера экспериментов.")
-    require(len(rounds) == len(set(rounds)) and all(re.fullmatch(r"[0-9]{3}", n) for n in rounds),
-            "Проверьте идентификаторы раундов.")
+    featured = [f"E{n}" for n in range(148, 128, -1)]
+    require(manual["ids"] == featured and ids.issuperset(featured)
+            and [r["experimentId"] for r in manual["rows"]] == featured, "Изменился состав подборки E129–E148.")
+    summary = manual["summary"]
+    rows = manual["rows"]
+    require(len(rows) == summary["experiments"] and sum(bool(r["runId"]) for r in rows) == summary["runs"],
+            "Неверное число конфигураций или запусков в подборке.")
+    require(sum(bool(r["full"]) for r in rows) == summary["withFullChecks"]
+            and sum((r["full"] or {}).get("episodes", 0) for r in rows) == summary["episodes"]
+            and summary["episodes"] == 5 * summary["fullChecks"], "Проверьте полные серии оценки.")
+    for row in rows:
+        rid = row["runId"]
+        require(rid is None or records.get(rid, {}).get("experimentId") == row["experimentId"],
+                "Ссылка из подборки ведёт к другому эксперименту.")
     links = []
     used = set()
     for e in data["experiments"]:
@@ -53,16 +65,16 @@ def catalogue():
         links.append(f"| [{exp}]({href}) | " + (", ".join(items) or "Только настройки") + " |")
     require(used == set(records), "Запуск без родительского эксперимента.")
     require({x.stem for x in (WEB / "data/runs").glob("*.json")} == used, "Лишние файлы запусков.")
-    return rounds, links
+    return links
 
 
 def registry():
-    rounds, links = catalogue()
+    links = catalogue()
     assets = {
         "site.css": "Оформление", "app.js": "Навигация и графики", "builder.js": "Конструктор",
         "arena.js": "Управление на арене", "media/mark.svg": "Знак проекта",
-        "media/arena.mp4": "Заезд PPO", "media/arena.jpg": "Обложка PPO",
-        "media/transfer.mp4": "Повтор движения DQN", "media/transfer.jpg": "Обложка DQN",
+        "media/arena.mp4": "Заезд DQN в E130", "media/arena.jpg": "Обложка E130",
+        "media/transfer.mp4": "Заезд DQN в E134", "media/transfer.jpg": "Обложка E134",
         **{f"media/tank_{i}.png": f"Спрайт {i}" for i in range(1, 5)},
     }
     static = {p.relative_to(WEB).as_posix() for p in WEB.rglob("*")
@@ -77,7 +89,7 @@ def registry():
         f"- [Каталог экспериментов и результаты]({URL}#experiments)",
         f"- [Конструктор]({URL}#constructor). Форма сохраняет черновики в браузере без HTTP-запроса. Обучение отключено.",
         f"- [Показатели и настройки всех опытов]({URL}data/index.json). Браузер загружает индекс и отдельные JSON по GET без авторизации.",
-        "- Проверки на новых картах — " + ", ".join(f"[{r}]({URL}#rounds/{r})" for r in rounds) + ".",
+        f"- [Ручные эксперименты DQN с E129 по E148]({URL}#manual). Сравнение на равной дистанции, прогресс и переходы к графикам.",
         "", "<details><summary>Прямые ссылки на параметры, запуски и графики</summary>", "",
         "Номера действуют в пределах снимка. Нажмите номер запуска, чтобы увидеть его результаты, или JSON, чтобы скачать данные для графика.", "",
         "| Параметры | Запуски и данные |", "| --- | --- |", *links,

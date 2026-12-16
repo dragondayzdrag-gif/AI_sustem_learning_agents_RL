@@ -11,7 +11,7 @@
 - [Каталог экспериментов и результаты](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#experiments)
 - [Конструктор](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#constructor). Форма сохраняет черновики в браузере без HTTP-запроса. Обучение отключено.
 - [Показатели и настройки всех опытов](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/data/index.json). Браузер загружает индекс и отдельные JSON по GET без авторизации.
-- Проверки на новых картах — [011](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/011), [010](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/010), [009](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/009), [008](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/008), [007](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/007), [006](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/006), [005](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/005), [004](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/004), [003](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/003), [002](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/002), [001](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#rounds/001).
+- [Ручные эксперименты DQN с E129 по E148](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#manual). Сравнение на равной дистанции, прогресс и переходы к графикам.
 
 <details><summary>Прямые ссылки на параметры, запуски и графики</summary>
 
@@ -179,10 +179,10 @@
 - [Конструктор](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/builder.js)
 - [Управление на арене](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/arena.js)
 - [Знак проекта](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/mark.svg)
-- [Заезд PPO](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.mp4)
-- [Обложка PPO](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.jpg)
-- [Повтор движения DQN](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.mp4)
-- [Обложка DQN](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.jpg)
+- [Заезд DQN в E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.mp4)
+- [Обложка E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.jpg)
+- [Заезд DQN в E134](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.mp4)
+- [Обложка E134](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.jpg)
 - [Спрайт 1](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_1.png)
 - [Спрайт 2](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_2.png)
 - [Спрайт 3](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_3.png)

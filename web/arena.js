@@ -30,6 +30,12 @@ export function arena(root) {
     '<div class="controls"><span class="score" aria-live="polite"></span><div class="pad"></div>' +
     '<label><input type="checkbox" checked>Лидар</label><button class="reset" type="button" aria-label="Сбросить арену"><svg><use href="#reset"/></svg></button></div>' +
     '<div class="legend"><span>Цель</span><span>Стена</span>Стрелки или WASD</div>';
+  if (root.id === 'player') {
+    const note = document.createElement('p');
+    note.className = 'movie-caption';
+    note.textContent = 'Пробная арена · фиксированная карта · 16 лучей лидара';
+    root.append(note);
+  }
   const canvas = root.querySelector('canvas'), ctx = canvas.getContext('2d');
   const lidar = root.querySelector('input'), counter = root.querySelector('.score');
   const w = canvas.width, h = canvas.height;
