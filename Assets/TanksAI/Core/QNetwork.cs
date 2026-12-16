@@ -61,6 +61,8 @@ namespace TanksAI.Core
         private readonly bool hidden;
         private readonly ActivationKind activation;
         private bool usingNoise;
+        internal float[] Weights => usingNoise ? effective : Mean.Value;
+        internal float[] Noise => usingNoise ? noise : null;
         public DenseLayer(int inputSize, int outputSize, bool hidden, bool noisy, ActivationKind activation, float sigma, RandomSource rng)
         {
             InputSize = inputSize; OutputSize = outputSize; this.hidden = hidden; this.activation = activation;
@@ -95,7 +97,7 @@ namespace TanksAI.Core
         public void Refresh() { if (usingNoise) for (int i = 0; i < effective.Length; i++) effective[i] = Mean.Value[i] + Sigma.Value[i] * noise[i]; }
         public float[] Forward(float[] x)
         {
-            input = x; var weights = usingNoise ? effective : Mean.Value; int vectorWidth = Vector<float>.Count;
+            input = x; var weights = Weights; int vectorWidth = Vector<float>.Count;
             for (int o = 0; o < OutputSize; o++)
             {
                 int offset = o * InputSize, i = 0; float sum = weights[InputSize * OutputSize + o];
@@ -112,7 +114,7 @@ namespace TanksAI.Core
         }
         public float[] Backward(float[] upstream)
         {
-            Array.Clear(InputGradient, 0, InputGradient.Length); var weights = usingNoise ? effective : Mean.Value;
+            Array.Clear(InputGradient, 0, InputGradient.Length); var weights = Weights;
             for (int o = 0; o < OutputSize; o++)
             {
                 float derivative = !hidden ? 1 : activation == ActivationKind.Tanh ? 1 - Output[o] * Output[o] : Output[o] > 0 ? 1 : activation == ActivationKind.LeakyRelu ? 0.01f : 0;
@@ -136,6 +138,7 @@ namespace TanksAI.Core
         private readonly DenseLayer value, advantage;
         private readonly float[] q, qGradient, valueGradient = new float[1], advantageGradient, sharedGradient;
         private long adamStep;
+        internal IReadOnlyList<DenseLayer> Layers => all;
         public IReadOnlyList<Parameters> ParameterBlocks { get { return parameters; } }
         public int ParameterCount { get; private set; }
         public int ActionCount { get { return q.Length; } }

@@ -15,8 +15,43 @@ namespace TanksAI.Core
         public int? WallLayoutSeed;
         public string Phase = "train";
     }
-    public sealed class TrainingEngine
+    public sealed class TrainingEngine : IDisposable
     {
+        // Рабочие массивы существуют только у обучающей сессии GPU и переиспользуются между шагами.
+        private sealed class GpuBatch
+        {
+            public readonly OpenClBatch Backend;
+            public readonly bool DoubleDqn;
+            public readonly float[] States, NextStates, Rewards, Discounts, Weights, TdErrors;
+            public readonly int[] Actions;
+            public GpuBatch(ExperimentSettings settings)
+            {
+                int n = settings.BatchSize;
+                DoubleDqn = settings.DoubleDqn;
+                States = new float[checked(n * settings.ObservationSize)]; NextStates = new float[States.Length];
+                Actions = new int[n]; Rewards = new float[n]; Discounts = new float[n]; Weights = new float[n]; TdErrors = new float[n];
+                Backend = new OpenClBatch(settings);
+            }
+        }
+        private GpuBatch gpu;
+        public string DeviceName => gpu?.Backend.DeviceName ?? (Settings.Device == TrainingDevice.CPU ? "CPU" : null);
+        // Чтение снимка и просмотр модели не должны требовать драйвера видеокарты.
+        public void ActivateTrainingDevice(TrainingDevice device)
+        {
+            if (device != TrainingDevice.CPU && device != TrainingDevice.GPU) throw new ArgumentOutOfRangeException(nameof(device));
+            if (device == TrainingDevice.GPU)
+            {
+                if (gpu == null) gpu = new GpuBatch(Settings);
+            }
+            else ReleaseGpu();
+            Settings.Device = device;
+        }
+        private void ReleaseGpu()
+        {
+            gpu?.Backend.Dispose();
+            gpu = null;
+        }
+        public void Dispose() => ReleaseGpu();
         private const int CheckpointVersion = 1;
         private readonly RandomSource rng;
         private readonly QNetwork target;
@@ -105,6 +140,7 @@ namespace TanksAI.Core
         private int Action(float[] state) { return SelectAction(Settings, Steps, state, Online, rng); }
         public void Step()
         {
+            if (Settings.Device == TrainingDevice.GPU && gpu == null) ActivateTrainingDevice(TrainingDevice.GPU);
             int env = environmentCursor; environmentCursor = (environmentCursor + 1) % environments.Length;
             int action = Action(observations[env]); var outcome = environments[env].Step(action); environments[env].Observe(nextObservations[env]);
             accumulators[env].Push(observations[env], action, outcome.Reward, nextObservations[env], outcome.Terminated, outcome.Truncated, Replay);
@@ -121,27 +157,54 @@ namespace TanksAI.Core
         }
         private void TrainBatch()
         {
-            Online.ZeroGradients(); Online.ResetNoise(rng, Settings.Noisy); target.ResetNoise(rng, Settings.Noisy);
+            // Программа Блейма может переключить Double DQN между фазами. У OpenCL меняется число строк online.
+            if (gpu != null && gpu.DoubleDqn != Settings.DoubleDqn)
+            {
+                ReleaseGpu();
+                gpu = new GpuBatch(Settings);
+            }
+            if (gpu == null) Online.ZeroGradients();
+            Online.ResetNoise(rng, Settings.Noisy); target.ResetNoise(rng, Settings.Noisy);
             float beta = Settings.PriorityBeta + (1 - Settings.PriorityBeta) * Math.Min(1f, (float)Steps / Settings.TotalSteps);
             double loss = 0, error = 0;
-            // Priorities are updated after sampling the entire batch, keeping its sampling distribution fixed.
+            // До завершения выборки всего минибатча распределение приоритетов остаётся неизменным.
             for (int i = 0; i < Settings.BatchSize; i++)
             {
                 var sample = Replay.Sample(rng, Settings.PrioritizedReplay, beta, i, Settings.BatchSize, batchState, batchNext);
+                batchIndices[i] = sample.Index;
+                if (gpu != null)
+                {
+                    int offset = i * batchState.Length;
+                    Array.Copy(batchState, 0, gpu.States, offset, batchState.Length);
+                    Array.Copy(batchNext, 0, gpu.NextStates, offset, batchNext.Length);
+                    gpu.Actions[i] = sample.Action; gpu.Rewards[i] = sample.Reward;
+                    gpu.Discounts[i] = sample.Discount; gpu.Weights[i] = sample.Weight;
+                    continue;
+                }
                 var nextQ = target.Forward(batchNext);
                 int best = Settings.DoubleDqn ? QNetwork.ArgMax(Online.Forward(batchNext)) : QNetwork.ArgMax(nextQ);
                 float expected = sample.Reward + sample.Discount * nextQ[best];
-                float predicted = Online.Forward(batchState)[sample.Action]; float td = predicted - expected, absolute = Math.Abs(td);
-                float huber = absolute <= Settings.HuberDelta ? 0.5f * td * td : Settings.HuberDelta * (absolute - 0.5f * Settings.HuberDelta);
-                loss += sample.Weight * huber; error += absolute;
+                float td = Online.Forward(batchState)[sample.Action] - expected;
+                AccumulateError(i, td, sample.Weight, ref loss, ref error);
                 float derivative = Math.Max(-Settings.HuberDelta, Math.Min(Settings.HuberDelta, td)) * sample.Weight / Settings.BatchSize;
                 Online.BackwardAction(sample.Action, derivative);
-                batchIndices[i] = sample.Index; batchPriorities[i] = Math.Pow(absolute + Settings.PriorityEpsilon, Settings.PriorityAlpha);
+            }
+            if (gpu != null)
+            {
+                gpu.Backend.Train(Online, target, gpu.States, gpu.NextStates, gpu.Actions, gpu.Rewards, gpu.Discounts, gpu.Weights, gpu.TdErrors);
+                for (int i = 0; i < Settings.BatchSize; i++) AccumulateError(i, gpu.TdErrors[i], gpu.Weights[i], ref loss, ref error);
             }
             Online.Optimize(Settings.LearningRate, Settings.GradientClip);
             if (Settings.PrioritizedReplay) for (int i = 0; i < Settings.BatchSize; i++) Replay.SetPriority(batchIndices[i], batchPriorities[i]);
             if (Online.Updates % Settings.TargetUpdateInterval == 0) target.CopyWeightsFrom(Online, Settings.TargetTau);
             LastLoss = (float)(loss / Settings.BatchSize); LastTdError = (float)(error / Settings.BatchSize);
+        }
+        private void AccumulateError(int i, float td, float weight, ref double loss, ref double error)
+        {
+            float absolute = Math.Abs(td);
+            float huber = absolute <= Settings.HuberDelta ? 0.5f * td * td : Settings.HuberDelta * (absolute - 0.5f * Settings.HuberDelta);
+            loss += weight * huber; error += absolute;
+            if (Settings.PrioritizedReplay) batchPriorities[i] = Math.Pow(absolute + Settings.PriorityEpsilon, Settings.PriorityAlpha);
         }
         private readonly int[] batchIndices = new int[1024];
         private readonly double[] batchPriorities = new double[1024];

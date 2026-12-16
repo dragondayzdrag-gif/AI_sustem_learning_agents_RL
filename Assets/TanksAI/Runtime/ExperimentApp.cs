@@ -20,12 +20,13 @@ namespace TanksAI.Runtime
         private readonly HashSet<string> invalid = new HashSet<string>();
         private List<Dictionary<string, object>> experiments = new List<Dictionary<string, object>>(), runs = new List<Dictionary<string, object>>(), checkpoints = new List<Dictionary<string, object>>();
         private readonly Queue<int> seedQueue = new Queue<int>();
+        private readonly Dictionary<string, TrainingDevice> devices = new Dictionary<string, TrainingDevice>();
         private string databasePath = "", transferPath = "", selectedExperiment, selectedRun, selectedCheckpoint, message = "", search = "", seedText = "42", stepsText = "0";
         private string[] groups;
         private int page, group;
         private Vector2 editorScroll, listScroll, runScroll, storageScroll;
         private bool stylesReady, renderWorld = true, showSensors = true, focusWorld;
-        private bool wasRunning;
+        private bool wasRunning, resumingRun;
         private float nextRefresh;
         private GUIStyle titleStyle, headingStyle, mutedStyle, textStyle, buttonStyle, fieldStyle, cardStyle;
         private readonly Color background = new Color(0.045f, 0.06f, 0.08f), panel = new Color(0.075f, 0.095f, 0.12f), accent = new Color(0.3f, 0.87f, 0.68f);
@@ -40,7 +41,7 @@ namespace TanksAI.Runtime
             if (OperationBusy) throw new InvalidOperationException("Сначала остановите обучение или исследование и дождитесь завершения.");
             var next = new ExperimentRepository(path);
             ClosePlayback(); ResetChat(); ResetChatRun(); ResetBlame();
-            session = null; activeExperiment = null; wasRunning = false; seedQueue.Clear();
+            session = null; activeExperiment = null; wasRunning = resumingRun = false; seedQueue.Clear(); devices.Clear();
             repository?.Dispose(); repository = next; databasePath = repository.Path;
             transferPath = Path.Combine(Path.GetDirectoryName(databasePath), "tanksai-transfer-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".db");
             selectedExperiment = selectedRun = selectedCheckpoint = null; ResetAnalysis(); Refresh();
@@ -54,6 +55,12 @@ namespace TanksAI.Runtime
             experiments = repository.Experiments();
             if (selectedExperiment != null && !Busy) cachedViewSettings = repository.LoadExperiment(selectedExperiment);
             runs = selectedExperiment == null ? new List<Dictionary<string, object>>() : repository.Runs(selectedExperiment);
+            if (selectedExperiment != null && !devices.ContainsKey(selectedExperiment))
+            {
+                var previous = runs.FirstOrDefault(row => row["training_device"] is string);
+                devices[selectedExperiment] = previous == null ? repository.LoadExperiment(selectedExperiment).Device :
+                    (string)previous["training_device"] == "GPU" ? TrainingDevice.GPU : TrainingDevice.CPU;
+            }
             checkpoints = selectedRun == null ? new List<Dictionary<string, object>>() : repository.Checkpoints(selectedRun);
             if (page == 3) RefreshAnalysis();
         }
@@ -67,11 +74,23 @@ namespace TanksAI.Runtime
                 wasRunning = false;
                 if (!playbackOpen && (page != ChatPage || selectedExperiment == null || selectedExperiment == activeExperiment))
                 {
-                    if (selectedExperiment != activeExperiment) selectedCheckpoint = null;
+                    if (selectedExperiment != activeExperiment || selectedRun != session.Snapshot.RunId)
+                    {
+                        selectedCheckpoint = null;
+                        checkpointPage = 0;
+                    }
                     selectedExperiment = activeExperiment;
                     if (session.Snapshot.RunId != null) selectedRun = session.Snapshot.RunId;
                 }
-                message = session.Snapshot.Error ?? "Запуск " + session.Snapshot.Status + ". Последний checkpoint сохранён в БД.";
+                var result = session.Snapshot;
+                message = result.Error ?? $"Запуск {RunState(result.Status)}. Сохранено шагов: {result.Steps:N0}.";
+                if (result.Error != null && page == 2 && (resumingRun || result.Device == TrainingDevice.GPU))
+                {
+                    focusWorld = false;
+                    page = 0;
+                    message = (resumingRun ? "Не удалось возобновить обучение. " : "") + result.Error.Split('\n')[0].Trim();
+                }
+                resumingRun = false;
                 if (session.Snapshot.Status == "completed" && seedQueue.Count > 0)
                     Safe(() => Launch(seedQueue.Dequeue(), null, activeExperiment, openArena: page != ChatPage));
                 else seedQueue.Clear();
@@ -140,8 +159,8 @@ namespace TanksAI.Runtime
                 if (Button(pages[i], GUILayout.Height(44))) Safe(() => NavigateFromSidebar(i));
             }
             GUI.backgroundColor = Color.white; GUILayout.FlexibleSpace();
-            if (Busy) { var state = session.Snapshot; GUILayout.Label(state.Status.ToUpperInvariant(), headingStyle); GUILayout.Label($"{state.Steps:N0} шагов\n{state.StepsPerSecond:N0} шагов/с", textStyle); }
-            GUILayout.Space(15); GUILayout.Label("Unity / C#\nCPU learner · SQLite\nАрхив saves сохранён", mutedStyle); GUILayout.EndArea();
+            if (Busy) { var state = session.Snapshot; GUILayout.Label(StatusName(state.Status), headingStyle); GUILayout.Label($"{state.Device} · {state.Steps:N0} шагов\n{state.StepsPerSecond:N0} шагов/с", textStyle); }
+            GUILayout.Space(15); GUILayout.Label("Unity / C# · SQLite\nАрхив saves сохранён", mutedStyle); GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(250, 82, uiWidth - 278, uiHeight - 142));
             if (repository == null) GUILayout.Label("Не удалось открыть БД: " + message, textStyle);
             else switch (page) { case 0: Library(); break; case 1: Editor(); break; case 2: Training(); break; case 3: Analysis(); break; case 4: Storage(); break; case ChatPage: DrawChat(); break; case BlamePage: DrawBlame(); break; }
@@ -173,9 +192,19 @@ namespace TanksAI.Runtime
             {
                 GUILayout.Label("ID эксперимента", mutedStyle); GUILayout.TextField(selectedExperiment, fieldStyle);
                 if (Button("Копировать настройки в новый")) Safe(() => { draft = repository.LoadExperiment(selectedExperiment); draft.Name += " — копия"; inputs.Clear(); invalid.Clear(); page = 1; });
-                GUILayout.Label("Seed / серия seed через запятую", textStyle); seedText = GUILayout.TextField(seedText, fieldStyle);
-                GUILayout.Label("Шагов запуска: 0 = оставшийся бюджет эксперимента", mutedStyle); stepsText = GUILayout.TextField(stepsText, fieldStyle);
+                GUILayout.BeginHorizontal();
+                GUILayout.BeginVertical();
+                GUILayout.Label("Seed или серия через запятую", mutedStyle);
+                seedText = GUILayout.TextField(seedText, fieldStyle);
+                GUILayout.EndVertical();
+                GUILayout.Space(8);
+                GUILayout.BeginVertical();
+                GUILayout.Label(new GUIContent("Шаги (0 — до лимита)", "Для нового запуска или ручного выбора сохранения. Возобновление сохраняет исходный лимит."), mutedStyle);
+                stepsText = GUILayout.TextField(stepsText, fieldStyle);
+                GUILayout.EndVertical();
+                GUILayout.EndHorizontal();
                 GUI.enabled = !OperationBusy;
+                devices[selectedExperiment] = DrawDeviceChoice(devices[selectedExperiment]);
                 if (Button("Запустить обучение")) Safe(StartSeries);
                 GUI.enabled = true;
                 GUILayout.Space(10); GUILayout.Label("Запуски", headingStyle);
@@ -185,11 +214,25 @@ namespace TanksAI.Runtime
                 {
                     string runId = Value(run, "id");
                     GUILayout.BeginVertical(cardStyle);
-                    GUILayout.Label($"{Short(runId)} · seed {Value(run, "seed")} · {Value(run, "status")}", textStyle);
+                    string status = Value(run, "status");
+                    string device = run["training_device"] as string == "GPU" ? "GPU" : "CPU";
+                    GUILayout.Label($"{Short(runId)} · seed {Value(run, "seed")} · {device} · {StatusName(status)}", textStyle);
                     string evaluation = run["eval_return"] == null ? "—" : Convert.ToDouble(run["eval_return"]).ToString("0.###");
                     GUILayout.Label($"Шаги: {Value(run, "steps")}  |  Оценка: {evaluation}", mutedStyle);
-                    GUILayout.BeginHorizontal();
                     string latest = run["latest_checkpoint_id"] as string;
+                    if (status == "stopped" || status == "interrupted")
+                    {
+                        if (latest != null)
+                        {
+                            GUI.enabled = !OperationBusy;
+                            GUI.backgroundColor = accent;
+                            if (Button("Возобновить с последнего сохранения")) Safe(() => ResumeRun(selectedExperiment, runId));
+                            GUI.backgroundColor = Color.white;
+                        }
+                        else GUILayout.Label("Нет сохранения для продолжения. Можно запустить обучение заново.", mutedStyle);
+                    }
+                    if (run["parent_run_id"] is string parent) GUILayout.Label("Продолжение запуска " + Short(parent), mutedStyle);
+                    GUILayout.BeginHorizontal();
                     GUI.enabled = latest != null;
                     if (Button("Смотреть модель")) OpenPlayback(run, latest);
                     GUI.enabled = true;
@@ -203,7 +246,7 @@ namespace TanksAI.Runtime
                         checkpoints = repository.Checkpoints(selectedRun); OpenAnalysis(selectedRun);
                     });
                     GUILayout.EndHorizontal();
-                    if (latest == null) GUILayout.Label("Модель появится после первого сохранения.", mutedStyle);
+                    if (latest == null && (status == "running" || status == "paused")) GUILayout.Label("Модель появится после первого сохранения.", mutedStyle);
                     if (selectedRun == runId) DrawRunCheckpoints(run);
                     GUILayout.EndVertical();
                 }
@@ -211,6 +254,18 @@ namespace TanksAI.Runtime
             }
             else GUILayout.Label("Выберите эксперимент слева или создайте новый.", textStyle);
             GUILayout.EndVertical(); GUILayout.EndHorizontal();
+        }
+        private TrainingDevice DrawDeviceChoice(TrainingDevice current)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("Обучать на", "GPU выполняет прямой и обратный проходы минибатча DQN через OpenCL. Для маленьких сетей CPU может быть быстрее."), textStyle, GUILayout.Width(100), GUILayout.Height(30));
+            GUI.backgroundColor = current == TrainingDevice.CPU ? accent : Color.white;
+            if (Button(current == TrainingDevice.CPU ? "✓ CPU" : "CPU")) current = TrainingDevice.CPU;
+            GUI.backgroundColor = current == TrainingDevice.GPU ? accent : Color.white;
+            if (Button(current == TrainingDevice.GPU ? "✓ GPU · OpenCL" : "GPU · OpenCL")) current = TrainingDevice.GPU;
+            GUI.backgroundColor = Color.white;
+            GUILayout.EndHorizontal();
+            return current;
         }
         private void StartSeries()
         {
@@ -223,10 +278,25 @@ namespace TanksAI.Runtime
         {
             if (OperationBusy) throw new InvalidOperationException("Уже есть активный запуск или исследование.");
             long steps = stepBudget ?? long.Parse(stepsText, CultureInfo.InvariantCulture);
-            activeExperiment = experiment ?? selectedExperiment; cachedViewSettings = repository.LoadExperiment(activeExperiment);
-            session = new TrainingSession(); session.Start(repository.Path, activeExperiment, checkpoint, seed, steps, Application.version);
+            string id = experiment ?? selectedExperiment;
+            BeginTraining(id, openArena, (next, device) =>
+                next.Start(repository.Path, id, checkpoint, seed, steps, Application.version, device));
+        }
+        private void ResumeRun(string experiment, string runId)
+        {
+            if (OperationBusy) throw new InvalidOperationException("Дождитесь завершения активного запуска или исследования.");
+            seedQueue.Clear();
+            BeginTraining(experiment, true, (next, device) => next.ResumeStopped(repository.Path, experiment, runId, Application.version, device), true);
+        }
+        private void BeginTraining(string experiment, bool openArena, Action<TrainingSession, TrainingDevice> start, bool resume = false)
+        {
+            var settings = repository.LoadExperiment(experiment);
+            var next = new TrainingSession();
+            start(next, devices.TryGetValue(experiment, out var selected) ? selected : settings.Device);
+            activeExperiment = experiment; cachedViewSettings = settings; session = next;
+            resumingRun = resume;
             wasRunning = true; if (openArena && !playbackOpen) { page = 2; focusWorld = true; }
-            message = "Запуск готовится. Настройки эксперимента сохранены в БД.";
+            message = resumingRun ? "Восстанавливаем обучение до исходного лимита шагов…" : "Запуск готовится. Настройки эксперимента сохранены в БД.";
         }
         private void Editor()
         {
@@ -270,6 +340,7 @@ namespace TanksAI.Runtime
                 if (Button(enabled ? "✓ Включено" : "Выключено")) f.SetValue(draft, !enabled);
                 GUI.backgroundColor = Color.white;
             }
+            else if (f.FieldType == typeof(TrainingDevice)) draft.Device = DrawDeviceChoice(draft.Device);
             else if (f.FieldType.IsEnum)
             {
                 string[] names = Enum.GetNames(f.FieldType); int selected = Array.IndexOf(names, value.ToString());
@@ -350,7 +421,7 @@ namespace TanksAI.Runtime
         {
             if (session == null) { GUILayout.Label("Запустите эксперимент на вкладке «Эксперименты».", textStyle); return; }
             var state = session.Snapshot;
-            GUILayout.BeginHorizontal(); GUILayout.Label($"{state.Status}  ·  запуск {Short(state.RunId)}", headingStyle); GUILayout.FlexibleSpace(); GUILayout.Label("В очереди: " + seedQueue.Count, mutedStyle); GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal(); GUILayout.Label($"{StatusName(state.Status)}  ·  запуск {Short(state.RunId)}  ·  {DeviceLabel(state)}", headingStyle); GUILayout.FlexibleSpace(); GUILayout.Label("В очереди: " + seedQueue.Count, mutedStyle); GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label($"ШАГИ\n{state.Steps:N0} / {state.BudgetEnd:N0}", textStyle);
             GUILayout.Label($"СКОРОСТЬ\n{state.StepsPerSecond:N0} шагов/с", textStyle);
@@ -360,7 +431,7 @@ namespace TanksAI.Runtime
             DrawSessionPause();
             if (Button(session.Watching ? "Завершить просмотр" : "Эксплуатация")) session.Watch(!session.Watching);
             if (Button("Оценить")) session.Evaluate(); if (Button("Checkpoint")) session.Save();
-            if (Button("Остановить и сохранить")) { seedQueue.Clear(); session.Stop(); }
+            DrawStopOrResume(state, "Остановить и сохранить");
             GUI.enabled = true; GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (Button(renderWorld ? "✓ Среда показана" : "Показать среду", GUILayout.Width(180))) renderWorld = !renderWorld;
@@ -373,9 +444,23 @@ namespace TanksAI.Runtime
             GUILayout.EndHorizontal();
             if (renderWorld && state.World != null) DrawWorld(GUILayoutUtility.GetRect(500, Math.Max(260, uiHeight - 385), GUILayout.ExpandWidth(true)), state.World);
             GUILayout.Label($"Эпизоды: {state.Episodes:N0}  ·  Обновления: {state.Updates:N0}  ·  Replay: {state.ReplayCount:N0}", mutedStyle);
-            if (session.Watching) GUILayout.Label(PreviewStatus(state), textStyle);
+            if (session.Watching && Busy) GUILayout.Label(PreviewStatus(state), textStyle);
             if (state.Error != null) GUILayout.TextArea(state.Error, fieldStyle);
             if (state.RunId != null && Button("Открыть результаты")) Safe(() => { selectedRun = state.RunId; selectedExperiment = repository.RunExperiment(selectedRun); Refresh(); page = 3; });
+        }
+        private static string DeviceLabel(SessionSnapshot state) =>
+            state.Device == TrainingDevice.GPU && !string.IsNullOrEmpty(state.DeviceName) ? "GPU · " + state.DeviceName : state.Device.ToString();
+
+        private void DrawStopOrResume(SessionSnapshot state, string stopLabel, params GUILayoutOption[] options)
+        {
+            if (state.Status == "stopped" && state.RunId != null)
+            {
+                GUI.enabled = !OperationBusy;
+                GUI.backgroundColor = accent;
+                if (Button("Возобновить", options)) Safe(() => ResumeRun(activeExperiment, state.RunId));
+                GUI.backgroundColor = Color.white;
+            }
+            else if (Button(stopLabel, options)) { seedQueue.Clear(); session.Stop(); }
         }
         private void DrawSessionPause(params GUILayoutOption[] options)
         {
@@ -403,7 +488,7 @@ namespace TanksAI.Runtime
             if (Button(session.Watching ? "Стоп просмотр" : "Эксплуатация", GUILayout.Width(140), GUILayout.Height(42))) session.Watch(!session.Watching);
             if (Button("Оценить", GUILayout.Width(95), GUILayout.Height(42))) session.Evaluate();
             if (Button("Checkpoint", GUILayout.Width(120), GUILayout.Height(42))) session.Save();
-            if (Button("Стоп и сохранить", GUILayout.Width(156), GUILayout.Height(42))) { seedQueue.Clear(); session.Stop(); }
+            DrawStopOrResume(state, "Стоп и сохранить", GUILayout.Width(156), GUILayout.Height(42));
             GUI.enabled = state.World != null && state.World.LidarRays.Length > 0;
             if (Button(showSensors ? "✓ Лидары" : "Показать лидары", GUILayout.Width(150), GUILayout.Height(42))) showSensors = !showSensors;
             GUI.enabled = true;
@@ -411,7 +496,7 @@ namespace TanksAI.Runtime
             if (state.World != null) DrawWorld(new Rect(12, 72, uiWidth - 24, uiHeight - 128), state.World);
             else GUI.Label(new Rect(24, 96, uiWidth - 48, 30), "Среда готовится…", headingStyle);
             Paint(new Rect(0, uiHeight - 48, uiWidth, 48), panel);
-            GUI.Label(new Rect(18, uiHeight - 44, uiWidth - 36, 22), session.Watching ? PreviewStatus(state) : $"{state.Status} · запуск {Short(state.RunId)} · шаги {state.Steps:N0}/{state.BudgetEnd:N0} · {state.StepsPerSecond:N0} шагов/с", textStyle);
+            GUI.Label(new Rect(18, uiHeight - 44, uiWidth - 36, 22), session.Watching && Busy ? PreviewStatus(state) : $"{StatusName(state.Status)} · {DeviceLabel(state)} · запуск {Short(state.RunId)} · шаги {state.Steps:N0}/{state.BudgetEnd:N0} · {state.StepsPerSecond:N0} шагов/с", textStyle);
             GUI.Label(new Rect(18, uiHeight - 23, uiWidth - 36, 20), $"Эпизоды {state.Episodes:N0} · loss {state.Loss:F5} · epsilon {state.Epsilon:F3} · оценка {state.EvaluationReturn:F3}", mutedStyle);
         }
         private void Storage()
@@ -550,6 +635,8 @@ namespace TanksAI.Runtime
         internal void SmokeFocus(bool value) { focusWorld = value; }
         internal void SmokeCreateAndStart()
         { selectedExperiment = repository.CreateExperiment(draft); seedText = draft.Seed.ToString(); stepsText = "0"; Refresh(); Launch(draft.Seed, null); }
+        internal void SmokeResumeRun(string runId) => ResumeRun(selectedExperiment, runId);
+        internal TrainingDevice SmokeDevice { get => devices[selectedExperiment]; set => devices[selectedExperiment] = value; }
         internal void SmokePage(int target) { ClosePlayback(); Navigate(target); if (target != 3) Safe(Refresh); }
         internal TrainingSession SmokeSession { get { return session; } }
 #endif

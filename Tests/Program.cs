@@ -32,6 +32,8 @@ internal static class Program
             Test("SQLite Unicode, snapshots, import, metrics and checkpoints", Database);
             Test("сравнение запусков, кривые и CSV", () => AnalysisTests.Run(root));
             Test("background run, resume, evaluation isolation", Session);
+            Test("остановка, повторный запуск с исходным лимитом и сохранение истории", ResumeStopped);
+            Test("прерванный запуск, старый формат лимита и ошибки продолжения", ResumeValidation);
             Test("непрерывный просмотр во время обучения и пауза", LiveDemonstration);
             Test("worker argument parsing", Arguments);
             Test("просмотр сохранённой модели, стратегия оценки и целостность", () => CheckpointPlaybackTests.Run(root));
@@ -39,6 +41,13 @@ internal static class Program
             Test("ответ Codex, ограничения команд и отмена", LabCodexClientTests.Run);
             Test("Эра Блейма, программы обучения и источники", BlameResearchAgentTests.Run);
             Test("Эра Блейма, парная серия, бюджеты и история", () => BlameCampaignTests.Run(root));
+            if (args.Contains("--gpu"))
+            {
+                Test("OpenCL, сравнение TD и всех градиентов с CPU", GpuGradients);
+                Test("OpenCL, смена Double DQN между фазами", GpuPhaseChange);
+                Test("продолжение на GPU, устройство в истории и возврат на CPU", GpuContinuation);
+                Test("Эра Блейма, обучение на GPU", () => BlameCampaignTests.Run(Path.Combine(root, "gpu"), TrainingDevice.GPU));
+            }
             if (args.Contains("--benchmark")) Benchmark();
             if (args.Contains("--learning")) LearningBenchmark();
             Console.WriteLine("ALL " + passed + " TESTS PASSED. Artifacts: " + root); return 0;
@@ -80,6 +89,11 @@ internal static class Program
         var legacy = ExperimentSettings.FromJson("{\"Name\":\"Старый эксперимент\",\"Notes\":\"\",\"Seed\":7,\"EpisodeSteps\":27}");
         Assert(legacy.Name == "Старый эксперимент" && legacy.Seed == 7 && legacy.EpisodeSteps == 27 && legacy.UsePythonL1Layout && legacy.TankSprite == 2 && legacy.GridWidth == 1200 && legacy.GridHeight == 800, "Legacy settings defaults");
         var defaults = new ExperimentSettings();
+        Assert(legacy.Device == TrainingDevice.CPU && defaults.Device == TrainingDevice.CPU, "Прежние настройки должны выбирать CPU.");
+        defaults.Device = TrainingDevice.GPU;
+        Assert(defaults.Copy().Device == TrainingDevice.GPU, "Устройство не сохраняется в JSON.");
+        defaults.Device = (TrainingDevice)42;
+        Assert(defaults.Validate().Count > 0, "Принято неизвестное устройство.");
         Assert(defaults.EpisodeSteps == 25000 && defaults.HitReward == 0 && defaults.CollisionReward == 0, "Python reward/episode defaults");
     }
     private static void EnvironmentTest()
@@ -182,6 +196,116 @@ internal static class Program
         for (int i = 0; i < 300; i++) { q.ZeroGradients(); float error = q.Forward(state)[1] - 2; q.BackwardAction(1, error); q.Optimize(0.01f, 10); }
         Assert(Math.Abs(q.Forward(state)[1] - 2) < before * 0.01, "Adam failed to fit");
     }
+    private static void GpuGradients()
+    {
+        float maxTd = 0, maxGradient = 0;
+        int cases = 0;
+        foreach (bool dueling in new[] { false, true })
+        foreach (bool noisy in new[] { false, true })
+        foreach (bool doubleDqn in new[] { false, true })
+        foreach (ActivationKind activation in Enum.GetValues(typeof(ActivationKind)))
+        {
+            var s = Small();
+            s.Device = TrainingDevice.GPU; s.BatchSize = 7; s.HiddenLayers = new[] { 11, 5 };
+            s.Dueling = dueling; s.Noisy = noisy; s.DoubleDqn = doubleDqn; s.Activation = activation;
+            s.HuberDelta = 0.6f;
+            int n = s.BatchSize, d = s.ObservationSize;
+            var rng = new RandomSource(193);
+            var online = new QNetwork(s, rng); var target = new QNetwork(s, rng);
+            online.ResetNoise(rng, noisy); target.ResetNoise(rng, noisy);
+            var states = new float[n * d]; var nextStates = new float[n * d]; var actions = new int[n];
+            var rewards = new float[n]; var discounts = new float[n]; var weights = new float[n];
+            var reference = new float[n]; var errors = new float[n];
+            var state = new float[d]; var next = new float[d];
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < d; j++)
+                {
+                    states[i * d + j] = state[j] = rng.Normal();
+                    nextStates[i * d + j] = next[j] = rng.Normal();
+                }
+                actions[i] = i % s.ActionCount; rewards[i] = (i - 3) * 0.5f;
+                discounts[i] = i % 3 == 0 ? 0 : 0.92f; weights[i] = (i + 1f) / n;
+                var nextQ = target.Forward(next);
+                int best = QNetwork.ArgMax(doubleDqn ? online.Forward(next) : nextQ);
+                reference[i] = online.Forward(state)[actions[i]] - (rewards[i] + discounts[i] * nextQ[best]);
+                float clipped = Math.Max(-s.HuberDelta, Math.Min(s.HuberDelta, reference[i]));
+                online.BackwardAction(actions[i], clipped * weights[i] / n);
+            }
+            var gradients = online.ParameterBlocks.Select(p => (float[])p.Gradient.Clone()).ToArray();
+            foreach (var block in online.ParameterBlocks) Array.Fill(block.Gradient, float.NaN);
+            using (var gpu = new OpenClBatch(s))
+            {
+                if (cases++ == 0) Console.WriteLine("OpenCL GPU: " + gpu.DeviceName);
+                gpu.Train(online, target, states, nextStates, actions, rewards, discounts, weights, errors);
+            }
+            for (int i = 0; i < n; i++) maxTd = Math.Max(maxTd, Math.Abs(errors[i] - reference[i]));
+            for (int b = 0; b < gradients.Length; b++)
+                for (int i = 0; i < gradients[b].Length; i++)
+                    maxGradient = Math.Max(maxGradient, Math.Abs(online.ParameterBlocks[b].Gradient[i] - gradients[b][i]));
+            Assert(maxTd < 0.00005f && maxGradient < 0.00005f,
+                $"Расхождение OpenCL при {activation}, dueling={dueling}, noisy={noisy}, double={doubleDqn}: TD={maxTd}, градиент={maxGradient}");
+        }
+        Console.WriteLine($"Вариантов: {cases}, максимальные абсолютные отклонения TD={maxTd:G6}, градиент={maxGradient:G6}.");
+    }
+    private static void GpuPhaseChange()
+    {
+        var s = Small();
+        s.DoubleDqn = false; s.Dueling = false; s.TrainEvery = 1;
+        using var cpu = new TrainingEngine(s);
+        for (int i = 0; i < s.WarmupSteps - 1; i++) cpu.Step();
+        // Расходим online и target до первого обновления, чтобы выбор действия влиял на результат.
+        var head = cpu.Online.Layers.Last();
+        head.Mean.Value[head.InputSize * head.OutputSize + 1] = 10;
+        byte[] checkpoint = cpu.Checkpoint();
+        using var unchanged = TrainingEngine.Restore(checkpoint);
+        using var gpu = TrainingEngine.Restore(checkpoint);
+        gpu.ActivateTrainingDevice(TrainingDevice.GPU);
+        cpu.Settings.DoubleDqn = gpu.Settings.DoubleDqn = true;
+        cpu.Step(); gpu.Step(); unchanged.Step();
+        Assert(Math.Abs(cpu.LastLoss - unchanged.LastLoss) > 0.0001f, "Контрольная выборка не различает две фазы.");
+        Near(gpu.LastLoss, cpu.LastLoss, 0.00005, "Переключение Double DQN не применилось на GPU.");
+        Assert(gpu.Online.Updates == cpu.Online.Updates && gpu.Replay.Count == cpu.Replay.Count, "При смене фазы потерян прогресс.");
+    }
+    private static void GpuContinuation()
+    {
+        string path = Path.Combine(root, "gpu-resume.db");
+        using (var repo = new ExperimentRepository(path))
+        {
+            var s = Small();
+            string id = repo.CreateExperiment(s), parent = repo.StartRun(id, s.Seed, "fixture");
+            var reference = new TrainingEngine(s);
+            for (int i = 0; i < 16; i++) reference.Step();
+            repo.SaveCheckpoint(parent, reference);
+            repo.Event(parent, "budget", "End step: 20");
+            repo.Finish(parent, "stopped", reference.Steps);
+            var session = new TrainingSession();
+            session.ResumeStopped(path, id, parent, device: TrainingDevice.GPU);
+            session.Completion.GetAwaiter().GetResult();
+            var gpu = session.Snapshot;
+            Assert(gpu.Status == "completed" && gpu.Device == TrainingDevice.GPU && !string.IsNullOrEmpty(gpu.DeviceName) && gpu.DeviceName != "CPU",
+                gpu.Error ?? "Запуск не подтвердил устройство GPU.");
+            while (reference.Steps < 20) reference.Step();
+            Assert(gpu.Steps == 20 && gpu.Updates == reference.Online.Updates && gpu.Updates >= 2, "GPU не выполнил обновление.");
+            Near(gpu.Loss, reference.LastLoss, 0.00005, "Ошибка после обновления GPU");
+            var runs = repo.Runs(id);
+            Assert(runs.Single(r => (string)r["id"] == parent)["training_device"] == null, "У старого запуска появилось событие устройства.");
+            var row = runs.Single(r => (string)r["id"] == gpu.RunId);
+            Assert((string)row["training_device"] == "GPU", "Не записано устройство GPU.");
+            string checkpoint = (string)row["latest_checkpoint_id"];
+            using (var restored = repo.LoadCheckpoint(checkpoint))
+                Assert(restored.Settings.Device == TrainingDevice.GPU && restored.DeviceName == null, "Открытие снимка инициализировало GPU или потеряло выбор.");
+            repo.LoadCheckpointPlayback(checkpoint);
+            session.Start(path, id, checkpoint, additionalSteps: 4, device: TrainingDevice.CPU);
+            session.Completion.GetAwaiter().GetResult();
+            var cpu = session.Snapshot;
+            Assert(cpu.Status == "completed" && cpu.Steps == 24 && cpu.Updates > gpu.Updates && cpu.Device == TrainingDevice.CPU && cpu.DeviceName == "CPU",
+                cpu.Error ?? "Не удалось продолжить на CPU.");
+            row = repo.Runs(id).Single(r => (string)r["id"] == cpu.RunId);
+            Assert((string)row["training_device"] == "CPU" && repo.LoadCheckpoint((string)row["latest_checkpoint_id"]).Settings.Device == TrainingDevice.CPU,
+                "Смена устройства не сохранилась.");
+        }
+    }
     private static void Checkpoint()
     {
         var s = Small(); s.Noisy = true; var engine = new TrainingEngine(s); for (int i = 0; i < 91; i++) engine.Step();
@@ -213,6 +337,107 @@ internal static class Program
         var session = new TrainingSession(); session.Start(path, id, additionalSteps: 120, codeVersion: "tests"); session.Completion.GetAwaiter().GetResult(); Assert(session.Snapshot.Status == "completed", session.Snapshot.Error ?? "Session did not complete");
         string cp; using (var r = new ExperimentRepository(path)) cp = (string)r.Checkpoints(session.Snapshot.RunId)[0]["id"];
         session.Start(path, id, cp, additionalSteps: 20); session.Completion.GetAwaiter().GetResult(); Assert(session.Snapshot.Steps == 140 && session.Snapshot.Status == "completed", session.Snapshot.Error ?? "Resume budget");
+    }
+    private static void ResumeStopped()
+    {
+        string path = Path.Combine(root, "resume.db"), experiment, original, latest;
+        var settings = Small();
+        using (var repo = new ExperimentRepository(path))
+        {
+            experiment = repo.CreateExperiment(settings);
+            settings.Seed = 137;
+            original = repo.StartRun(experiment, settings.Seed, "fixture");
+            repo.Event(original, "budget", "End step: 173");
+            var engine = new TrainingEngine(settings);
+            repo.SaveCheckpoint(original, engine);
+            for (int i = 0; i < 61; i++) engine.Step();
+            latest = repo.SaveCheckpoint(original, engine);
+            repo.Finish(original, "stopped", engine.Steps);
+        }
+
+        var first = new TrainingSession();
+        using (var repo = new ExperimentRepository(path))
+        {
+            try
+            {
+                // Пока БД занята, ставим старт на паузу независимо от планировщика потоков.
+                repo.Database.Transaction(() => { first.ResumeStopped(path, experiment, original); first.Pause(true); });
+                Assert(System.Threading.SpinWait.SpinUntil(() => first.Snapshot.Status == "paused" || !first.IsRunning, 10000),
+                    "Не дождались восстановления.");
+                Assert(first.IsRunning && first.Snapshot.Steps == 61 && first.Snapshot.BudgetEnd == 173, first.Snapshot.Error ?? "Потерян шаг или лимит.");
+                bool blocked = false;
+                try { first.ResumeStopped(path, experiment, original); } catch (InvalidOperationException) { blocked = true; }
+                Assert(blocked, "Повторный ввод в той же сессии запустил обучение.");
+                ResumeRejected(path, experiment, original, "уже продолжается");
+            }
+            finally { first.Stop(); first.Completion.GetAwaiter().GetResult(); }
+            Assert(first.Snapshot.Status == "stopped", first.Snapshot.Error ?? "Остановка не завершена.");
+            var child = repo.Runs(experiment).Single(r => (string)r["id"] == first.Snapshot.RunId);
+            Assert((string)child["parent_run_id"] == original && (string)child["parent_checkpoint_id"] == latest,
+                "Не выбрано последнее сохранение исходного запуска.");
+        }
+
+        var next = new TrainingSession();
+        next.ResumeStopped(path, experiment, first.Snapshot.RunId, "resume-test");
+        next.Completion.GetAwaiter().GetResult();
+        Assert(next.Snapshot.Status == "completed" && next.Snapshot.Steps == 173, next.Snapshot.Error ?? "Лимит должен быть абсолютным.");
+        using (var repo = new ExperimentRepository(path))
+        {
+            var runs = repo.Runs(experiment);
+            Assert(runs.Count == 3 && runs.Count(r => (string)r["status"] == "stopped") == 2, "История или число запусков изменились.");
+            var child = runs.Single(r => (string)r["id"] == next.Snapshot.RunId);
+            Assert((string)child["parent_run_id"] == first.Snapshot.RunId && Convert.ToInt32(child["seed"]) == 137 && (string)child["code_version"] == "resume-test",
+                "Не сохранились связь, seed или версия.");
+            var reference = repo.LoadCheckpoint(latest);
+            // Сессия подписана на эпизоды, поэтому эталон тоже должен учитывать их номера.
+            reference.EpisodeCompleted += _ => { };
+            while (reference.Steps < 173) reference.Step();
+            reference.Evaluate();
+            var result = repo.LoadCheckpoint((string)child["latest_checkpoint_id"]);
+            Assert(result.Checkpoint().SequenceEqual(reference.Checkpoint()), "Состояние после двух продолжений отличается от непрерывного обучения.");
+            ResumeRejected(path, experiment, next.Snapshot.RunId, "остановленный");
+        }
+    }
+    private static void ResumeRejected(string path, string experiment, string run, string expected)
+    {
+        var session = new TrainingSession();
+        session.ResumeStopped(path, experiment, run);
+        session.Completion.GetAwaiter().GetResult();
+        var state = session.Snapshot;
+        Assert(state.Status == "failed" && state.RunId == null && state.Error.Contains(expected) && !state.Error.Contains(path) && !state.Error.Contains("\n"),
+            "Ожидался безопасный отказ при попытке продолжения: " + expected);
+    }
+    private static void ResumeValidation()
+    {
+        string path = Path.Combine(root, "legacy-resume.db");
+        ResumeRejected(path, "missing", "unknown", "недоступна");
+        Assert(!File.Exists(path), "Вместо отсутствующей базы создана пустая.");
+        using (var repo = new ExperimentRepository(path))
+        {
+            var settings = Small();
+            string experiment = repo.CreateExperiment(settings), other = repo.CreateExperiment(settings);
+            string run = repo.StartRun(experiment, settings.Seed, "legacy");
+            var engine = new TrainingEngine(settings);
+            for (int i = 0; i < 42; i++) engine.Step();
+            ResumeRejected(path, experiment, run, "остановленный");
+            repo.Finish(run, "interrupted", 52);
+            ResumeRejected(path, experiment, run, "нет сохранений");
+            string checkpoint = repo.SaveCheckpoint(run, engine);
+            ResumeRejected(path, other, run, "выбранном эксперименте");
+            var session = new TrainingSession();
+            session.ResumeStopped(path, experiment, run);
+            session.Completion.GetAwaiter().GetResult();
+            Assert(session.Snapshot.Status == "completed" && session.Snapshot.Steps == settings.TotalSteps,
+                session.Snapshot.Error ?? "Без события budget нужен лимит из сохранения.");
+            repo.Event(run, "budget", "End step: 42");
+            ResumeRejected(path, experiment, run, "дополнительные шаги");
+            repo.Database.Execute("UPDATE events SET message=? WHERE run_id=? AND kind='budget'", "неверный лимит", run);
+            ResumeRejected(path, experiment, run, "лимит шагов");
+            repo.Database.Execute("UPDATE events SET message=? WHERE run_id=? AND kind='budget'", "End step: 90", run);
+            repo.Database.Execute("UPDATE checkpoints SET sha256=? WHERE id=?", "bad", checkpoint);
+            ResumeRejected(path, experiment, run, "целостность");
+            Assert(repo.Runs(experiment).Count == 2 && repo.Runs(other).Count == 0, "Ошибочный запрос создал запуск.");
+        }
     }
     private static void LiveDemonstration()
     {

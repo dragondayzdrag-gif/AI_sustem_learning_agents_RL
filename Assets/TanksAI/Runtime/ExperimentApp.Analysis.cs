@@ -116,6 +116,9 @@ namespace TanksAI.Runtime
         {
             switch (status)
             {
+                case "starting": return "Подготовка";
+                case "checkpoint": return "Сохранение";
+                case "evaluating": return "Оценка";
                 case "running": return "Идёт обучение";
                 case "completed": return "Завершён";
                 case "stopped": return "Остановлен";

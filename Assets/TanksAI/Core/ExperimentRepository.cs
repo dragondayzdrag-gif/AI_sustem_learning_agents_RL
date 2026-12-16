@@ -9,6 +9,12 @@ using System.Threading;
 
 namespace TanksAI.Core
 {
+    // Только фиксированные сообщения, которые можно показать в библиотеке экспериментов.
+    internal sealed class ResumeException : InvalidOperationException
+    {
+        internal ResumeException(string message) : base(message) { }
+    }
+
     public sealed partial class ExperimentRepository : IDisposable
     {
         public const int SchemaVersion = 1;
@@ -109,15 +115,61 @@ namespace TanksAI.Core
         { return Database.Query("SELECT e.id,e.name,e.created_utc,COUNT(r.id) AS runs FROM experiments e LEFT JOIN runs r ON r.experiment_id=e.id GROUP BY e.id ORDER BY e.created_utc DESC"); }
         public List<Dictionary<string, object>> Runs(string experimentId)
         {
-            return Database.Query("SELECT r.*, (SELECT AVG(return_value) FROM episodes p WHERE p.run_id=r.id AND phase='eval' AND step=(SELECT MAX(step) FROM episodes WHERE run_id=r.id AND phase='eval')) AS eval_return, " +
+            return Database.Query("SELECT r.*, d.training_device, (SELECT AVG(return_value) FROM episodes p WHERE p.run_id=r.id AND phase='eval' AND step=(SELECT MAX(step) FROM episodes WHERE run_id=r.id AND phase='eval')) AS eval_return, " +
                 "(SELECT id FROM checkpoints WHERE run_id=r.id ORDER BY step DESC,created_utc DESC,id DESC LIMIT 1) AS latest_checkpoint_id " +
-                "FROM runs r WHERE experiment_id=? ORDER BY started_utc DESC", experimentId);
+                "FROM runs r LEFT JOIN (SELECT run_id,MAX(message) AS training_device FROM events WHERE kind='training_device' GROUP BY run_id) d ON d.run_id=r.id " +
+                "WHERE r.experiment_id=? ORDER BY r.started_utc DESC", experimentId);
         }
         public string StartRun(string experiment, int seed, string codeVersion, string parentRun = null, string parentCheckpoint = null)
         {
             string id = Guid.NewGuid().ToString("N"), now = Utc;
             Database.Execute("INSERT INTO runs(id,experiment_id,seed,status,started_utc,heartbeat_utc,host,runtime,code_version,parent_run_id,parent_checkpoint_id) VALUES(?,?,?,'running',?,?,?,?,?,?,?)", id, experiment, seed, now, now, Environment.MachineName, Environment.Version.ToString(), codeVersion, parentRun, parentCheckpoint);
             Event(id, "started", parentRun == null ? "Новый запуск" : "Восстановление из checkpoint " + parentCheckpoint); return id;
+        }
+        private const string BudgetPrefix = "End step: ";
+        internal TrainingEngine RestoreStopped(string experiment, string run, out string checkpoint, out long budgetEnd)
+        {
+            var row = Database.Query(@"SELECT r.status,r.seed,r.steps,c.id,c.step FROM runs r
+                LEFT JOIN checkpoints c ON c.run_id=r.id WHERE r.id=? AND r.experiment_id=?
+                ORDER BY c.step DESC,c.created_utc DESC,c.id DESC LIMIT 1", run, experiment).FirstOrDefault();
+            if (row == null) throw new ResumeException("Запуск не найден в выбранном эксперименте.");
+            string status = row["status"] as string;
+            if (status != "stopped" && status != "interrupted")
+                throw new ResumeException("Продолжить можно только остановленный или прерванный запуск.");
+            checkpoint = row["id"] as string;
+            if (checkpoint == null) throw new ResumeException("У этого запуска нет сохранений для продолжения.");
+            long step = Convert.ToInt64(row["step"]);
+            if (step < 0 || (status == "stopped" && step != Convert.ToInt64(row["steps"])))
+                throw new ResumeException("Шаг остановки не совпадает с сохранением. Проверьте раздел «Сохранения».");
+
+            var message = Database.Scalar("SELECT message FROM events WHERE run_id=? AND kind='budget' ORDER BY utc DESC,id DESC LIMIT 1", run);
+            budgetEnd = 0;
+            if (message != null && (!(message is string text) || !text.StartsWith(BudgetPrefix, StringComparison.Ordinal) ||
+                !long.TryParse(text.Substring(BudgetPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out budgetEnd) ||
+                budgetEnd <= 0 || budgetEnd - step > 1000000000))
+                throw new ResumeException("Не удалось определить сохранённый лимит шагов. Проверьте раздел «Сохранения».");
+
+            var engine = LoadCheckpoint(checkpoint);
+            if (engine.Steps != step || engine.Settings.Seed != Convert.ToInt32(row["seed"]))
+                throw new ResumeException("Шаг или seed сохранения не соответствует запуску.");
+            // У старых запусков могло не быть события с индивидуальным лимитом.
+            if (message == null) budgetEnd = engine.Settings.TotalSteps;
+            if (budgetEnd <= step) throw new ResumeException("Лимит шагов исчерпан. Откройте «Сохранения» и задайте дополнительные шаги.");
+            return engine;
+        }
+        internal string StartTrainingRun(string experiment, int seed, string version, string parent, string checkpoint, long budgetEnd, bool resume, TrainingDevice device)
+        {
+            string id = null;
+            // Проверку и регистрацию выполняем под одной блокировкой записи, распаковку — до неё.
+            Database.Transaction(() =>
+            {
+                if (resume && Database.Scalar("SELECT 1 FROM runs WHERE parent_run_id=? AND status IN ('running','paused') LIMIT 1", parent) != null)
+                    throw new ResumeException("Этот запуск уже продолжается.");
+                id = StartRun(experiment, seed, version, parent, checkpoint);
+                Event(id, "budget", BudgetPrefix + budgetEnd.ToString(CultureInfo.InvariantCulture));
+                Event(id, "training_device", device.ToString());
+            });
+            return id;
         }
         public void Event(string runId, string kind, string message)
         { Database.Execute("INSERT INTO events VALUES(?,?,?,?,?)", Guid.NewGuid().ToString("N"), runId, Utc, kind, message); }

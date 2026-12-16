@@ -164,22 +164,24 @@ namespace TanksAI.Core
                 train.Apply(settings);
                 settings.Name = (proposal == null ? "Блейм · контроль · " : "Блейм · кандидат · ") + model.Name.Substring(0, Math.Min(model.Name.Length, 165));
                 long bytes = CheckResources(settings);
+                token.ThrowIfCancellationRequested();
+                using var engine = new TrainingEngine(settings);
+                engine.ActivateTrainingDevice(settings.Device);
                 string profile = repo.GetOrCreateExperiment(settings, out _);
                 string run = null;
                 repo.Database.Transaction(() => {
                     run = repo.StartRun(profile, seed, version);
+                    repo.Event(run, "training_device", settings.Device.ToString());
                     repo.Database.Execute(@"INSERT INTO blame_models(run_id,idea_id,seed,arm,train_map,train_seed,predicted_bytes,status)
                         VALUES(?,?,?,?,?,?,?,'В работе')", run, idea, seed, proposal == null ? "baseline" : "candidate", train.Name, train.Seed, bytes);
                 });
                 var watch = Stopwatch.StartNew();
-                TrainingEngine engine = null;
                 var pending = new List<EpisodeRecord>();
                 var measurement = new Measurement();
                 string status = "Завершено", runStatus = "completed", reason = "Достигнут бюджет шагов";
                 try
                 {
                     token.ThrowIfCancellationRequested();
-                    engine = new TrainingEngine(settings);
                     engine.EpisodeCompleted += pending.Add;
                     while (engine.Steps < budget.StepsPerArm)
                     {
@@ -217,12 +219,12 @@ namespace TanksAI.Core
                 catch (Exception e) { status = "Ошибка"; runStatus = "failed"; reason = e.Message; throw; }
                 finally
                 {
-                    if (engine != null && status != "Завершено")
+                    if (status != "Завершено")
                         repo.Flush(run, engine, pending, engine.Steps / Math.Max(.001, watch.Elapsed.TotalSeconds), "running");
                     repo.Database.Transaction(() => {
                         repo.Database.Execute("UPDATE blame_models SET status=?,reason=?,steps=?,updates=?,elapsed_ms=?,train_ms=? WHERE run_id=?",
-                            status, reason, engine?.Steps ?? 0, engine?.Online.Updates ?? 0, watch.ElapsedMilliseconds, measurement.TrainMs, run);
-                        repo.Finish(run, runStatus, engine?.Steps ?? 0, runStatus == "completed" ? null : reason);
+                            status, reason, engine.Steps, engine.Online.Updates, watch.ElapsedMilliseconds, measurement.TrainMs, run);
+                        repo.Finish(run, runStatus, engine.Steps, runStatus == "completed" ? null : reason);
                         repo.Database.Execute("UPDATE blame_sessions SET elapsed_ms=? WHERE id=?", timer.ElapsedMilliseconds, session);
                     });
                 }
@@ -271,6 +273,13 @@ namespace TanksAI.Core
                 long bytes = 2097152L + replay + weights * (settings.Noisy ? 192L : 112L)
                     + 16L * settings.EnvironmentCount * (settings.NStep + 2) * settings.ObservationSize
                     + Math.Min(settings.ReplayCapacity, budget.StepsPerArm) * (24L * settings.ObservationSize + 96);
+                if (settings.Device == TrainingDevice.GPU)
+                {
+                    // Данные минибатча, веса и промежуточные слои на хосте и в OpenCL.
+                    long outputs = settings.HiddenLayers.Sum() + settings.ActionCount + (settings.Dueling ? 1 : 0);
+                    // Берём максимум, поскольку программа может включить Double DQN в следующей фазе.
+                    bytes += 4L * (4 * weights + settings.BatchSize * (6L * settings.ObservationSize + 14 + 4 * outputs));
+                }
                 if (bytes > budget.MaxMemoryMiB * 1048576L)
                     throw new ArgumentException("Расчётная память модели " + Math.Ceiling(bytes / 1048576.0).ToString(CultureInfo.InvariantCulture) + " МиБ превышает бюджет.");
                 return bytes;

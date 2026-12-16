@@ -1,4 +1,4 @@
-param([string]$Dotnet, [switch]$Benchmark, [switch]$Learning)
+param([string]$Dotnet, [switch]$Benchmark, [switch]$Learning, [switch]$Gpu)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 if (-not $Dotnet) {
@@ -15,7 +15,8 @@ try {
     & $Dotnet restore Tests/TanksAI.Tests.csproj --configfile (Join-Path $projectRoot 'NuGet.Config')
     if ($LASTEXITCODE -ne 0) { throw "Restore failed: $LASTEXITCODE" }
     $arguments = @('run', '--no-restore', '--project', 'Tests/TanksAI.Tests.csproj', '--configuration', 'Release')
-    if ($Benchmark -or $Learning) { $arguments += '--' }
+    if ($Benchmark -or $Learning -or $Gpu) { $arguments += '--' }
+    if ($Gpu) { $arguments += '--gpu' }
     if ($Benchmark) { $arguments += '--benchmark' }
     if ($Learning) { $arguments += '--learning' }
     & $Dotnet @arguments

@@ -19,6 +19,7 @@ namespace TanksAI.Core
     public enum SensorKind { Coordinates, AngleDistance, Lidar, Grid }
     public enum ActionPolicy { EpsilonGreedy, Greedy, FixedRandom, LinearRandom, Softmax }
     public enum ActivationKind { Relu, LeakyRelu, Tanh }
+    public enum TrainingDevice { CPU, GPU }
     [Serializable]
     public sealed class WallSpec
     {
@@ -78,6 +79,7 @@ namespace TanksAI.Core
         [Setting("Нейросеть", "Double DQN", "Online выбирает действие, target оценивает его.")] public bool DoubleDqn = true;
         [Setting("Нейросеть", "NoisyNet", "Обучаемый факторизованный шум во всех линейных слоях, как в исходной Python-модели; при оценке отключён.")] public bool Noisy = false;
         [Setting("Нейросеть", "Начальная сигма шума", "Масштаб обучаемого шума NoisyNet.", 0.001, 2)] public float NoiseSigma = 0.5f;
+        [Setting("Обучение", "Устройство обучения", "CPU — процессор. GPU — расчёт минибатча DQN на видеокарте через OpenCL.")] public TrainingDevice Device = TrainingDevice.CPU;
         [Setting("Обучение", "Скорость обучения", "Шаг оптимизатора Adam.", 0.000001, 0.1)] public float LearningRate = 0.0003f;
         [Setting("Обучение", "Дисконтирование (gamma)", "Коэффициент будущих наград.", 0, 1)] public float Gamma = 0.99f;
         [Setting("Обучение", "Размер минибатча", "Число переходов в одном обновлении.", 1, 1024)] public int BatchSize = 64;

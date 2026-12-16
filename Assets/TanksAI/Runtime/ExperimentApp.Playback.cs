@@ -67,7 +67,7 @@ namespace TanksAI.Runtime
                     if (Button("Смотреть", GUILayout.Width(96), GUILayout.ExpandHeight(true))) { selectedCheckpoint = id; OpenPlayback(run, id); }
                     GUILayout.EndHorizontal();
                 }
-                GUI.enabled = !Busy && selectedCheckpoint != null;
+                GUI.enabled = !OperationBusy && selectedCheckpoint != null;
                 string continueLabel = Value(run, "code_version") == "lidar-rl-import-v1"
                     ? "Начать DQN с выбранных обученных весов"
                     : "Продолжить обучение из выбранного сохранения";

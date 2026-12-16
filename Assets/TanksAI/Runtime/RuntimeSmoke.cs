@@ -23,6 +23,12 @@ namespace TanksAI.Runtime
             output = SqliteDatabase.WritablePath(args[index + 1]); Directory.CreateDirectory(output);
             var ui = GetComponent<ExperimentApp>();
             yield return new WaitForSecondsRealtime(0.5f);
+            if (Array.IndexOf(args, "--smoke-resume") >= 0)
+            {
+                yield return CheckResume(ui, args[Array.IndexOf(args, "--db") + 1], Array.IndexOf(args, "--smoke-gpu") >= 0);
+                yield return Finish("Остановка, открытие базы и возобновление обучения");
+                yield break;
+            }
             if (Array.IndexOf(args, "--smoke-blame") >= 0)
             {
                 yield return CheckBlame(ui, args[Array.IndexOf(args, "--db") + 1]);
@@ -75,6 +81,59 @@ namespace TanksAI.Runtime
             ui.SmokePage(0); yield return Capture("06-experiments");
             ui.SmokePage(4); yield return Capture("07-storage");
             yield return Finish("Интерфейс, обучение, оценка и контрольная точка");
+        }
+        private IEnumerator CheckResume(ExperimentApp ui, string database, bool useGpu)
+        {
+            using (var repo = new ExperimentRepository(database))
+            {
+                if (repo.Experiments().Count != 0) { Debug.LogError("Для проверки нужна пустая тестовая база."); yield break; }
+                ui.SmokeConfigure(new ExperimentSettings
+                {
+                    Name = "Обучение на арене", Sensor = SensorKind.Lidar, HiddenLayers = new[] { 16, 16 },
+                    ReplayCapacity = 512, WarmupSteps = 32, BatchSize = 16, EnvironmentCount = 1,
+                    EpisodeSteps = 40, TotalSteps = 2400, EvaluationInterval = 0, EvaluationEpisodes = 2
+                });
+                ui.SmokeCreateAndStart();
+                var original = ui.SmokeSession;
+                float deadline = Time.realtimeSinceStartup + 30;
+                while (original.Snapshot.Steps == 0 && original.IsRunning && Time.realtimeSinceStartup < deadline) yield return null;
+                original.Stop();
+                while (original.IsRunning && Time.realtimeSinceStartup < deadline) yield return null;
+                if (original.Snapshot.Status != "stopped") { Debug.LogError("Не удалось остановить обучение."); yield break; }
+                yield return Capture("01-stopped-arena");
+                string run = original.Snapshot.RunId, experiment = repo.RunExperiment(run);
+                ui.OpenDatabase(database);
+                ui.SmokePage(0);
+                ui.SmokeChatSelectExperiment(experiment);
+                var target = useGpu ? TrainingDevice.GPU : TrainingDevice.CPU;
+                if (ui.SmokeDevice != TrainingDevice.CPU) Debug.LogError("Нарушена настройка CPU по умолчанию.");
+                ui.SmokeDevice = target;
+                yield return Capture("02-stopped-library");
+                ui.SmokeResumeRun(run);
+                var resumed = ui.SmokeSession;
+                bool blocked = false;
+                try { ui.SmokeResumeRun(run); } catch (InvalidOperationException) { blocked = true; }
+                if (!blocked) Debug.LogError("Повторное нажатие создало второй запуск.");
+                deadline = Time.realtimeSinceStartup + 90;
+                while (resumed.IsRunning && Time.realtimeSinceStartup < deadline) yield return null;
+                if (resumed.IsRunning) { resumed.Stop(); Debug.LogError("Продолжение превысило время проверки."); yield break; }
+                yield return null;
+                if (resumed.Snapshot.Device != target || resumed.Snapshot.Updates <= original.Snapshot.Updates)
+                    Debug.LogError("Нет обновлений сети на выбранном устройстве.");
+                Debug.Log($"TANKSAI_RESUME {original.Snapshot.Steps} -> {resumed.Snapshot.Steps}, {resumed.Snapshot.Updates} обновлений, {resumed.Snapshot.DeviceName}");
+                yield return Capture("03-resumed-arena");
+                var history = repo.Runs(experiment);
+                var child = history.SingleOrDefault(r => Equals(r["id"], resumed.Snapshot.RunId));
+                if (resumed.Snapshot.Status != "completed" || resumed.Snapshot.Steps != 2400 || history.Count != 2 ||
+                    child == null || !Equals(child["training_device"], target.ToString()) || !Equals(child["parent_run_id"], run) || !Equals(child["parent_checkpoint_id"], repo.Checkpoints(run)[0]["id"]) ||
+                    !history.Any(r => Equals(r["id"], run) && Equals(r["status"], "stopped")))
+                    Debug.LogError(resumed.Snapshot.Error ?? "Неверные итоговые шаги или история продолжения.");
+                ui.OpenDatabase(database);
+                ui.SmokePage(0);
+                ui.SmokeChatSelectExperiment(experiment);
+                if (ui.SmokeDevice != target) Debug.LogError("Потерян выбор устройства последнего запуска.");
+                yield return Capture("04-resumed-history");
+            }
         }
         private IEnumerator CheckComparison(ExperimentApp ui, string[] ids)
         {

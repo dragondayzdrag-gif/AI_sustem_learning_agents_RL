@@ -12,14 +12,14 @@ internal static class BlameCampaignTests
         if (!success) throw new Exception(message);
     }
 
-    public static void Run(string root)
+    public static void Run(string root, TrainingDevice device = TrainingDevice.CPU)
     {
         string path = Path.Combine(root, "blame-series.db");
         string experiment;
         var settings = new ExperimentSettings {
             TotalSteps = 80, WarmupSteps = 8, BatchSize = 4, ReplayCapacity = 64,
             HiddenLayers = new[] { 8 }, EnvironmentCount = 1, EpisodeSteps = 12,
-            Shooting = false, Sensor = SensorKind.Coordinates
+            Shooting = false, Sensor = SensorKind.Coordinates, Device = device
         };
         var budget = new BlameBudget {
             StepsPerArm = 80, SeedCount = 2, EvalEpisodes = 2, EvalHorizon = 10,
@@ -33,6 +33,8 @@ internal static class BlameCampaignTests
         using (var repo = new ExperimentRepository(path))
         {
             var sessions = repo.BlameSessions(experiment);
+            Check(Convert.ToInt32(repo.Database.Scalar("SELECT COUNT(*) FROM events WHERE kind='training_device' AND message=?", device.ToString())) == 4,
+                "Выбранное устройство не применено ко всем четырём запускам серии.");
             Check(sessions.Count == 3, "После открытия базы потеряна история серий.");
             var result = sessions.Single(s => (string)s["id"] == completed);
             Check((string)result["status"] == "Завершено" && Convert.ToInt32(result["agent_calls"]) == 0
