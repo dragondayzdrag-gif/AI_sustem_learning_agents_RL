@@ -1,0 +1,1 @@
+{"id":"R027","metrics":[{"step":5057,"loss":0.0034271574,"tdError":0.23249352,"epsilon":0.0,"replay":5055,"updates":1015,"stepsPerSecond":2782.2681},{"step":5776,"loss":0.0030559686,"tdError":0.22289388,"epsilon":0.0,"replay":5774,"updates":1195,"stepsPerSecond":0.0}],"train":[],"eval":[],"windows":null}

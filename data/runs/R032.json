@@ -1,0 +1,1 @@
+{"id":"R032","metrics":[],"train":[],"eval":[{"step":1572864,"episodes":30,"meanScore":8.9,"meanReturn":-4.9390436,"successRate":0.96666667}],"windows":null}
