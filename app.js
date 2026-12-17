@@ -46,6 +46,7 @@ function manualMode(manual) {
 }
 $('#drive').onclick = () => manualMode(true);
 $('#watch').onclick = () => manualMode(false);
+$('#return-video').onclick = () => manualMode(false);
 
 function values(items) {
   const list = el('dl', null, 'values');
@@ -59,7 +60,7 @@ function renderSummary() {
   strip.replaceChildren();
   for (const [value, label, route] of [
     [summary.experiments, 'экспериментов'], [summary.runs, 'запусков'],
-    [summary.evalEpisodes, 'эпизода оценки'], [index.manual.summary.experiments, 'ручных конфигураций', 'manual']
+    [summary.evalEpisodes, 'эпизода оценки'], [index.manual.summary.experiments, 'ручных конфигураций', 'collection']
   ]) {
     const link = el('a'); link.href = '#' + (route || 'experiments');
     link.append(el('strong', num(value)), el('span', label)); strip.append(link);
@@ -84,6 +85,57 @@ function bar(value, max) {
   fill.style.width = 100 * value / max + '%';
   track.append(fill); return track;
 }
+// Независимая проверка сохранения E130. Агрегаты и единицы сверяются в tools/DqnPlayback/verify.py.
+const policies = [
+  {label:'Максимум без шума', score:4.35, active:16, area:5.45},
+  {label:'Случайный ход', score:38.70, active:410, area:50.60},
+  {label:'ε-жадный · ε = 0,05', score:101.65, active:226, area:53.15},
+  {label:'NoisyNet · максимум', score:115.65, active:138, area:52.45},
+  {label:'Softmax · T = 0,001', score:410.70, active:404, area:74.45},
+  {label:'Softmax · T = 0,003', score:423.75, active:757, area:79.90},
+  {label:'NoisyNet + Softmax · T = 0,2', score:43.80, active:434, area:53.25},
+  {label:'NoisyNet + Softmax · T = 0,001', score:542.75, active:529, area:75.45},
+  {label:'NoisyNet + Softmax · T = 0,003', score:474.00, active:858, area:84.50}
+];
+const policyMetrics = {
+  score: {
+    unit:'Среднее число собранных целей за заезд',
+    reading:'Максимум среднего счёта при T = 0,001. В отдельных заездах с NoisyNet и Softmax результат варьировался от 9 до 1 008 целей.'
+  },
+  active: {
+    unit:'Доля отрезков по 500 ходов хотя бы с одним очком',
+    scale:1000,
+    reading:'При T = 0,003 сочетание NoisyNet и Softmax принесло очки в 858 отрезках из 1 000. Без шума таких отрезков было 757.'
+  },
+  area: {
+    unit:'Среднее число посещённых участков арены из 96',
+    scale:96,
+    reading:'Участок 100 × 100 учитываем один раз за заезд, когда в него попадает центр танка. Агент не получает этот показатель на вход.'
+  }
+};
+function renderPolicy(key) {
+  const metric = policyMetrics[key], chart = $('#policy-bars');
+  const best = Math.max(...policies.map(p => p[key]));
+  const decimals = new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  for (const button of document.querySelectorAll('.policy-tabs button')) {
+    button.setAttribute('aria-pressed',button.dataset.measure === key);
+  }
+  $('#policy-unit').textContent = metric.unit;
+  $('#policy-reading').textContent = metric.reading;
+  chart.replaceChildren();
+  for (const policy of policies) {
+    const row = el('div',null,'policy-row'), value = policy[key];
+    if (value === best) row.classList.add('best');
+    row.append(el('span',policy.label),bar(value,metric.scale || best),
+      el('strong',key === 'active' ? percent(value / metric.scale) : decimals.format(value)));
+    chart.append(row);
+  }
+}
+for (const button of document.querySelectorAll('.policy-tabs button')) {
+  button.onclick = () => renderPolicy(button.dataset.measure);
+}
+renderPolicy('score');
+
 function renderDuel(pair) {
   const results = el('div',null,'duel-results');
   const plural = new Intl.PluralRules('ru-RU');
@@ -359,12 +411,13 @@ function route() {
     else link.removeAttribute('aria-current');
   }
   for (const section of ['overview','experiments','constructor']) $('#'+section).hidden = page !== section;
-  if (page !== 'overview' || name === 'manual') { video.pause(); home.stop(); }
+  const anchor = name === 'manual' || name === 'collection';
+  if (page !== 'overview' || anchor) { video.pause(); home.stop(); }
   $('.transfer video').pause();
   document.title = (page === 'experiments' ? 'Эксперименты' : page === 'constructor' ? 'Конструктор' : 'Лаборатория') + ' · tanksAI';
   if (index && page === 'experiments') renderExperiment(id,runId);
-  if (index && name === 'manual') {
-    $('#manual').scrollIntoView();
+  if (index && anchor) {
+    $('#' + name).scrollIntoView();
   } else if (index && page === 'experiments' && id && matchMedia('(max-width:900px)').matches) {
     $('#experiment').scrollIntoView();
   } else window.scrollTo(0,0);

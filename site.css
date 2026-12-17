@@ -97,6 +97,30 @@ h4 {font-size:19px;letter-spacing:-.015em}
 .method,.transfer p {color:var(--soft);font-size:17px}
 .method {max-width:980px}
 .compare>.heading {margin-bottom:16px}
+.policy-study,.policy-note {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.3fr);gap:22px;margin-top:27px}
+.policy-guide,.policy-chart {padding:clamp(22px,2.4vw,36px);border-radius:16px}
+.policy-guide {color:white;background:var(--ink)}
+.policy-guide .kicker {color:var(--mint);margin-bottom:11px}
+.policy-guide p {color:#ced9e4;font-size:15px;margin-top:17px}
+.policy-guide strong {color:white}
+.policy-chart {border:1px solid var(--line);background:white}
+.policy-chart figcaption {font-size:clamp(20px,1.8vw,25px);font-weight:700;letter-spacing:-.03em;line-height:1.2}
+.policy-tabs {display:flex;gap:4px;padding:4px;margin-block:17px;border-radius:9px;background:#edf2f0}
+.policy-tabs button {flex:1;min-height:38px;border-radius:6px;color:#405159;font-size:14px;font-weight:650}
+.policy-tabs button:hover {color:var(--sea);background:#dcece7}
+.policy-tabs button[aria-pressed=true] {color:white;background:var(--sea)}
+#policy-unit,#policy-reading {font-size:14px;color:var(--soft)}
+#policy-bars {margin-block:12px}
+.policy-row {display:grid;grid-template-columns:224px 1fr 59px;gap:12px;align-items:center;font-size:14px;min-height:35px}
+.policy-row strong {text-align:right}
+.policy-row.best {color:var(--sea);font-weight:650}
+.policy-row .track i {background:#667e94}
+.policy-row.best .track i {background:var(--sea)}
+#policy-reading {border-top:1px solid var(--line);padding-top:14px;color:var(--ink)}
+.policy-note {grid-template-columns:1fr 1fr;gap:5%;margin:36px 0 16px}
+.policy-note h3 {font-size:clamp(21px,1.8vw,25px)}
+.policy-note p {margin-top:11px;color:var(--soft)}
+#collection {border-top:1px solid var(--line)}
 .comparisons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:30px}
 .comparisons article {display:flex;flex-direction:column;min-width:0;padding:clamp(23px,2.4vw,36px);border-radius:16px}
 .comparisons h3 {margin-top:12px;font-size:clamp(24px,2vw,30px)}
@@ -234,6 +258,9 @@ summary {cursor:pointer;padding:15px 0;font-weight:650}
 .legend span+span::before {background:#ff4936}
 @media(min-width:1450px){.hero-grid {gap:4%;grid-template-columns:.865fr 1.2fr}}
 @media(max-width:1150px){
+  .policy-row {grid-template-columns:200px 1fr 53px;gap:8px;font-size:13px}
+  .policy-study {grid-template-columns:minmax(0,1fr) minmax(0,1.33fr);gap:14px}
+  .policy-guide p {font-size:14px;margin-top:13px}
   .profile {padding-inline:13px;gap:10px}
   .duel-results a {padding:12px 10px}
   .period {grid-template-columns:96px 34px 1fr 36px;column-gap:8px}
@@ -248,6 +275,9 @@ summary {cursor:pointer;padding:15px 0;font-weight:650}
   .builder {grid-template-columns:1.25fr 1fr}
 }
 @media(max-width:900px){
+  .policy-study {grid-template-columns:1fr}
+  .policy-guide p {font-size:15px}
+  .policy-row {font-size:14px;grid-template-columns:224px 1fr 59px}
   .wrap {width:92%}
   .top {gap:18px;min-height:70px}
   .demo {display:none}
@@ -283,6 +313,15 @@ summary {cursor:pointer;padding:15px 0;font-weight:650}
   .profile>:last-child {grid-row:1;grid-column:3}
 }
 @media(max-width:620px){
+  .policy-study {margin-top:20px}
+  .policy-guide,.policy-chart {padding:18px}
+  .policy-note {grid-template-columns:1fr;gap:23px;margin-top:26px}
+  .policy-note p {font-size:15px}
+  .policy-tabs button {font-size:13px;min-height:40px}
+  .policy-tabs button:nth-child(2) {flex:1.5}
+  .policy-row {grid-template-columns:1fr auto;gap:6px 9px;margin-bottom:13px;font-size:13px}
+  .policy-row .track {grid-row:2;grid-column:1/-1;height:8px}
+  .policy-guide .kicker {letter-spacing:1px;font-size:11px}
   .wrap {width:calc(100% - 34px)}
   .top {display:grid;grid-template-columns:1fr auto;padding-top:15px;gap:9px}
   .brand {font-size:23px}
