@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b2c">
-  <meta name="description" content="Интерактивная лаборатория tanksAI. Управляйте агентом, изучайте результаты экспериментов и собирайте собственные конфигурации DQN.">
+  <meta name="description" content="Как обученный танк ищет цели. Сравните девять способов выбора хода для одной сети DQN, попробуйте управление и изучите архив экспериментов tanksAI.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'">
   <title>tanksAI · Лаборатория обучения с подкреплением</title>
   <link rel="icon" href="media/mark.svg" type="image/svg+xml">
@@ -39,11 +39,11 @@
         <div class="wrap hero-grid">
           <div class="intro">
             <div class="kicker"><i></i>Обучение с подкреплением</div>
-            <h1>Как танк учится<br><em>собирать цели</em></h1>
-            <p>Посмотрите на арену глазами агента, возьмите управление и сравните 20 ручных конфигураций DQN.</p>
+            <h1>Как танк ищет<br><em>новые цели</em></h1>
+            <p>Коснулся зелёного квадрата — получил очко. Цель появляется в другом месте. Что поможет танку продолжать поиск, если он снова и снова выбирает один путь?</p>
             <div class="actions">
-              <a class="btn primary" href="#constructor">Создать эксперимент <svg><use href="#arrow"/></svg></a>
-              <a class="text-link" href="#manual"><svg><use href="#bars"/></svg>Результаты</a>
+              <a class="btn primary" href="#manual">Сравнить 9 режимов <svg><use href="#arrow"/></svg></a>
+              <a class="text-link" href="#constructor">Конструктор</a>
             </div>
           </div>
           <div class="theatre">
@@ -52,7 +52,7 @@
               <button id="drive" aria-pressed="false"><svg><use href="#pad"/></svg>Управлять танком</button>
             </div>
             <div id="movie" class="movie">
-              <video id="arena-video" src="media/arena.mp4" poster="media/arena.jpg" preload="metadata" playsinline aria-label="E130, агент DQN с 20 лучами лидара собирает 18 целей"></video>
+              <video id="arena-video" src="media/arena.mp4" poster="media/arena.jpg" preload="metadata" playsinline aria-label="E130, старт 40008. NoisyNet и Softmax при температуре 0,003. Танк собирает 12 целей за первые 500 ходов."></video>
               <div class="playbar">
                 <button id="toggle-video" aria-label="Воспроизвести запись"><svg><use href="#play"/></svg></button>
                 <span id="elapsed">0:00</span>
@@ -60,7 +60,7 @@
                 <span id="duration">–:––</span>
                 <button id="fullscreen" aria-label="На весь экран"><svg><use href="#expand"/></svg></button>
               </div>
-              <p class="movie-caption"><a href="#experiments/E130/R130">E130 ↗</a> · 20 лучей · 18 целей к шагу 331 · лучший из пяти стартов</p>
+              <p class="movie-caption"><a href="#experiments/E130/R130">E130 ↗</a> · NoisyNet + Softmax · T = 0,003 · 12 целей за первые 500 ходов</p>
             </div>
             <div class="manual" id="player" hidden></div>
           </div>
@@ -69,17 +69,66 @@
       <div class="wrap stat-strip" id="totals" aria-label="Состав исследования" aria-live="polite"></div>
       <section class="wrap compare" id="manual" aria-labelledby="manual-title">
         <div class="heading">
-          <div><div class="kicker">E129–E148 · DQN</div><h2 id="manual-title">20 ручных конфигураций</h2></div>
+          <div><div class="kicker">E130 · после 4,6 млн шагов обучения</div><h2 id="manual-title">Одна сеть, девять способов выбрать ход</h2></div>
+          <a class="text-link" href="#experiments/E130/R130">Карточка E130 <svg><use href="#arrow"/></svg></a>
+        </div>
+        <p class="method">Танк видит препятствия и цели с помощью 20 лучей лидара. Сеть DQN получает 48 чисел и оценивает четыре направления движения. Мы зафиксировали обученные веса и меняли только способ выбора хода.</p>
+        <div class="policy-study">
+          <article class="policy-guide">
+            <div class="kicker">От наблюдения к действию</div>
+            <h3>Как танк выбирает путь</h3>
+            <p><strong>Double DQN.</strong> При расчёте цели обучения основная сеть выбирает следующий ход, а вторая сеть оценивает его. Так снижается риск завысить ожидаемую награду.</p>
+            <p><strong>Dueling.</strong> Одна часть сети оценивает ценность ситуации, другая — преимущество каждого направления. Вместе они дают оценку каждого хода.</p>
+            <p><strong>ε-жадный выбор без шума.</strong> При ε = 0,05 танк с вероятностью 5 % выбирает случайное направление. В остальных случаях берёт ход с максимальной оценкой.</p>
+            <p><strong>Softmax без шума.</strong> Чем выше оценка, тем вероятнее ход. Чем ниже температура T, тем чаще танк выбирает ход с максимальной оценкой.</p>
+            <p><strong>NoisyNet.</strong> При обучении E130 к весам и смещениям сети на каждом ходу добавлялся шум. Танк выбирал максимум. После обучения мы применили Softmax к оценкам с шумом.</p>
+            <p><strong>С чего начался поиск.</strong> В ранних опытах без шума, Double DQN и Dueling за 150 контрольных заездов <a href="#experiments/E055/R055">ε-жадная стратегия</a> дала 202 цели, <a href="#experiments/E062/R063">Softmax</a> — 199. Условия отличались от E130.</p>
+          </article>
+          <figure class="policy-chart" aria-labelledby="policy-title">
+            <figcaption id="policy-title">20 общих стартов по 25&nbsp;000 ходов</figcaption>
+            <div class="policy-tabs" role="group" aria-label="Показатель для сравнения режимов">
+              <button type="button" aria-pressed="true" data-measure="score">Счёт</button>
+              <button type="button" aria-pressed="false" data-measure="active">Регулярность</button>
+              <button type="button" aria-pressed="false" data-measure="area">Охват</button>
+            </div>
+            <div aria-live="polite">
+              <p id="policy-unit"></p>
+              <div id="policy-bars"></div>
+              <p id="policy-reading"></p>
+            </div>
+          </figure>
+        </div>
+        <div class="policy-note">
+          <div><h3>Как подбирали температуру</h3>
+            <p>На пяти стартах сравнили девять температур для трёх сохранений. У E130 после 4,6 млн шагов при T = 0,001 даже худший заезд принёс 615 очков. Для итоговой проверки взяли другие старты, с 40001 по 40020.</p>
+          </div>
+          <div><h3>Больше очков или ровнее поиск?</h3>
+            <p>В сочетании с NoisyNet при T = 0,001 средний счёт достиг 542,75, а очки были в 52,9 % отрезков. При T = 0,003 счёт составил 474, зато в 85,8 % отрезков танк собирал хотя бы одну цель.</p>
+          </div>
+        </div>
+        <p class="small">Один отрезок длится 500 ходов. На каждый режим приходится 1 000 таких отрезков за 20 заездов. Сеть обучали один раз. Для каждого режима и старта выполнен один заезд.</p>
+        <div class="transfer">
+          <video src="media/transfer.mp4" controls preload="none" poster="media/transfer.jpg" playsinline aria-label="E130, старт 40012. NoisyNet и Softmax при температуре 0,001. За последние 500 ходов счёт вырос с 982 до 1 008."></video>
+          <div><div class="kicker">E130 · NoisyNet + Softmax</div><h3>26 целей на финише</h3>
+            <p>На старте 40012 при T = 0,001 танк за последние 500 ходов увеличил счёт с 982 до 1 008. Это лучший из 20 заездов в этом режиме.</p>
+            <p>В начале страницы показан старт 40008 при T = 0,003. За весь заезд танк собрал 510 целей и набрал очки в каждом из 50 отрезков.</p>
+            <a class="text-link" id="return-video" href="#overview">К первому заезду <svg><use href="#arrow"/></svg></a>
+          </div>
+        </div>
+      </section>
+      <section class="wrap compare" id="collection" aria-labelledby="collection-title">
+        <div class="heading">
+          <div><div class="kicker">Архив обучения · E129–E148</div><h2 id="collection-title">20 ручных конфигураций</h2></div>
           <a class="text-link" href="#experiments">Весь архив <svg><use href="#arrow"/></svg></a>
         </div>
-        <p class="method">Во всех запусках DQN использует Double, Dueling, Noisy, приоритетную память PER и возврат за три шага (n = 3). Обучение идёт с одним seed 42. Каждые 10 000 шагов агент проходит те же пять стартов с seed 10001–10005.</p>
+        <p class="method">Во всех запусках использовали Double DQN, Dueling, NoisyNet, приоритетную память PER и возврат за три шага (n = 3). Обучение начинали с seed 42. Каждые 10 000 шагов танк проходил пять стартов 10001–10005, выбирая максимум без шума.</p>
         <div class="comparisons">
           <article class="matchup">
             <div class="kicker">E129 и E130 · 20 лучей лидара</div>
             <h3>Кто впереди за 400 тысяч шагов?</h3>
-            <p>Меняется только размер скрытых слоёв. Каждый отрезок охватывает 100 тысяч шагов и 50 эпизодов оценки.</p>
+            <p>Менялся только размер скрытых слоёв. При оценке E129 использует 91 397 весов и смещений, E130 — 5 381. Каждый отрезок охватывает 100 тысяч шагов и 50 эпизодов оценки.</p>
             <div id="duel"></div>
-            <p>E130 выигрывает третий отрезок. На остальных трёх и по сумме за всю дистанцию впереди E129.</p>
+            <p>За 400 тысяч шагов больше целей собрала E129. Компактная E130 прошла эту дистанцию в 11,8 раза быстрее — за 28 минут вместо 5 часов 31 минуты. К пятому часу её средний счёт за последние 50 проверочных заездов был выше на 51 % (3,54 против 2,34).</p>
           </article>
           <article class="progress">
             <div class="kicker">Начало и конец обучения</div>
@@ -99,20 +148,12 @@
         <p class="method" id="collection-info"></p>
         <div id="profiles"></div>
         <p class="small" id="collection-note"></p>
-        <div class="transfer">
-          <video src="media/transfer.mp4" controls preload="none" poster="media/transfer.jpg" playsinline aria-label="E134, агент DQN с 40 лучами лидара собирает 14 целей"></video>
-          <div><div class="kicker">E134 · 40 лучей лидара</div><h3>14 целей к шагу 143</h3>
-            <p>Здесь показаны первые 168 шагов E134. Сохранение на 3 250 000 шагов, старт 10005. Вверху страницы — 350 шагов E130, сохранение на 4 700 000 шагов, старт 10003.</p>
-            <p>Для каждого сохранения выбран лучший из пяти заездов. Итоговый счёт за весь заезд составил 14 и 18 целей соответственно. Скорость воспроизведения разная.</p>
-            <a class="text-link" href="#experiments/E134/R134">Графики E134 <svg><use href="#arrow"/></svg></a>
-          </div>
-        </div>
       </section>
     </div>
     <section id="experiments" class="wrap page" hidden>
       <div class="heading">
         <div><div class="kicker" id="snapshot-date">Данные лаборатории</div><h1>Эксперименты</h1></div>
-        <a class="text-link" href="#manual">20 ручных конфигураций <svg><use href="#arrow"/></svg></a>
+        <a class="text-link" href="#manual">Сравнение режимов E130 <svg><use href="#arrow"/></svg></a>
       </div>
       <div class="library">
         <aside class="catalog">

@@ -11,7 +11,8 @@
 - [Каталог экспериментов и результаты](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#experiments)
 - [Конструктор](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#constructor). Форма сохраняет черновики в браузере без HTTP-запроса. Обучение отключено.
 - [Показатели и настройки всех опытов](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/data/index.json). Браузер загружает индекс и отдельные JSON по GET без авторизации.
-- [Ручные эксперименты DQN с E129 по E148](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#manual). Сравнение на равной дистанции, прогресс и переходы к графикам.
+- [Девять режимов поиска целей в E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#manual). Средний счёт, регулярность поиска и охват арены после обучения.
+- [Ручные эксперименты DQN с E129 по E148](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#collection). Сравнение на равной дистанции, прогресс и переходы к графикам.
 
 <details><summary>Прямые ссылки на параметры, запуски и графики</summary>
 
@@ -179,10 +180,10 @@
 - [Конструктор](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/builder.js)
 - [Управление на арене](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/arena.js)
 - [Знак проекта](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/mark.svg)
-- [Заезд DQN в E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.mp4)
-- [Обложка E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.jpg)
-- [Заезд DQN в E134](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.mp4)
-- [Обложка E134](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.jpg)
+- [E130, старт 40008, первые 500 ходов](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.mp4)
+- [Начало заезда 40008](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.jpg)
+- [E130, старт 40012, последние 500 ходов](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.mp4)
+- [Финиш заезда 40012](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.jpg)
 - [Спрайт 1](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_1.png)
 - [Спрайт 2](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_2.png)
 - [Спрайт 3](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_3.png)

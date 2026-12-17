@@ -2,7 +2,7 @@
 
 [Разбор 11 длительных запусков DQN](#эффективность-обучения-dqn) · [Графики и настройки компактной сети E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#experiments/E130/R130)
 
-[**Открыть tanksAI в браузере**](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/) · [Последний запуск](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#experiments/E148/R147) · [20 ручных конфигураций DQN](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#manual)
+[**Открыть tanksAI в браузере**](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/) · [Последний запуск](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#experiments/E148/R147) · [9 режимов поиска](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#manual) · [20 ручных конфигураций DQN](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#collection)
 
 Управляйте агентом с клавиатуры или сенсорного экрана. В конструкторе можно взять за основу сохранённый эксперимент, изменить настройки и сохранить черновик на устройстве. Пробная арена использует фиксированную карту. Демоверсия не запускает обучение и не передаёт черновики на сервер. Постоянные данные доступны в разделе [адресов](#адреса-демоверсии-tanksai).
 
@@ -209,11 +209,13 @@ dotnet TanksAI.Worker.dll --train --db /data/experiments.db --experiment <id> --
 
 Сайт показывает снимок базы на 16 декабря 2026 года. В нём 148 экспериментов, 147 запусков и 76 402 эпизода. У девяти конфигураций пока нет запусков. На графиках сохранены края и локальные экстремумы рядов. Итоговые показатели рассчитаны до прореживания. Даты в интерфейсе показаны по Москве.
 
-На главной странице собраны последние 20 ручных конфигураций DQN на дату снимка, с E129 по E148. Все используют Double DQN, Dueling, NoisyNet, приоритетный выбор опыта и возврат за три шага. У 12 конфигураций есть полные проверки. Каждая включает пять заездов на повторяемых стартах 10001–10005. Краткие и неполные записи доступны в полном каталоге.
+В архиве собраны последние 20 ручных конфигураций DQN на дату снимка, с E129 по E148. Все используют Double DQN, Dueling, NoisyNet, приоритетный выбор опыта и возврат за три шага. У 12 конфигураций есть полные проверки. Каждая включает пять заездов на повторяемых стартах 10001–10005. Краткие и неполные записи доступны в полном каталоге.
 
 На общей дистанции в 400 тысяч шагов обучения E129 набрал 324 цели за 200 проверочных заездов, E130 — 271. Внутри запуска E130 средний результат вырос с 1,840 до 4,468 при сравнении первых и последних 500 заездов. У E134 он вырос с 1,154 до 1,330, у E148 остался на уровне 0,834. Длительность и условия различаются. Результат одной конфигурации не доказывает превосходства конкретного датчика или размера сети.
 
-Обе записи показывают воспроизведение сохранённых состояний ядра C#. В E130 выбраны шаг обучения 4 700 000 и старт 10003, в E134 — 3 250 000 и старт 10005. Записи показывают лучший из пяти стартов каждого сохранения. Темпы показа различаются.
+На главной странице сравниваются девять способов выбора хода для одного сохранения E130 после 4,6 млн шагов. В обучении использовались Double DQN, Dueling и NoisyNet. При воспроизведении на 20 общих стартах с фиксированными весами сочетание NoisyNet и Softmax при температуре 0,003 дало в среднем 474 очка и 85,8 % отрезков с целями. При 0,001 средний счёт выше (542,75), а доля результативных отрезков ниже (52,9 %). [Методика проверки](tools/DqnPlayback/README.md) отделяет эти заезды от исходного журнала обучения.
+
+Обе записи показывают E130 без пропусков в темпе 26 ходов в секунду. На старте 40008 при температуре 0,003 показаны первые 500 ходов и 12 собранных целей. На старте 40012 при температуре 0,001 показаны последние 500 ходов, за которые счёт вырос с 982 до 1 008.
 
 Закройте процессы, которые пишут в исходную базу. Для выгрузки нужны Python 3.10 или новее и локальная база. Номера подборки зафиксированы для этого доклада. При замене выборки сверяйте настройки, номера запусков и видео с данными, затем обновите условия выборки и проверки в экспорте и интерфейсе. Выполните в корне проекта следующие команды.
 
@@ -238,7 +240,8 @@ python -m http.server 8080 --bind 127.0.0.1 --directory web
 - [Каталог экспериментов и результаты](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#experiments)
 - [Конструктор](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#constructor). Форма сохраняет черновики в браузере без HTTP-запроса. Обучение отключено.
 - [Показатели и настройки всех опытов](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/data/index.json). Браузер загружает индекс и отдельные JSON по GET без авторизации.
-- [Ручные эксперименты DQN с E129 по E148](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#manual). Сравнение на равной дистанции, прогресс и переходы к графикам.
+- [Девять режимов поиска целей в E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#manual). Средний счёт, регулярность поиска и охват арены после обучения.
+- [Ручные эксперименты DQN с E129 по E148](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/#collection). Сравнение на равной дистанции, прогресс и переходы к графикам.
 
 <details><summary>Прямые ссылки на параметры, запуски и графики</summary>
 
@@ -406,10 +409,10 @@ python -m http.server 8080 --bind 127.0.0.1 --directory web
 - [Конструктор](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/builder.js)
 - [Управление на арене](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/arena.js)
 - [Знак проекта](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/mark.svg)
-- [Заезд DQN в E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.mp4)
-- [Обложка E130](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.jpg)
-- [Заезд DQN в E134](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.mp4)
-- [Обложка E134](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.jpg)
+- [E130, старт 40008, первые 500 ходов](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.mp4)
+- [Начало заезда 40008](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/arena.jpg)
+- [E130, старт 40012, последние 500 ходов](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.mp4)
+- [Финиш заезда 40012](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/transfer.jpg)
 - [Спрайт 1](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_1.png)
 - [Спрайт 2](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_2.png)
 - [Спрайт 3](https://dragondayzdrag-gif.github.io/AI_sustem_learning_agents_RL/media/tank_3.png)
