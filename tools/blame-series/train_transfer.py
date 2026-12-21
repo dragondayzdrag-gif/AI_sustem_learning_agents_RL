@@ -21,7 +21,34 @@ def design(number):
                     maps=[[i // 2, 13122001 + i] for i in range(6)], policySeed=220013,
                     modes=["normalized:0.65", "normalized:1.15", "uniform", "greedy"],
                     pair=["wide/normalized:0.65", "compact/normalized:0.65"])
+    if number == 14:
+        # Прямой результат GenerateWallLayout(GetWallLayoutSeed(seed + 7919, 0))
+        # у исходного профиля с четырьмя стенами и WallLayoutSeed = 220014.
+        xy = {
+            "341": [[349, 69], [139, 184], [283, 179], [213, 62]],
+            "342": [[268, 146], [47, 124], [395, 179], [91, 210]],
+            "343": [[325, 64], [69, 188], [394, 144], [88, 123]],
+            "344": [[84, 78], [162, 204], [318, 132], [244, 47]],
+            "345": [[45, 191], [61, 95], [178, 167], [332, 81]],
+            "346": [[234, 87], [180, 234], [73, 164], [265, 177]],
+        }
+        return dict(groups=["single", "varied", "original"], steps=81920, trainingSeeds=list(range(341, 347)),
+                    profiles=dict(single={}, varied={"RandomizeWalls": True}, original={}), frozenXY={"single": xy},
+                    defaults=dict(EpsilonDecaySteps=65536, WallLayoutSeed=220014, RandomizeWalls=False),
+                    starts=[814201, 814223, 814247], maps=[[i // 2, 14122001 + i] for i in range(6)],
+                    policySeed=220014, modes=["normalized:1.15", "normalized:1.8", "uniform", "greedy"],
+                    pair=["single/normalized:1.15", "varied/normalized:1.15"])
     raise ValueError("Нет заранее зафиксированного дизайна")
+
+
+def make_profile(base, cfg, group, seed, name):
+    settings = {**base, **cfg["defaults"], **cfg["profiles"][group], "Seed": seed, "Name": name}
+    if group in cfg.get("frozenXY", {}):
+        coords = cfg["frozenXY"][group][str(seed)]
+        check(not settings["RandomizeWalls"], "Фиксированная карта не должна меняться")
+        settings["Walls"] = [dict(wall, X=x, Y=y)
+                             for wall, (x, y) in zip(settings["Walls"], coords, strict=True)]
+    return settings
 
 
 def prepare(number, dll):
@@ -49,8 +76,7 @@ def prepare(number, dll):
         for seed in cfg["trainingSeeds"]:
             model = f"{group}-seed{seed}"
             path = folder / "profiles" / (model + ".json")
-            settings = {**base, **cfg["defaults"], **cfg["profiles"][group], "Seed": seed,
-                        "Name": f"Эра Блейма {number:03} · {model}"}
+            settings = make_profile(base, cfg, group, seed, f"Эра Блейма {number:03} · {model}")
             save(path, settings)
             hashes[model] = digest(path)
     existing = reg / "design.json"

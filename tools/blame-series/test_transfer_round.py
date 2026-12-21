@@ -112,6 +112,40 @@ class TransferTest(unittest.TestCase):
                 r["tailCaptures"] = 1
         self.assertFalse(summarize(rows, cfg)["criterionMet"])
 
+    def test_fixed_walls_are_seed_specific_and_do_not_mutate_source(self):
+        from train_transfer import design, make_profile
+        cfg = design(14)
+        base = dict(Walls=[dict(X=0, Y=0, Width=i, Height=7) for i in range(1, 5)])
+        before = copy.deepcopy(base)
+        fixed = make_profile(base, cfg, "single", 341, "fixed")
+        self.assertEqual(fixed["Walls"][0], dict(X=349, Y=69, Width=1, Height=7))
+        self.assertFalse(fixed["RandomizeWalls"])
+        self.assertTrue(make_profile(base, cfg, "varied", 341, "v")["RandomizeWalls"])
+        self.assertEqual(make_profile(base, cfg, "original", 342, "o")["Walls"], before["Walls"])
+        self.assertEqual(before, base)
+        with self.assertRaises(ValueError):
+            make_profile({"Walls": []}, cfg, "single", 341, "short")
+
+    def test_diversity_requires_hard_map_improvement(self):
+        seeds = list(range(341, 347))
+        cfg = dict(round=14, trainingSeeds=seeds, groups=["a", "b"], pair=["a", "b"],
+                   trainMs={f"{g}-seed{s}": 1 for s in seeds for g in ("a", "b")})
+        rows = [dict(case(), arm=g, trainSeed=s, family=f, bins=[1] * 40, captures=score)
+                for g, score in (("a", 100), ("b", 110), ("uniform", 30))
+                for s in ([0] if g == "uniform" else seeds) for f in range(3)]
+        for r in rows:
+            if r["arm"] == "b" and not r["family"]:
+                r["captures"] = 50
+        result = summarize(rows, cfg)
+        self.assertTrue(result["criterionMet"])
+        self.assertEqual(result["pairedDifferences"], [10] * 6)
+        for r in rows:
+            if r["arm"] == "b":
+                r["captures"] = 109 if r["family"] else 1000
+        self.assertFalse(summarize(rows, cfg)["criterionMet"])
+        with self.assertRaises(ValueError):
+            summarize(rows, dict(cfg, round=999))
+
     def test_staged_file_fails_without_overwriting_another_writer(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "cases.csv"

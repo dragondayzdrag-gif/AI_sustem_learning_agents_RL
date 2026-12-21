@@ -150,6 +150,8 @@ def aggregate(rows):
 
 
 def summarize(rows, cfg):
+    number = cfg["round"]
+    check(number in (12, 13, 14), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -157,7 +159,8 @@ def summarize(rows, cfg):
     base, candidate = cfg.get("pair", ["n3/epsilon:0.05", "n3/normalized:0.65"])
     a, b = metrics[base], metrics[candidate]
     def seed_mean(arm, seed):
-        return statistics.mean(r["captures"] for r in arms[arm] if r["trainSeed"] == seed)
+        return statistics.mean(r["captures"] for r in arms[arm]
+                               if r["trainSeed"] == seed and (number < 14 or r["family"] != 0))
     diffs = [seed_mean(candidate, s) - seed_mean(base, s) for s in cfg["trainingSeeds"]]
     wins = sum(d > 0 for d in diffs)
     positive = all(x > y for x, y in zip(b["by_family"], metrics["uniform"]["by_family"]))
@@ -166,7 +169,7 @@ def summarize(rows, cfg):
     result = dict(round=cfg["round"], metrics=metrics, pair=[base, candidate], pairedDifferences=diffs,
                   meanDifference=statistics.mean(diffs), interval95=paired_interval(diffs),
                   improvedSeeds=wins, beatsUniformOnAllFamilies=positive, criterionMet=supported)
-    if cfg["round"] == 13:
+    if number in (13, 14):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
         def hard(arm, seed=None):
@@ -175,6 +178,12 @@ def summarize(rows, cfg):
             return sum(r["captures"] for r in hard(arm, seed))
         def late(arm):
             return sum(r["tailCaptures"] >= 2 for r in hard(arm))
+        if number == 14:
+            meets = (score(candidate) * 10 >= score(base) * 11 and wins >= 5 and late(candidate) >= late(base)
+                     and positive and b["goals"] * 10 >= a["goals"] * 9)
+            result.update(medianTrainMs=times, criterionMet=meets, pairedDomain="family>0",
+                          hardGoals=[score(base), score(candidate)], hardLate=[late(base), late(candidate)])
+            return result
         retained = sum(10 * score(candidate, s) >= 9 * score(base, s) for s in cfg["trainingSeeds"])
         meets = (times["compact"] <= 0.85 * times["wide"] and b["goals"] * 10 >= a["goals"] * 9
                  and score(candidate) * 10 >= score(base) * 9 and retained >= 4 and late(candidate) >= late(base))
