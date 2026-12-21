@@ -94,6 +94,33 @@ class TransferTest(unittest.TestCase):
         self.assertLess(lo, 0)
         self.assertAlmostEqual(lo, -hi)
 
+    def test_compact_network_acceptance_is_not_an_overall_score_test(self):
+        seeds = list(range(241, 247))
+        cfg = dict(round=13, trainingSeeds=seeds, groups=["wide", "compact"], pair=["wide", "compact"],
+                   trainMs={f"{g}-seed{s}": t for s in seeds for g, t in (("wide", 100), ("compact", 85))})
+        rows = [dict(case(), arm=g, trainSeed=s, family=f, bins=[1] * 40, captures=score)
+                for g, score in (("wide", 100), ("compact", 90), ("uniform", 20))
+                for s in ([0] if g == "uniform" else seeds) for f in range(3)]
+        self.assertTrue(summarize(rows, cfg)["generalUse"])
+        for r in rows:
+            if r["arm"] == "compact":
+                r["captures"] = 1000 if r["family"] == 0 else 89
+        self.assertFalse(summarize(rows, cfg)["criterionMet"])
+        for r in rows:
+            if r["arm"] == "compact":
+                r["captures"] = 100
+                r["tailCaptures"] = 1
+        self.assertFalse(summarize(rows, cfg)["criterionMet"])
+
+    def test_staged_file_fails_without_overwriting_another_writer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "cases.csv"
+            with self.assertRaises(FileExistsError):
+                with publish_new(target) as stage:
+                    stage.write_bytes(b"first")
+                    target.write_bytes(b"other")
+            self.assertEqual(target.read_bytes(), b"other")
+
 
 if __name__ == "__main__":
     unittest.main()

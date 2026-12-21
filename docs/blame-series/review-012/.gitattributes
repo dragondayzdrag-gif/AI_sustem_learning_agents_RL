@@ -1,3 +1,4 @@
 *.txt text eol=lf
 *.csv text eol=lf
 *.json text eol=lf
+registration.json -text whitespace=cr-at-eol

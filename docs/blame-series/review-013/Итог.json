@@ -1,0 +1,190 @@
+{
+  "round": 13,
+  "metrics": {
+    "compact/greedy": {
+      "shows": 108,
+      "goals": 221,
+      "after128": 5,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 76,
+      "stationary": 995907,
+      "median_longest_stop": 1.0,
+      "by_family": [
+        2.75,
+        1.6111111111111112,
+        1.7777777777777777
+      ]
+    },
+    "compact/normalized:0.65": {
+      "shows": 108,
+      "goals": 4859,
+      "after128": 4376,
+      "last5000": 316,
+      "two_late": 20,
+      "active500": 570,
+      "stationary": 633469,
+      "median_longest_stop": 36.0,
+      "by_family": [
+        57.97222222222222,
+        47.666666666666664,
+        29.333333333333332
+      ]
+    },
+    "compact/normalized:1.15": {
+      "shows": 108,
+      "goals": 10672,
+      "after128": 10241,
+      "last5000": 1243,
+      "two_late": 37,
+      "active500": 1338,
+      "stationary": 408257,
+      "median_longest_stop": 15.0,
+      "by_family": [
+        128.41666666666666,
+        90.02777777777777,
+        78
+      ]
+    },
+    "small/greedy": {
+      "shows": 108,
+      "goals": 213,
+      "after128": 8,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 70,
+      "stationary": 999328,
+      "median_longest_stop": 1.0,
+      "by_family": [
+        2.9166666666666665,
+        1.5277777777777777,
+        1.4722222222222223
+      ]
+    },
+    "small/normalized:0.65": {
+      "shows": 108,
+      "goals": 3866,
+      "after128": 3453,
+      "last5000": 331,
+      "two_late": 15,
+      "active500": 540,
+      "stationary": 640499,
+      "median_longest_stop": 37.0,
+      "by_family": [
+        57.19444444444444,
+        28.27777777777778,
+        21.916666666666668
+      ]
+    },
+    "small/normalized:1.15": {
+      "shows": 108,
+      "goals": 7588,
+      "after128": 7209,
+      "last5000": 1122,
+      "two_late": 41,
+      "active500": 1150,
+      "stationary": 402323,
+      "median_longest_stop": 15.0,
+      "by_family": [
+        100.08333333333333,
+        58.083333333333336,
+        52.611111111111114
+      ]
+    },
+    "uniform": {
+      "shows": 18,
+      "goals": 616,
+      "after128": 593,
+      "last5000": 153,
+      "two_late": 18,
+      "active500": 332,
+      "stationary": 23730,
+      "median_longest_stop": 8.0,
+      "by_family": [
+        43,
+        32.166666666666664,
+        27.5
+      ]
+    },
+    "wide/greedy": {
+      "shows": 108,
+      "goals": 379,
+      "after128": 35,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 80,
+      "stationary": 1068827,
+      "median_longest_stop": 1.0,
+      "by_family": [
+        6.027777777777778,
+        2.2777777777777777,
+        2.2222222222222223
+      ]
+    },
+    "wide/normalized:0.65": {
+      "shows": 108,
+      "goals": 12388,
+      "after128": 11794,
+      "last5000": 1471,
+      "two_late": 22,
+      "active500": 928,
+      "stationary": 865629,
+      "median_longest_stop": 40.0,
+      "by_family": [
+        223.13888888888889,
+        83.16666666666667,
+        37.80555555555556
+      ]
+    },
+    "wide/normalized:1.15": {
+      "shows": 108,
+      "goals": 20417,
+      "after128": 19902,
+      "last5000": 3346,
+      "two_late": 45,
+      "active500": 1711,
+      "stationary": 586908,
+      "median_longest_stop": 18.5,
+      "by_family": [
+        329.25,
+        133.77777777777777,
+        104.11111111111111
+      ]
+    }
+  },
+  "pair": [
+    "wide/normalized:0.65",
+    "compact/normalized:0.65"
+  ],
+  "pairedDifferences": [
+    -53.77777777777777,
+    12.055555555555557,
+    -28.166666666666664,
+    -104.61111111111111,
+    -56.666666666666664,
+    -187.11111111111111
+  ],
+  "meanDifference": -69.71296296296296,
+  "interval95": [
+    -124.12037037037038,
+    -23.777777777777775
+  ],
+  "improvedSeeds": 1,
+  "beatsUniformOnAllFamilies": true,
+  "criterionMet": false,
+  "medianTrainMs": {
+    "wide": 23642.34235,
+    "compact": 16273.1171,
+    "small": 6984.328600000001
+  },
+  "preservedSeeds": 1,
+  "generalUse": false,
+  "hardGoals": [
+    4355,
+    2772
+  ],
+  "hardLate": [
+    8,
+    12
+  ]
+}

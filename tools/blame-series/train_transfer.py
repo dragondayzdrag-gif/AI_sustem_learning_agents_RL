@@ -1,0 +1,116 @@
+"""Парные обучения на профиле 011. Параметры, история и семена фиксируются до запуска."""
+import argparse
+import json
+import shutil
+import sqlite3
+import subprocess
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+
+from scientist_review import completed_rounds, digest, read_json, verified_reviews
+from transfer_round import check, publish_new, save, SERIES, DOCS
+
+
+def design(number):
+    if number == 13:
+        return dict(groups=["wide", "compact", "small"], steps=81920, trainingSeeds=list(range(241, 247)),
+                    profiles=dict(wide={"HiddenLayers": [64, 64]}, compact={"HiddenLayers": [64, 32]},
+                                  small={"HiddenLayers": [24, 24]}),
+                    defaults=dict(EpsilonDecaySteps=65536), starts=[813201, 813223, 813247],
+                    maps=[[i // 2, 13122001 + i] for i in range(6)], policySeed=220013,
+                    modes=["normalized:0.65", "normalized:1.15", "uniform", "greedy"],
+                    pair=["wide/normalized:0.65", "compact/normalized:0.65"])
+    raise ValueError("Нет заранее зафиксированного дизайна")
+
+
+def prepare(number, dll):
+    folder = SERIES / f"round-{number:03}"
+    reg = folder / "registration"
+    verified_reviews(SERIES)
+    check(completed_rounds(SERIES) == list(range(1, number)), "Нужно проверить предыдущие раунды")
+    evidence = read_json(DOCS / "research-evidence.json")["rounds"]
+    memo = (SERIES / "knowledge/next-context.md").read_bytes()
+    check(len(evidence) == number - 1 and all(r["forecast"].encode() in memo for r in evidence),
+          "Пропущен прогноз из предыдущего раунда")
+    protocol = (DOCS / f"round-{number:03}-preregistration.md").read_bytes()
+    files = {"next-context.md": memo, "protocol.md": protocol, "request.md": memo + b"\n" + protocol}
+    for name, data in files.items():
+        path = reg / name
+        if not path.exists():
+            with publish_new(path) as stage:
+                stage.write_bytes(data)
+        check(path.read_bytes() == data, "Изменились входные данные опыта")
+    cfg = design(number)
+    source = SERIES / "round-011/profiles/n3-seed141.json"
+    hashes = {}
+    base = read_json(source)
+    for group in cfg["groups"]:
+        for seed in cfg["trainingSeeds"]:
+            model = f"{group}-seed{seed}"
+            path = folder / "profiles" / (model + ".json")
+            settings = {**base, **cfg["defaults"], **cfg["profiles"][group], "Seed": seed,
+                        "Name": f"Эра Блейма {number:03} · {model}"}
+            save(path, settings)
+            hashes[model] = digest(path)
+    existing = reg / "design.json"
+    timestamp = read_json(existing)["registeredUtc"] if existing.exists() else datetime.now(timezone.utc).isoformat()
+    cfg.update(format="transfer-v1", round=number, registeredUtc=timestamp, files={k: digest(reg / k) for k in files},
+               forecasts=len(evidence), horizon=20000, profileHashes=hashes, dll=digest(dll), baseProfile=digest(source))
+    save(existing, cfg)
+    return cfg, folder
+
+
+def train(number, dotnet, dll):
+    cfg, folder = prepare(number, dll)
+    weights, stats = {}, {}
+    for j, seed in enumerate(cfg["trainingSeeds"]):
+        groups = cfg["groups"]
+        k = j % len(groups)
+        for group in groups[k:] + groups[:k]:
+            model = f"{group}-seed{seed}"
+            profile = folder / "profiles" / (model + ".json")
+            target = folder / "training" / model
+            if not target.exists():
+                subprocess.run([dotnet, str(dll), "train", "--settings", str(profile), "--steps", str(cfg["steps"]),
+                                "--out", str(target)], check=True, timeout=3600)
+            s = read_json(target / "summary.json")
+            cp = target / "checkpoint.gz"
+            check(s["steps"] == cfg["steps"] and s["seed"] == seed and s["initialSteps"] == 0
+                  and s["checkpointSha256"] == digest(cp) and s["trainMs"] > 0
+                  and s["parameterCount"] > 0 and s["updates"] > 0, "Некорректный результат обучения")
+            dst = folder / "weights" / (model + ".gz")
+            if not dst.exists():
+                with publish_new(dst) as stage:
+                    shutil.copyfile(cp, stage)
+            check(digest(dst) == s["checkpointSha256"], "Копия весов изменилась")
+            weights[dst.name] = digest(dst)
+            stats[model] = s
+            print(model, s["steps"], s["parameterCount"], round(s["trainMs"] / 1000, 3), flush=True)
+    # Полные снимки и параметры сохраняем в отдельной БД исследования для восстановления и аудита.
+    db_path = folder / "training.sqlite3"
+    if not db_path.exists():
+        with publish_new(db_path) as stage, closing(sqlite3.connect(stage)) as db, db:
+            db.execute("CREATE TABLE models(name TEXT PRIMARY KEY, profile TEXT, stats TEXT, checkpoint BLOB)")
+            for name, summary in stats.items():
+                db.execute("INSERT INTO models VALUES (?,?,?,?)", (name,
+                           (folder / "profiles" / (name + ".json")).read_text(encoding="utf-8"),
+                           json.dumps(summary), (folder / "weights" / (name + ".gz")).read_bytes()))
+    with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
+        check(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "Ошибка архива")
+        check(db.execute("SELECT COUNT(*) FROM models").fetchone()[0] == len(stats), "Неполный архив")
+        for name, profile, metrics, payload in db.execute("SELECT * FROM models"):
+            check(json.loads(metrics) == stats[name] and json.loads(profile) == read_json(folder / "profiles" / (name + ".json"))
+                  and payload == (folder / "weights" / (name + ".gz")).read_bytes(), "Повреждение снимка в БД")
+    save(folder / "registration/registration.json", dict(cfg, weights=weights,
+         designSha256=digest(folder / "registration/design.json"), trainMs={k: v["trainMs"] for k, v in stats.items()},
+         trainingDatabase=digest(db_path)))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("round", type=int)
+    parser.add_argument("dll", type=Path)
+    parser.add_argument("--dotnet", default="dotnet")
+    args = parser.parse_args()
+    train(args.round, args.dotnet, args.dll.resolve(strict=True))

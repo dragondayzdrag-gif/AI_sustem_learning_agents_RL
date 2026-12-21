@@ -1,0 +1,155 @@
+{
+  "groups": [
+    "wide",
+    "compact",
+    "small"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    241,
+    242,
+    243,
+    244,
+    245,
+    246
+  ],
+  "profiles": {
+    "wide": {
+      "HiddenLayers": [
+        64,
+        64
+      ]
+    },
+    "compact": {
+      "HiddenLayers": [
+        64,
+        32
+      ]
+    },
+    "small": {
+      "HiddenLayers": [
+        24,
+        24
+      ]
+    }
+  },
+  "defaults": {
+    "EpsilonDecaySteps": 65536
+  },
+  "starts": [
+    813201,
+    813223,
+    813247
+  ],
+  "maps": [
+    [
+      0,
+      13122001
+    ],
+    [
+      0,
+      13122002
+    ],
+    [
+      1,
+      13122003
+    ],
+    [
+      1,
+      13122004
+    ],
+    [
+      2,
+      13122005
+    ],
+    [
+      2,
+      13122006
+    ]
+  ],
+  "policySeed": 220013,
+  "modes": [
+    "normalized:0.65",
+    "normalized:1.15",
+    "uniform",
+    "greedy"
+  ],
+  "pair": [
+    "wide/normalized:0.65",
+    "compact/normalized:0.65"
+  ],
+  "format": "transfer-v1",
+  "round": 13,
+  "registeredUtc": "2026-12-21T23:28:43.739859+00:00",
+  "files": {
+    "next-context.md": "cd20d6540f127d3227f18f189193ea2a7d02de2814bc7969b5d3631e495e74c3",
+    "protocol.md": "95f65a4eab4aa07ecbb41386f15daefe4bbc797343758ac1c98c088e41b7f095",
+    "request.md": "411b96720fdafc08320d01c6ab6ba38c4c2c85a7fbb471d9019051c198075eab"
+  },
+  "forecasts": 12,
+  "horizon": 20000,
+  "profileHashes": {
+    "wide-seed241": "169f548ef213d010597bf803d9d188b6482ce68b8ba4956be6f66c64043d0814",
+    "wide-seed242": "82054825f7cc51c997af4687855676ece9fc2d79f7871f799bf463001208ed3a",
+    "wide-seed243": "bc5db4f46847a5b988ed63025f87ee7c76c41d21a30a4a68d436ecf15d94fa9c",
+    "wide-seed244": "c7bad20c77642393764e1e5579ebbc9d5c3383b54d24ec751d42b5dca9d6d1a6",
+    "wide-seed245": "13976451c8e2c0bbfc1ac15c1c48b195619131118dcdfa6712aec65ba5330884",
+    "wide-seed246": "ce5a259ab91f102e66cc23b0c9b1132f23c28decbdb174cd2fc1d98ef2e7106e",
+    "compact-seed241": "2c3498d6b7b6dc107c8e16f36350d3f013be55b8f472a0533d3d0d06158db435",
+    "compact-seed242": "4d6248b84e7f4295e496a8630ecaab1cf62b237849a721a03d6322140e205b7d",
+    "compact-seed243": "167418cdf7a6897b6e4611a2331a3d8a9b0328b4e9babd41479a7613cc2b4373",
+    "compact-seed244": "2540b09ff587feae82538cffee236292f145d955fd64761853c51f2c7f213e7a",
+    "compact-seed245": "e452558315770e4568a5fc40da38554c340c7cb043144d84a84445297122db73",
+    "compact-seed246": "f6d925f438cdc0d3380da1065e70993facd700580f129ce0706723e01a7647cc",
+    "small-seed241": "ebade41b1d570a53ed1fee7aa76c8ebc21a2fd5e12d9caae08f11fc24e8c55ba",
+    "small-seed242": "0bf81e16f01f961177d0aac2aa091ea0b0e32e59f2a61cc8ec4b2c82eae4818c",
+    "small-seed243": "28e8acc1e1edcfb583971f750c4942fd4cca7455fa67aa41d4829047eb7b8b44",
+    "small-seed244": "62ff9f9475c71df5b54846470f82ff10ec586ec4b60de1683ed2f5a28eb19c57",
+    "small-seed245": "c57c2d5a57653cc1c6abd3db693fd073ff2e368e68f9f781c1eb677e47f0ff6a",
+    "small-seed246": "19b70f6ca84d70ab202a31894e786d2b2e5eb5d652fe913c5491bf36e34b9849"
+  },
+  "dll": "027bcbad0835aee3e04ef7bcf9ce503cc76d1a0719f33c0e2440cd5dabdaa85a",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249",
+  "weights": {
+    "wide-seed241.gz": "2cdd44ee632f8b7cdc7859a857dbb6f193c45b868add4bf0e6e5e54b0c927e72",
+    "compact-seed241.gz": "9b93924ae26169a319ff3fa0b82766341561e16567bcf4a93322e88b686e0507",
+    "small-seed241.gz": "29fd39ab65f27ce4de0744961b016cf470c74ebc1563a9a1e965dcef5a3614cf",
+    "compact-seed242.gz": "b3e82ff5f4cff2245867643d0413b3f54345648f8c9defae392ae8e121865e49",
+    "small-seed242.gz": "c7db33acafe181b8263d9e15ee37d44814e068632424f4d2320c68607bc017e6",
+    "wide-seed242.gz": "d9245959822193e4420564d97d90922b22178b3c4ed9e573761921716e198f3f",
+    "small-seed243.gz": "7a7a58245d5a04abd84b7030ea7a6692816bbdd0b6f2427d91db4d75f426917a",
+    "wide-seed243.gz": "9ef33ed62253b38654d26cf29347e0a9b392ed99522db734ba91d0eea3efcea8",
+    "compact-seed243.gz": "0c14de1dec49966cd1c7b4c6bac954034539c652dc044c4fbda980fca4c6bb90",
+    "wide-seed244.gz": "2b2b77c2659a1b96e8c7acae85b7b5547ff1c42584a380e7bc7a57b03164d51b",
+    "compact-seed244.gz": "2a8cc29a7e691cde548b74d108d4767efe1472218bc34a65d2477d880a40c3e8",
+    "small-seed244.gz": "afa764412ac629129a5afe04f4f8eb106ea53710fc12260b4bc74e89858e8a5f",
+    "compact-seed245.gz": "e70a97b9fbe037160f2fe009a05c0ac94f17ba014f27c27f77545c4f3ef5e65a",
+    "small-seed245.gz": "bee0d6b84c71d1c0598d6fc377530f03a52b212e19510f1eb7a8d611c0b22aed",
+    "wide-seed245.gz": "503acb398f3a844673c0ec19826edc8465ac1227c317bff79ceab15b070f7644",
+    "small-seed246.gz": "ba410277ec39eb82cd35c1cc2efcec78f5cee14d64a39424b037d818c70352f8",
+    "wide-seed246.gz": "7902b7ea22ece1a85b098d8e3c78e232d5f49a782aa99796f0a7196196a6d6e3",
+    "compact-seed246.gz": "085bd9cc4bf47ab42b6d8bc8f777555759c31ce193184392ea905f474c29ca72"
+  },
+  "designSha256": "828c431b9eb3c4baf8cecbe4fea8697cea0edda4ddee4be008e166721c752fcd",
+  "trainMs": {
+    "wide-seed241": 23886.5264,
+    "compact-seed241": 16414.3175,
+    "small-seed241": 6715.7706,
+    "compact-seed242": 16036.7055,
+    "small-seed242": 7099.4929,
+    "wide-seed242": 26545.1117,
+    "small-seed243": 8212.0474,
+    "wide-seed243": 26267.3597,
+    "compact-seed243": 16596.2353,
+    "wide-seed244": 23398.1583,
+    "compact-seed244": 16668.3559,
+    "small-seed244": 6869.1643,
+    "compact-seed245": 15843.8822,
+    "small-seed245": 7106.6727,
+    "wide-seed245": 23129.1638,
+    "small-seed246": 6605.3999,
+    "wide-seed246": 22732.987,
+    "compact-seed246": 16131.9167
+  },
+  "trainingDatabase": "5e8f584822a93c56226ea844e648196c344851fb5e5ab7231f390a4915f8f7f4"
+}

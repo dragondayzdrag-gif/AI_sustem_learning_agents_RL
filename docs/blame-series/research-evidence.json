@@ -889,6 +889,206 @@
       "request_sha256": "3691b5b29494a6cb2767c5abc008098af65499f7dcee0b64dd3a5b1c4e49196a",
       "registration_sha256": "1a5ea0578fbbee7cfbb5ccba8472790a943f212056cde8f5c4cbd9d621495598",
       "source": "round-012/registration"
+    },
+    {
+      "number": 13,
+      "method": "Сравнить ширину скрытых слоёв при 81 920 переходах у Dueling Double DQN. Шесть пар инициализаций, шесть новых карт по три старта, нормированный Softmax при T = 0,65.",
+      "checked": true,
+      "transfer": true,
+      "forecast": "Ожидаю 150 целей в среднем у сети 64 × 32, преимущество по счёту над 64 × 64 у трёх из шести пар и 45 успешных заездов из 108. Ожидаю, что медианное время обучения 64 × 32 уменьшится не менее чем на 15 %. Сеть 24 × 24 рассматриваю как дополнительный ориентир.",
+      "support_criterion": "Основная пара — 64 × 64 и 64 × 32 с нормированным Softmax при T = 0,65. Проверяем, удастся ли уменьшить сеть с сохранением практического качества. Поддержим замену при выполнении всех условий. Медианное время обучения должно сократиться минимум на 15 %, общий средний счёт должен сохранить минимум 90 % контроля, а средний счёт на четырёх картах с перегородками или частыми препятствиями — минимум 90 % контроля. У четырёх из шести пар или больше требуется сохранить минимум 90 % счёта на этих четырёх картах. Число заездов с двумя захватами за последние 5 000 ходов на них должно быть не ниже контроля. Дополнительно сравним с равномерным движением в каждом семействе. Если сеть уступает ему по среднему счёту хотя бы в одном семействе, её нельзя рекомендовать для общего применения.",
+      "selected": [],
+      "registered_sources": [
+        "https://arxiv.org/abs/1812.02341"
+      ],
+      "metrics": {
+        "compact/greedy": {
+          "shows": 108,
+          "goals": 221,
+          "after128": 5,
+          "last5000": 0,
+          "two_late": 0,
+          "active500": 76,
+          "stationary": 995907,
+          "median_longest_stop": 1.0,
+          "by_family": [
+            2.75,
+            1.6111111111111112,
+            1.7777777777777777
+          ]
+        },
+        "compact/normalized:0.65": {
+          "shows": 108,
+          "goals": 4859,
+          "after128": 4376,
+          "last5000": 316,
+          "two_late": 20,
+          "active500": 570,
+          "stationary": 633469,
+          "median_longest_stop": 36.0,
+          "by_family": [
+            57.97222222222222,
+            47.666666666666664,
+            29.333333333333332
+          ]
+        },
+        "compact/normalized:1.15": {
+          "shows": 108,
+          "goals": 10672,
+          "after128": 10241,
+          "last5000": 1243,
+          "two_late": 37,
+          "active500": 1338,
+          "stationary": 408257,
+          "median_longest_stop": 15.0,
+          "by_family": [
+            128.41666666666666,
+            90.02777777777777,
+            78
+          ]
+        },
+        "small/greedy": {
+          "shows": 108,
+          "goals": 213,
+          "after128": 8,
+          "last5000": 0,
+          "two_late": 0,
+          "active500": 70,
+          "stationary": 999328,
+          "median_longest_stop": 1.0,
+          "by_family": [
+            2.9166666666666665,
+            1.5277777777777777,
+            1.4722222222222223
+          ]
+        },
+        "small/normalized:0.65": {
+          "shows": 108,
+          "goals": 3866,
+          "after128": 3453,
+          "last5000": 331,
+          "two_late": 15,
+          "active500": 540,
+          "stationary": 640499,
+          "median_longest_stop": 37.0,
+          "by_family": [
+            57.19444444444444,
+            28.27777777777778,
+            21.916666666666668
+          ]
+        },
+        "small/normalized:1.15": {
+          "shows": 108,
+          "goals": 7588,
+          "after128": 7209,
+          "last5000": 1122,
+          "two_late": 41,
+          "active500": 1150,
+          "stationary": 402323,
+          "median_longest_stop": 15.0,
+          "by_family": [
+            100.08333333333333,
+            58.083333333333336,
+            52.611111111111114
+          ]
+        },
+        "uniform": {
+          "shows": 18,
+          "goals": 616,
+          "after128": 593,
+          "last5000": 153,
+          "two_late": 18,
+          "active500": 332,
+          "stationary": 23730,
+          "median_longest_stop": 8.0,
+          "by_family": [
+            43,
+            32.166666666666664,
+            27.5
+          ]
+        },
+        "wide/greedy": {
+          "shows": 108,
+          "goals": 379,
+          "after128": 35,
+          "last5000": 0,
+          "two_late": 0,
+          "active500": 80,
+          "stationary": 1068827,
+          "median_longest_stop": 1.0,
+          "by_family": [
+            6.027777777777778,
+            2.2777777777777777,
+            2.2222222222222223
+          ]
+        },
+        "wide/normalized:0.65": {
+          "shows": 108,
+          "goals": 12388,
+          "after128": 11794,
+          "last5000": 1471,
+          "two_late": 22,
+          "active500": 928,
+          "stationary": 865629,
+          "median_longest_stop": 40.0,
+          "by_family": [
+            223.13888888888889,
+            83.16666666666667,
+            37.80555555555556
+          ]
+        },
+        "wide/normalized:1.15": {
+          "shows": 108,
+          "goals": 20417,
+          "after128": 19902,
+          "last5000": 3346,
+          "two_late": 45,
+          "active500": 1711,
+          "stationary": 586908,
+          "median_longest_stop": 18.5,
+          "by_family": [
+            329.25,
+            133.77777777777777,
+            104.11111111111111
+          ]
+        }
+      },
+      "comparison": [
+        "wide/normalized:0.65",
+        "compact/normalized:0.65"
+      ],
+      "improved_seeds": 1,
+      "mean_difference": -69.71296296296296,
+      "interval": [
+        -124.12037037037038,
+        -23.777777777777775
+      ],
+      "criterion_met": false,
+      "forecast_check": "Сеть 64 × 32 ускорилась на 31,2 %, но собрала 44,99 цели вместо ожидаемых 150 и контрольных 114,70. Выиграла одна пара из шести, поздних успехов 20 из 108 вместо 45. Сохранено 63,7 % результата на сложных картах. Условие замены не выполнено.",
+      "limitations": "Ранний бюджет, одна учебная карта, шесть пар. Фактические случайные выборы в обучении зависят от размера сети. Время дано для этой машины. Вторичная температура 1,15 требует независимой проверки.",
+      "outputs": {
+        "word": {
+          "path": "docs/blame-series/review-013/Эра Блейма — размер сети 013.docx",
+          "sha256": "adcbd56bd168ad84c165bce16620316a50250fea2b23eb84a6cc75c05935d245"
+        },
+        "ai_handoff": {
+          "path": "docs/blame-series/review-013/Контекст для другого ИИ.txt",
+          "sha256": "8a20c689a4db64c853d01ae83aea61a42b460be047008c9a3b07537066707d29"
+        },
+        "channel_post": {
+          "path": "docs/blame-series/review-013/Пост для канала.txt",
+          "sha256": "514b732e1bc83eed90999da6992c1d2fa5a0c7fb30ad374c6619e987f18babdf"
+        }
+      },
+      "result_sha256": {
+        "cases.csv": "7144b5e5eb0a773ebf0fe0f4ca126f540a9ad3d01d3f8a710695aca0df88255e",
+        "conclusion.json": "650f0767e2ebd24c1cdae193b083480d043c776075ae270df28e1e8a12241919",
+        "runs.sqlite3": "83d72b5976545fd8e5d19e30cd40aec45c718b71b0251a3ce2b280e55c143fd5"
+      },
+      "history_sha256": "cd20d6540f127d3227f18f189193ea2a7d02de2814bc7969b5d3631e495e74c3",
+      "request_sha256": "411b96720fdafc08320d01c6ab6ba38c4c2c85a7fbb471d9019051c198075eab",
+      "registration_sha256": "4b61fa4dd946d615e7284d4a5a9e51e9b985ea54918a9de95bd1c6920cc806ec",
+      "source": "round-013/registration"
     }
   ],
   "papers": {
@@ -2521,6 +2721,23 @@
           "citation": "Deep Reinforcement Learning at the Edge of the Statistical Precipice",
           "locator": "Разделы 2–3",
           "validated_claim": "Интервальные оценки при малом числе повторений."
+        }
+      ]
+    },
+    "https://arxiv.org/abs/1812.02341": {
+      "title": "Quantifying Generalization in Reinforcement Learning",
+      "authors": "Karl Cobbe, Oleg Klimov, Chris Hesse, Taehoon Kim, John Schulman",
+      "url": "https://arxiv.org/abs/1812.02341",
+      "topic": "Перенос между уровнями",
+      "relevance": "Проверка на отделённых от обучения уровнях. Условия и пороги опыта выбраны для tanksAI.",
+      "appearances": [
+        {
+          "round": 13,
+          "selected": false,
+          "origin": "предрегистрация",
+          "citation": "Quantifying Generalization in Reinforcement Learning",
+          "locator": "Раздел 3.2",
+          "validated_claim": "Перенос между уровнями"
         }
       ]
     }
