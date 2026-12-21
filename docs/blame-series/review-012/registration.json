@@ -1,0 +1,62 @@
+{
+  "format": "transfer-v1",
+  "round": 12,
+  "registeredUtc": "2026-12-21T21:39:22.966951+00:00",
+  "files": {
+    "next-context.md": "81f0a1b9fc803463f780a8e3d21d9062479991e5ea9c4c601bcd712342219959",
+    "protocol.md": "83213eeaa97b680d534eb77a2b9e311ae56034b6189d9839616a3ad5c99b82d3",
+    "request.md": "3691b5b29494a6cb2767c5abc008098af65499f7dcee0b64dd3a5b1c4e49196a"
+  },
+  "forecasts": 11,
+  "trainingSeeds": [
+    141,
+    142,
+    143,
+    144,
+    145,
+    146
+  ],
+  "maps": [
+    [
+      0,
+      12122001
+    ],
+    [
+      1,
+      12122002
+    ],
+    [
+      2,
+      12122003
+    ]
+  ],
+  "starts": [
+    812201,
+    812221,
+    812243,
+    812267
+  ],
+  "horizon": 20000,
+  "policySeed": 220012,
+  "modes": [
+    "greedy",
+    "uniform",
+    "epsilon:0.05",
+    "softmax:0.003",
+    "normalized:0.65"
+  ],
+  "weights": {
+    "n12-seed141.gz": "9a066d22162050a4d428c71a3ba36d81b34897cdc13a4c03235e85982f651aca",
+    "n12-seed142.gz": "bc618f6831edec7e2d9416bdb103112127fb3266737e4d804b2ced2177ffadc2",
+    "n12-seed143.gz": "350e0a126394e5f543ee93198349deeffed5e6972de8fdf9c1099f6c8d6ec2a7",
+    "n12-seed144.gz": "de13565efe67285829d20697e3dcbedc7a3186a0fd69bb287388e5759a789cd5",
+    "n12-seed145.gz": "8334e9375a9d85bee7b6f24531824fe063aee0651fecc984e5629525dd20214e",
+    "n12-seed146.gz": "cc132ec6781dadeaf662530030881701c0d48c5da0d3caa2c298cfd1a3b0a650",
+    "n3-seed141.gz": "1ca1289712dd3639d373e6c8155053543e5946981a6b23976b928604fc1a4559",
+    "n3-seed142.gz": "cab8a2d991035e4341443225ce90ed01ece03ba69789a6e4f4be0ce569eed9f5",
+    "n3-seed143.gz": "555334ede38e9260e2051edc997c79d44114fc68ee0da3618bb3c1b9e126eb81",
+    "n3-seed144.gz": "57b08429ce2a67c03266ebb7c2e071c528cec63bdd96b59920e57be46a26ac83",
+    "n3-seed145.gz": "dfed773f98042feea664f78d6e5e0314089a36a9e05329408c689e61cf9205b5",
+    "n3-seed146.gz": "a9098b7e9341eb5cb2bdfab6525a4fcb241cf5fafb3c0ccb1610e2c06c7ab404"
+  }
+}

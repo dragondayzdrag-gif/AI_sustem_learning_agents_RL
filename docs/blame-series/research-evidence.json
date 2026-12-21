@@ -703,6 +703,192 @@
         "results/selection.json": "139ee2e5f48228274d31535a38f2c6829c044ba32d1a8fb75183c334b4aed080",
         "results/Итог.md": "4fe3f3da91f4c1d7e0ab7616e837d49724d0bdcb2785ce60c9a89fc91c110163"
       }
+    },
+    {
+      "number": 12,
+      "method": "Замороженные DQN и нормировка Softmax",
+      "checked": true,
+      "transfer": true,
+      "forecast": "На шести зафиксированных сетях n = 3 ожидаю при нормированном Softmax в среднем 300 захватов за 20 000 шагов, преимущество над ε = 0,05 по числу захватов у пяти из шести сетей и 65 успешных заездов из 72. Успех по прежнему определению требует не менее двух захватов на шагах 15 001–20 000. Проверим прогноз и порог поддержки раздельно.",
+      "support_criterion": "Основная пара — нормированный Softmax с T = 0,65 и ε-жадный выбор с ε = 0,05. Считаем среднее число захватов по 12 общим условиям для каждого обучающего seed. Поддержим гипотезу, если среднее кандидата не менее чем на 10 % выше контроля, преимущество строго положительно минимум у пяти из шести seed, доля успешных заездов не ниже контроля и средний счёт выше равномерного выбора на каждом из трёх типов карт. При нулевом среднем контроля требуем строго положительное среднее кандидата. Разброс показываем по шести парным разностям. Для описательного 95 %-го интервала среднего перебираем все 6⁶ повторных выборок этих шести разностей с возвращением. Интервал условен на выбранных картах и стартах.",
+      "selected": [],
+      "registered_sources": [
+        "https://www.tokic.com/www/tokicm/publikationen/papers/KI2011.pdf",
+        "https://proceedings.neurips.cc/paper/2021/file/f514cec81cb148559cf475e7426eed5e-Paper.pdf"
+      ],
+      "metrics": {
+        "n12/epsilon:0.05": {
+          "shows": 72,
+          "goals": 1587,
+          "after128": 1358,
+          "last5000": 179,
+          "two_late": 6,
+          "active500": 291,
+          "stationary": 559013,
+          "median_longest_stop": 184.0,
+          "by_family": [
+            34.916666666666664,
+            17.166666666666668,
+            14.041666666666666
+          ]
+        },
+        "n12/greedy": {
+          "shows": 72,
+          "goals": 161,
+          "after128": 0,
+          "last5000": 0,
+          "two_late": 0,
+          "active500": 63,
+          "stationary": 1048495,
+          "median_longest_stop": 19968.5,
+          "by_family": [
+            2.7083333333333335,
+            1.75,
+            2.25
+          ]
+        },
+        "n12/normalized:0.65": {
+          "shows": 72,
+          "goals": 3510,
+          "after128": 3174,
+          "last5000": 540,
+          "two_late": 15,
+          "active500": 392,
+          "stationary": 451535,
+          "median_longest_stop": 35.0,
+          "by_family": [
+            101.66666666666667,
+            23.958333333333332,
+            20.625
+          ]
+        },
+        "n12/softmax:0.003": {
+          "shows": 72,
+          "goals": 168,
+          "after128": 0,
+          "last5000": 0,
+          "two_late": 0,
+          "active500": 64,
+          "stationary": 1087494,
+          "median_longest_stop": 19967.0,
+          "by_family": [
+            2.7083333333333335,
+            1.875,
+            2.4166666666666665
+          ]
+        },
+        "n3/epsilon:0.05": {
+          "shows": 72,
+          "goals": 8192,
+          "after128": 7874,
+          "last5000": 1222,
+          "two_late": 21,
+          "active500": 735,
+          "stationary": 716079,
+          "median_longest_stop": 181.0,
+          "by_family": [
+            239.41666666666666,
+            56.041666666666664,
+            45.875
+          ]
+        },
+        "n3/greedy": {
+          "shows": 72,
+          "goals": 295,
+          "after128": 20,
+          "last5000": 0,
+          "two_late": 0,
+          "active500": 71,
+          "stationary": 1032002,
+          "median_longest_stop": 19956.5,
+          "by_family": [
+            5.416666666666667,
+            2.0416666666666665,
+            4.833333333333333
+          ]
+        },
+        "n3/normalized:0.65": {
+          "shows": 72,
+          "goals": 20581,
+          "after128": 20138,
+          "last5000": 4494,
+          "two_late": 30,
+          "active500": 1011,
+          "stationary": 533165,
+          "median_longest_stop": 49.5,
+          "by_family": [
+            701.25,
+            84.66666666666667,
+            71.625
+          ]
+        },
+        "n3/softmax:0.003": {
+          "shows": 72,
+          "goals": 317,
+          "after128": 35,
+          "last5000": 0,
+          "two_late": 0,
+          "active500": 75,
+          "stationary": 1052035,
+          "median_longest_stop": 19947.0,
+          "by_family": [
+            5.625,
+            2.1666666666666665,
+            5.416666666666667
+          ]
+        },
+        "uniform": {
+          "shows": 12,
+          "goals": 401,
+          "after128": 393,
+          "last5000": 92,
+          "two_late": 12,
+          "active500": 230,
+          "stationary": 14229,
+          "median_longest_stop": 7.5,
+          "by_family": [
+            33,
+            32.25,
+            35
+          ]
+        }
+      },
+      "comparison": [
+        "n3/epsilon:0.05",
+        "n3/normalized:0.65"
+      ],
+      "improved_seeds": 6,
+      "mean_difference": 172.06944444444446,
+      "interval": [
+        140.18055555555557,
+        204.91666666666666
+      ],
+      "criterion_met": true,
+      "forecast_check": "Прогноз 300 целей, 5 улучшений и 65 поздних успехов. Факт — 285,85, 6 и 30 соответственно.",
+      "limitations": "Одна геометрия на семейство. Редкие блоки дали 81,8 % захватов кандидата. Изменён только выбор хода, устойчивость на сложных картах остаётся открытой.",
+      "outputs": {
+        "word": {
+          "path": "docs/blame-series/review-012/Эра Блейма — выбор действий 012.docx",
+          "sha256": "968b7cbf8593bc9310a53bd372ca7ff1f0f2bacdfa47fefbef69542ff7f950c1"
+        },
+        "ai_handoff": {
+          "path": "docs/blame-series/review-012/Контекст для другого ИИ.txt",
+          "sha256": "23fa47fa7d221185d9c1b4cbc85c4a3eec52818138c1b7a150f308a4066f1d49"
+        },
+        "channel_post": {
+          "path": "docs/blame-series/review-012/Пост для канала.txt",
+          "sha256": "7ac7dc28f5688228af552d7b61ca4cc61cf05feb358f2101561fc8ddf21adedc"
+        }
+      },
+      "result_sha256": {
+        "cases.csv": "e8a2bb96534d48e67299b0e7bf26c56e5670673b463d7a53cdb2d12d6374fdd3",
+        "conclusion.json": "e5318387d1db6696c68e02b67aa2a2d9ceb54e7cfc854308f06ea1e0a53c0791",
+        "runs.sqlite3": "225db9cb34b88608c2d4362f78e32ec543318fd5abef47cdbe24d6d57e0a968b"
+      },
+      "history_sha256": "81f0a1b9fc803463f780a8e3d21d9062479991e5ea9c4c601bcd712342219959",
+      "request_sha256": "3691b5b29494a6cb2767c5abc008098af65499f7dcee0b64dd3a5b1c4e49196a",
+      "registration_sha256": "1a5ea0578fbbee7cfbb5ccba8472790a943f212056cde8f5c4cbd9d621495598",
+      "source": "round-012/registration"
     }
   ],
   "papers": {
@@ -2301,6 +2487,40 @@
           "citation": "Fedus et al., Revisiting Fundamentals of Experience Replay, ICML 2020",
           "locator": "sections 4.1–4.2, 5.1–5.2",
           "validated_claim": "Uncorrected multi-step returns interacted with replay capacity and agent. The experiments with increasing replay capacity typically used n=3. Greater variance and off-policy discrepancy are relevant. This does not establish a local benefit of n=12."
+        }
+      ]
+    },
+    "https://www.tokic.com/www/tokicm/publikationen/papers/KI2011.pdf": {
+      "title": "Value-Difference Based Exploration: Adaptive Control between Epsilon-Greedy and Softmax",
+      "authors": "Michel Tokic, Günther Palm",
+      "url": "https://www.tokic.com/www/tokicm/publikationen/papers/KI2011.pdf",
+      "topic": "Нормировка оценок перед Softmax в фиксированный интервал.",
+      "relevance": "В 012 использовано стандартное отклонение вместо диапазона. Это отдельный вариант выбора действий.",
+      "appearances": [
+        {
+          "round": 12,
+          "selected": false,
+          "origin": "предрегистрация",
+          "citation": "Value-Difference Based Exploration: Adaptive Control between Epsilon-Greedy and Softmax",
+          "locator": "С. 5",
+          "validated_claim": "Нормировка оценок перед Softmax в фиксированный интервал."
+        }
+      ]
+    },
+    "https://proceedings.neurips.cc/paper/2021/file/f514cec81cb148559cf475e7426eed5e-Paper.pdf": {
+      "title": "Deep Reinforcement Learning at the Edge of the Statistical Precipice",
+      "authors": "Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron Courville, Marc G. Bellemare",
+      "url": "https://proceedings.neurips.cc/paper/2021/file/f514cec81cb148559cf475e7426eed5e-Paper.pdf",
+      "topic": "Интервальные оценки при малом числе повторений.",
+      "relevance": "В 012 интервал условен на заданных картах. Повторно выбираются обучающие семена целиком.",
+      "appearances": [
+        {
+          "round": 12,
+          "selected": false,
+          "origin": "предрегистрация",
+          "citation": "Deep Reinforcement Learning at the Edge of the Statistical Precipice",
+          "locator": "Разделы 2–3",
+          "validated_claim": "Интервальные оценки при малом числе повторений."
         }
       ]
     }

@@ -1,0 +1,160 @@
+{
+  "round": 12,
+  "metrics": {
+    "n12/epsilon:0.05": {
+      "shows": 72,
+      "goals": 1587,
+      "after128": 1358,
+      "last5000": 179,
+      "two_late": 6,
+      "active500": 291,
+      "stationary": 559013,
+      "median_longest_stop": 184.0,
+      "by_family": [
+        34.916666666666664,
+        17.166666666666668,
+        14.041666666666666
+      ]
+    },
+    "n12/greedy": {
+      "shows": 72,
+      "goals": 161,
+      "after128": 0,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 63,
+      "stationary": 1048495,
+      "median_longest_stop": 19968.5,
+      "by_family": [
+        2.7083333333333335,
+        1.75,
+        2.25
+      ]
+    },
+    "n12/normalized:0.65": {
+      "shows": 72,
+      "goals": 3510,
+      "after128": 3174,
+      "last5000": 540,
+      "two_late": 15,
+      "active500": 392,
+      "stationary": 451535,
+      "median_longest_stop": 35.0,
+      "by_family": [
+        101.66666666666667,
+        23.958333333333332,
+        20.625
+      ]
+    },
+    "n12/softmax:0.003": {
+      "shows": 72,
+      "goals": 168,
+      "after128": 0,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 64,
+      "stationary": 1087494,
+      "median_longest_stop": 19967.0,
+      "by_family": [
+        2.7083333333333335,
+        1.875,
+        2.4166666666666665
+      ]
+    },
+    "n3/epsilon:0.05": {
+      "shows": 72,
+      "goals": 8192,
+      "after128": 7874,
+      "last5000": 1222,
+      "two_late": 21,
+      "active500": 735,
+      "stationary": 716079,
+      "median_longest_stop": 181.0,
+      "by_family": [
+        239.41666666666666,
+        56.041666666666664,
+        45.875
+      ]
+    },
+    "n3/greedy": {
+      "shows": 72,
+      "goals": 295,
+      "after128": 20,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 71,
+      "stationary": 1032002,
+      "median_longest_stop": 19956.5,
+      "by_family": [
+        5.416666666666667,
+        2.0416666666666665,
+        4.833333333333333
+      ]
+    },
+    "n3/normalized:0.65": {
+      "shows": 72,
+      "goals": 20581,
+      "after128": 20138,
+      "last5000": 4494,
+      "two_late": 30,
+      "active500": 1011,
+      "stationary": 533165,
+      "median_longest_stop": 49.5,
+      "by_family": [
+        701.25,
+        84.66666666666667,
+        71.625
+      ]
+    },
+    "n3/softmax:0.003": {
+      "shows": 72,
+      "goals": 317,
+      "after128": 35,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 75,
+      "stationary": 1052035,
+      "median_longest_stop": 19947.0,
+      "by_family": [
+        5.625,
+        2.1666666666666665,
+        5.416666666666667
+      ]
+    },
+    "uniform": {
+      "shows": 12,
+      "goals": 401,
+      "after128": 393,
+      "last5000": 92,
+      "two_late": 12,
+      "active500": 230,
+      "stationary": 14229,
+      "median_longest_stop": 7.5,
+      "by_family": [
+        33,
+        32.25,
+        35
+      ]
+    }
+  },
+  "pair": [
+    "n3/epsilon:0.05",
+    "n3/normalized:0.65"
+  ],
+  "pairedDifferences": [
+    215.0,
+    137.58333333333334,
+    231.99999999999997,
+    164.75000000000003,
+    167.75,
+    115.33333333333334
+  ],
+  "meanDifference": 172.06944444444446,
+  "interval95": [
+    140.18055555555557,
+    204.91666666666666
+  ],
+  "improvedSeeds": 6,
+  "beatsUniformOnAllFamilies": true,
+  "criterionMet": true
+}

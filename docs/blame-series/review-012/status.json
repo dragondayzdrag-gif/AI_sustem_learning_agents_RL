@@ -1,0 +1,43 @@
+{
+  "phase": "completed",
+  "conclusion": "results/conclusion.json",
+  "registration": "1a5ea0578fbbee7cfbb5ccba8472790a943f212056cde8f5c4cbd9d621495598",
+  "verification": "a0a7f23f2c8dff88d7e36ffbbedaeee90415640b1ca25eceec2c2e8c9026c6e5",
+  "method": "Замороженные DQN и нормировка Softmax",
+  "forecast": "На шести зафиксированных сетях n = 3 ожидаю при нормированном Softmax в среднем 300 захватов за 20 000 шагов, преимущество над ε = 0,05 по числу захватов у пяти из шести сетей и 65 успешных заездов из 72. Успех по прежнему определению требует не менее двух захватов на шагах 15 001–20 000. Проверим прогноз и порог поддержки раздельно.",
+  "support_criterion": "Основная пара — нормированный Softmax с T = 0,65 и ε-жадный выбор с ε = 0,05. Считаем среднее число захватов по 12 общим условиям для каждого обучающего seed. Поддержим гипотезу, если среднее кандидата не менее чем на 10 % выше контроля, преимущество строго положительно минимум у пяти из шести seed, доля успешных заездов не ниже контроля и средний счёт выше равномерного выбора на каждом из трёх типов карт. При нулевом среднем контроля требуем строго положительное среднее кандидата. Разброс показываем по шести парным разностям. Для описательного 95 %-го интервала среднего перебираем все 6⁶ повторных выборок этих шести разностей с возвращением. Интервал условен на выбранных картах и стартах.",
+  "forecast_check": "Прогноз 300 целей, 5 улучшений и 65 поздних успехов. Факт — 285,85, 6 и 30 соответственно.",
+  "limitations": "Одна геометрия на семейство. Редкие блоки дали 81,8 % захватов кандидата. Изменён только выбор хода, устойчивость на сложных картах остаётся открытой.",
+  "outputs": {
+    "word": {
+      "path": "docs/blame-series/review-012/Эра Блейма — выбор действий 012.docx",
+      "sha256": "968b7cbf8593bc9310a53bd372ca7ff1f0f2bacdfa47fefbef69542ff7f950c1"
+    },
+    "ai_handoff": {
+      "path": "docs/blame-series/review-012/Контекст для другого ИИ.txt",
+      "sha256": "23fa47fa7d221185d9c1b4cbc85c4a3eec52818138c1b7a150f308a4066f1d49"
+    },
+    "channel_post": {
+      "path": "docs/blame-series/review-012/Пост для канала.txt",
+      "sha256": "7ac7dc28f5688228af552d7b61ca4cc61cf05feb358f2101561fc8ddf21adedc"
+    }
+  },
+  "papers": [
+    {
+      "url": "https://www.tokic.com/www/tokicm/publikationen/papers/KI2011.pdf",
+      "title": "Value-Difference Based Exploration: Adaptive Control between Epsilon-Greedy and Softmax",
+      "authors": "Michel Tokic, Günther Palm",
+      "locator": "С. 5",
+      "topic": "Нормировка оценок перед Softmax в фиксированный интервал.",
+      "relevance": "В 012 использовано стандартное отклонение вместо диапазона. Это отдельный вариант выбора действий."
+    },
+    {
+      "url": "https://proceedings.neurips.cc/paper/2021/file/f514cec81cb148559cf475e7426eed5e-Paper.pdf",
+      "title": "Deep Reinforcement Learning at the Edge of the Statistical Precipice",
+      "authors": "Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron Courville, Marc G. Bellemare",
+      "locator": "Разделы 2–3",
+      "topic": "Интервальные оценки при малом числе повторений.",
+      "relevance": "В 012 интервал условен на заданных картах. Повторно выбираются обучающие семена целиком."
+    }
+  ]
+}

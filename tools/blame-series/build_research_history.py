@@ -6,6 +6,7 @@ import json
 import os
 import re
 import tempfile
+import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -144,6 +145,76 @@ def overnight_round(folder, papers, notes):
                 finished_utc=report["finishedUtc"], validation_selection=report["validationSelection"], result_sha256=files)
 
 
+def transfer_entry(folder, papers):
+    """Пересчитать результат из таблицы заездов до включения прогноза в память."""
+    from transfer_round import summarize
+    reg = folder / "registration"
+    cfg = read_json(reg / "registration.json")
+    receipt = read_json(folder / "status.json")
+    number = int(folder.name.split("-")[1])
+    results = folder / "results"
+    if cfg["round"] != number or receipt["registration"] != digest(reg / "registration.json"):
+        raise ValueError(f"{folder.name}: не совпала регистрация")
+    for name in ("next-context.md", "protocol.md", "request.md"):
+        if digest(reg / name) != cfg["files"][name]:
+            raise ValueError(f"{folder.name}: изменён протокол или память")
+    if (reg / "request.md").read_bytes() != ((reg / "next-context.md").read_bytes() + b"\n"
+                                             + (reg / "protocol.md").read_bytes()):
+        raise ValueError(f"{folder.name}: память не передана целиком")
+    hashes = read_json(folder / "verification.json")
+    if receipt["verification"] != digest(folder / "verification.json") or any(
+            digest(results / k) != hashes[k] for k in ("cases.csv", "conclusion.json", "runs.sqlite3")):
+        raise ValueError(f"{folder.name}: изменились данные заездов")
+    project = folder.resolve().parents[3]
+    for kind in ("word", "ai_handoff", "channel_post"):
+        item = receipt["outputs"][kind]
+        path = (project / item["path"]).resolve()
+        if not path.is_relative_to(project) or digest(path) != item["sha256"]:
+            raise ValueError(f"{folder.name}: изменились материалы отчёта")
+    rows = csv_rows(results / "cases.csv")
+    groups = cfg.get("groups", ["n3", "n12"])
+    expected = {(g + "/" + mode, s, f, m, start)
+                for g in groups for mode in cfg["modes"] if mode != "uniform" for s in cfg["trainingSeeds"]
+                for f, m in cfg["maps"] for start in cfg["starts"]}
+    expected |= {("uniform", 0, f, m, start) for f, m in cfg["maps"] for start in cfg["starts"]}
+    for r in rows:
+        for field in ("trainSeed", "family", "mapSeed", "start", "captures", "first128", "after128",
+                      "tailCaptures", "stationarySteps", "maxStationaryRun"):
+            r[field] = int(r[field])
+        r["bins"] = list(map(int, r["bins"].split()))
+        if (len(r["bins"]) != 40 or min(r["bins"]) < 0 or sum(r["bins"]) != r["captures"]
+                or sum(r["bins"][-10:]) != r["tailCaptures"] or r["first128"] + r["after128"] != r["captures"]):
+            raise ValueError(f"{folder.name}: нарушена арифметика окон")
+    if len(rows) != len(expected) or {(r["arm"], r["trainSeed"], r["family"], r["mapSeed"], r["start"])
+                                      for r in rows} != expected:
+        raise ValueError(f"{folder.name}: неполный или повторный набор заездов")
+    report = summarize(rows, cfg)
+    if report != read_json(results / "conclusion.json"):
+        raise ValueError(f"{folder.name}: вывод не подтверждён данными по заездам")
+    text = (reg / "protocol.md").read_text(encoding="utf-8")
+    forecast, criterion = receipt["forecast"], receipt["support_criterion"]
+    if not forecast or not criterion or forecast not in text or criterion not in text:
+        raise ValueError(f"{folder.name}: отсутствует исходный прогноз или критерий")
+    sources = []
+    for item in receipt["papers"]:
+        key = item["url"]
+        if key not in text:
+            raise ValueError(f"{folder.name}: нет источника в протоколе")
+        paper = papers.setdefault(key, dict(title=item["title"], authors=item["authors"], url=key,
+                                           topic=item["topic"], relevance=item["relevance"], appearances=[]))
+        paper["appearances"].append(dict(round=number, selected=False, origin="предрегистрация",
+                                        citation=item["title"], locator=item["locator"], validated_claim=item["topic"]))
+        sources.append(key)
+    return dict(number=number, method=receipt["method"], checked=True, transfer=True,
+                forecast=forecast, support_criterion=criterion, selected=[], registered_sources=sources,
+                metrics=report["metrics"], comparison=report["pair"], improved_seeds=report["improvedSeeds"],
+                mean_difference=report["meanDifference"], interval=report["interval95"],
+                criterion_met=report["criterionMet"], forecast_check=receipt["forecast_check"],
+                limitations=receipt["limitations"], outputs=receipt["outputs"], result_sha256=hashes,
+                history_sha256=cfg["files"]["next-context.md"], request_sha256=cfg["files"]["request.md"],
+                registration_sha256=receipt["registration"], source=folder.name + "/registration")
+
+
 def collect(series, notes):
     papers, rounds = {}, []
     for folder in sorted(series.glob("round-*")):
@@ -151,7 +222,11 @@ def collect(series, notes):
             continue
         if (folder / "registration").is_dir():
             if completed_overnight(folder):
-                rounds.append(overnight_round(folder, papers, notes))
+                registration = read_json(folder / "registration/registration.json")
+                if registration.get("format") == "transfer-v1":
+                    rounds.append(transfer_entry(folder, papers))
+                else:
+                    rounds.append(overnight_round(folder, papers, notes))
             continue
         source = folder / "codex-request"
         req, ans = source / "request.json", source / "response.json"
@@ -218,6 +293,10 @@ def effect(rnd):
         return "Независимый результат ожидается."
     parts = []
     for arm, m in rnd["metrics"].items():
+        if rnd.get("transfer"):
+            parts.append(f"{arm} — {m['goals']} целей за {m['shows']} заездов, {m['last5000']} в последние "
+                         f"5 000 ходов, поздний сбор в {m['two_late']}/{m['shows']}")
+            continue
         name = {"baseline": "контроль", "candidate": "кандидат"}.get(arm, arm.upper())
         parts.append(f"{name} — {m['goals']} целей за {m['shows']} прогонов, {m['after128']} после шага 128, "
                      f"{m['last5000']} в последние 5 000, выходов из повтора {m['exits']}, из них с захватом {m['exits_with_capture']}")
@@ -225,6 +304,11 @@ def effect(rnd):
 
 
 def takeaway(rnd):
+    if rnd.get("transfer"):
+        return (f"Разница в среднем {rnd['mean_difference']:+.2f} цели, улучшившихся пар "
+                f"{rnd['improved_seeds']}/6. Критерий поддержки "
+                f"{'выполнен' if rnd['criterion_met'] else 'не выполнен'}. "
+                f"{rnd['forecast_check']} {rnd['limitations']}")
     if "criterion_met" in rnd:
         arms = ", ".join(f"{arm}: {m['two_late']}/{m['shows']}" for arm, m in rnd["metrics"].items())
         return (f"Основной K ({arms}), ΔK={rnd['delta_k']}, положительных пар seed: {rnd['improved_seeds']}. "
@@ -261,6 +345,8 @@ def render(data):
             lines += [f"Исходный прогноз. {r['forecast']}", ""]
             for output in (context, lines):
                 output += [f"Критерий поддержки. {r['support_criterion']}", ""]
+                if r.get("transfer"):
+                    output += ["Материалы раунда. " + " · ".join(i["path"] for i in r["outputs"].values()), ""]
     lines += ["## Источники", ""]
     for key, paper in sorted(papers.items(), key=lambda e:e[1]["title"].casefold()):
         apps = paper["appearances"]
@@ -297,6 +383,35 @@ def render(data):
     return "\n".join(lines).rstrip()+"\n", "\n".join(context).rstrip()+"\n"
 
 
+def preserve_011_snapshot(series, previous, data):
+    """Не заменять байты и контрольные суммы прежнего отчёта после открытия SQLite."""
+    old = next((r for r in previous["rounds"] if r["number"] == 11), None)
+    if not old or "result_sha256" not in old:
+        return
+    current = next((r for r in data["rounds"] if r["number"] == 11), None)
+    if not current:
+        raise ValueError("Исчез завершённый раунд 011")
+    key = "results/n3-seed145-selected.db"
+    archive_key = key[:-3] + ".zip"
+    before, after = old["result_sha256"], current["result_sha256"]
+    if key not in before or before == after:
+        return
+    changed = {k for k in before.keys() | after.keys() if before.get(k) != after.get(k)}
+    if not changed <= {key, key + "-wal", key + "-shm"} or before[archive_key] != after[archive_key]:
+        raise ValueError("Изменились архивные результаты 011. Нужна отдельная сверка")
+    root = series / "round-011"
+    with zipfile.ZipFile(root / archive_key) as archive:
+        original = archive.read(Path(key).name)
+    live = (root / key).read_bytes()
+    # Допускаем только парные счётчики заголовка SQLite. Любые изменения страниц требуют проверки.
+    if (hashlib.sha256(original).hexdigest() != before[key] or len(original) != len(live)
+            or any(original[a:b] != live[a:b] for a, b in ((0, 24), (28, 92), (96, None)))
+            or original[24:28] != original[92:96] or live[24:28] != live[92:96]
+            or (key + "-wal" in after and after[key + "-wal"] != hashlib.sha256(b"").hexdigest())):
+        raise ValueError("Снимок просмотра 011 расходится с архивом")
+    current["result_sha256"] = before
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("series", type=Path)
@@ -305,6 +420,9 @@ def main():
                         help="Сохранить данные для аудита без выпуска контекста следующего опыта")
     args = parser.parse_args()
     data = collect(args.series, read_json(Path(__file__).with_name("paper-notes.json")))
+    previous = args.docs / "research-evidence.json"
+    if previous.is_file():
+        preserve_011_snapshot(args.series, read_json(previous), data)
     if not data["rounds"]:
         raise ValueError("Нет зафиксированных запросов и ответов")
     literature, context = render(data)

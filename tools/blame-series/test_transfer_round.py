@@ -1,0 +1,99 @@
+"""Независимые синтетические проверки арифметики раундов переноса."""
+import copy
+import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from transfer_round import paired_interval, publish_new, save, summarize, validate_case
+
+
+def case():
+    windows = [dict(fromStep=i * 500 + 1, toStep=i * 500 + 500, captures=1, score=i + 1,
+                    stationarySteps=2, maxStationaryRun=2) for i in range(40)]
+    return dict(horizon=20000, windows=windows, captures=40, first128=1, after128=39, tailWindow=5000,
+                tailCaptures=10, stationarySteps=80, stationaryTail=0, maxStationaryRun=2, traceSha256="01" * 32)
+
+
+class TransferTest(unittest.TestCase):
+    def test_interruption_and_publication_conflict(self):
+        def partial(obj, stream, **kwargs):
+            stream.write('{"x":')
+            raise OSError(28, "Нет места")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "out.json"
+            with patch("transfer_round.json.dump", side_effect=partial), self.assertRaises(OSError):
+                save(path, {"x": 1})
+            self.assertEqual(list(path.parent.iterdir()), [])
+            save(path, {"x": 1})
+            original = path.read_bytes()
+            with self.assertRaises(FileExistsError):
+                with publish_new(path) as new:
+                    new.write_bytes(b"other")
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(path.parent.iterdir()), [path])
+
+    def test_windows(self):
+        row = case()
+        validate_case(row, 20000)
+        for key in ("tailCaptures", "after128", "stationarySteps", "maxStationaryRun", "horizon"):
+            bad = copy.deepcopy(row)
+            bad[key] = -1
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_case(bad, 20000)
+        for key in ("fromStep", "toStep", "score", "captures", "stationarySteps"):
+            bad = copy.deepcopy(row)
+            bad["windows"][30][key] += 1
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                validate_case(bad, 20000)
+        for field, value in (("traceSha256", "0" * 64), ("maxStationaryRun", 80),
+                             ("first128", True), ("stationaryTail", 1.0)):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_case(dict(row, **{field: value}), 20000)
+        for value in (-1, 999, 0, 1.5, True):
+            bad = copy.deepcopy(row)
+            bad["windows"][0]["maxStationaryRun"] = value
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_case(bad, 20000)
+        # Цельная остановка может пересекать две границы и включать полное окно.
+        bad = copy.deepcopy(row)
+        bad["windows"][1].update(maxStationaryRun=500, stationarySteps=500)
+        bad.update(stationarySteps=578, maxStationaryRun=504)
+        validate_case(bad, 20000)
+        bad["maxStationaryRun"] += 1
+        with self.assertRaises(ValueError):
+            validate_case(bad, 20000)
+
+    def test_seed_pairs_and_random_baseline(self):
+        cfg = {"round": 12, "trainingSeeds": list(range(141, 147)), "pair": ["A", "B"]}
+        rows = []
+        for arm, score in (("A", 40), ("B", 44), ("uniform", 30)):
+            for seed in ([0] if arm == "uniform" else cfg["trainingSeeds"]):
+                for f in range(3):
+                    rows.append(dict(case(), family=f, arm=arm, trainSeed=seed,
+                                     bins=[1] * 40, captures=score))
+        result = summarize(rows, cfg)
+        self.assertTrue(result["criterionMet"])
+        self.assertEqual(result["improvedSeeds"], 6)
+        self.assertEqual(result["interval95"], [4, 4])
+        self.assertEqual(result["metrics"]["uniform"]["shows"], 3)
+        rows[-1]["captures"] = 44
+        self.assertFalse(summarize(rows, cfg)["criterionMet"])
+        rows[-1]["captures"] = 30
+        for row in rows:
+            if row["arm"] == "B":
+                row["captures"] = 70 if row["trainSeed"] <= 144 else 39
+        self.assertFalse(summarize(rows, cfg)["criterionMet"])
+        with self.assertRaises(ValueError):
+            paired_interval([1] * 5)
+
+    def test_interval_reflects_only_training_seeds(self):
+        self.assertEqual(paired_interval([0] * 6), [0, 0])
+        lo, hi = paired_interval([-3, -2, -1, 1, 2, 3])
+        self.assertLess(lo, 0)
+        self.assertAlmostEqual(lo, -hi)
+
+
+if __name__ == "__main__":
+    unittest.main()

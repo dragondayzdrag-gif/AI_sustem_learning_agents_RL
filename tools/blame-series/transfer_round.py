@@ -1,0 +1,302 @@
+"""Запуск, проверка и учёт длинных заездов на весах DQN. Python 3.11+."""
+import argparse
+import csv
+import itertools
+import json
+import math
+import os
+import sqlite3
+import statistics
+import subprocess
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing, contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from scientist_review import digest, read_json, verified_reviews
+
+PROJECT = Path(__file__).resolve().parents[2]
+SERIES = PROJECT / "artifacts/blame-release/navigation-loop-20261126"
+DOCS = PROJECT / "docs/blame-series"
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+@contextmanager
+def publish_new(path):
+    """Готовить на том же томе и публиковать только полный результат без замены цели."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=path.parent, prefix=".transfer-") as tmp:
+        stage = Path(tmp) / path.name
+        yield stage
+        with stage.open("rb+") as f:
+            os.fsync(f.fileno())
+        if os.name == "nt":
+            stage.rename(path)  # На Windows занятое имя вызывает FileExistsError.
+        else:
+            os.link(stage, path)
+
+
+def save(path, data):
+    if path.exists():
+        check(read_json(path) == data, f"Другое содержимое в {path.name}")
+        return
+    with publish_new(path) as stage, stage.open("x", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2, allow_nan=False)
+        f.write("\n")
+
+
+def validate_case(row, horizon):
+    blocks = row["windows"]
+    fields = ("horizon", "captures", "first128", "after128", "tailWindow", "tailCaptures",
+              "stationarySteps", "maxStationaryRun", "stationaryTail")
+    check(all(type(row[k]) is int for k in fields), "Счётчики должны быть целыми")
+    check(horizon == row["horizon"] == 20000 and len(blocks) == 40, "Неполный заезд")
+    total = stopped = max_local = max_possible = suffix = 0
+    for i, block in enumerate(blocks):
+        check(all(type(block[k]) is int for k in ("fromStep", "toStep", "captures", "score",
+                                                   "stationarySteps", "maxStationaryRun")),
+              "Счётчики окна должны быть целыми")
+        longest, idle = block["maxStationaryRun"], block["stationarySteps"]
+        check(0 <= longest <= idle <= 500 and idle <= (501 - idle) * longest,
+              "Невозможная длительность остановки в окне")
+        max_local = max(max_local, longest)
+        max_possible = max(max_possible, suffix + longest)
+        suffix = suffix + 500 if idle == 500 else longest
+        check((block["fromStep"], block["toStep"]) == (500 * i + 1, 500 * i + 500),
+              "Нарушена последовательность окон")
+        check(0 <= block["captures"] <= 1500 and 0 <= block["stationarySteps"] <= 500,
+              "Недопустимый счёт или время покоя")
+        total += block["captures"]
+        stopped += block["stationarySteps"]
+        check(block["score"] == total, "Неверная накопительная сумма")
+    check(total == row["captures"] == row["first128"] + row["after128"]
+          and 0 <= row["first128"] <= blocks[0]["captures"], "Неверная разбивка захватов")
+    check(row["tailWindow"] == 5000 and row["tailCaptures"] == sum(x["captures"] for x in blocks[-10:]),
+          "Неверная последняя четверть")
+    check(0 <= row["stationaryTail"] <= row["maxStationaryRun"] <= row["stationarySteps"] == stopped,
+          "Неверная длительность остановки")
+    check(max_local <= row["maxStationaryRun"] <= max_possible and row["stationaryTail"] <= suffix,
+          "Остановки не совпадают с разбивкой по окнам")
+    h = row["traceSha256"]
+    check(isinstance(h, str) and len(h) == 64 and h != "0" * 64 and len(bytes.fromhex(h)) == 32,
+          "Отсутствует хеш траектории")
+
+
+def evaluate(task):
+    cfg, dotnet, dll, path, model, mode, family, map_seed, starts, dst = task
+    policy, _, arg = mode.partition(":")
+    destination = dst / f"{model}-{mode.replace(':', '-')}-f{family}-m{map_seed}.json"
+    command = [dotnet, str(dll), "eval", "--checkpoint", str(path), "--family", str(family),
+               "--seed", str(map_seed), "--starts", ",".join(map(str, starts)), "--policy", policy,
+               "--policy-seed", str(cfg["policySeed"]), "--steps", str(cfg["horizon"]),
+               "--out", str(destination)]
+    if arg:
+        command.extend(["--epsilon" if policy == "epsilon" else "--temperature", arg])
+    receipt = destination.with_suffix(".sha256")
+    if not receipt.exists():
+        # Повторный запуск после обрыва между публикацией пакета и квитанции.
+        # Проверяем содержимое независимым прогоном, не доверяем непроверенному файлу.
+        if destination.exists():
+            with TemporaryDirectory(dir=dst, prefix=".repeat-") as tmp:
+                copy = Path(tmp) / "repeat.json"
+                replay = command.copy()
+                replay[replay.index("--out") + 1] = str(copy)
+                subprocess.run(replay, check=True, stdout=subprocess.DEVNULL, timeout=600)
+                check(digest(copy) == digest(destination), "При повторе пакет изменился")
+        else:
+            subprocess.run(command, check=True, stdout=subprocess.DEVNULL, timeout=600)
+        with publish_new(receipt) as stage:
+            stage.write_text(digest(destination) + "\n", encoding="ascii")
+    check(destination.is_file() and receipt.read_text(encoding="ascii").strip() == digest(destination),
+          f"Нет подтверждения целостности пакета {destination.name}")
+    cases = read_json(destination)
+    check([r["start"] for r in cases] == starts, "Набор стартов не совпадает с заданием")
+    for row in cases:
+        check((row["family"], row["mapSeed"], row["policy"]) == (family, map_seed, policy)
+              and row["basePolicySeed"] == cfg["policySeed"]
+              and row["policySeed"] == (cfg["policySeed"] + row["start"]) % 2**32,
+              "Изменились условия заезда")
+        if arg:
+            check(math.isclose(float(arg), row["epsilon" if policy == "epsilon" else "temperature"],
+                               abs_tol=1e-7), "Изменился параметр политики")
+        check(row["checkpointSha256"].lower() == cfg["weights"][model + ".gz"]
+              and row["checkpointStep"] == cfg.get("steps", 6146048), "Другие веса")
+        validate_case(row, cfg["horizon"])
+    return model, mode, cases
+
+
+def paired_interval(values):
+    """Точное перечисление эмпирического бутстрэпа по шести обученным сетям."""
+    check(len(values) == 6, "Для заданного интервала нужны шесть пар")
+    samples = sorted(sum(x) / 6 for x in itertools.product(values, repeat=6))
+    return [samples[math.ceil(p * len(samples)) - 1] for p in (0.025, 0.975)]
+
+
+def aggregate(rows):
+    n = len(rows)
+    check(n > 0, "Нет заездов")
+    return dict(shows=n, goals=sum(r["captures"] for r in rows),
+                after128=sum(r["after128"] for r in rows), last5000=sum(r["tailCaptures"] for r in rows),
+                two_late=sum(r["tailCaptures"] >= 2 for r in rows),
+                active500=sum(sum(v > 0 for v in r["bins"]) for r in rows),
+                stationary=sum(r["stationarySteps"] for r in rows),
+                median_longest_stop=statistics.median(r["maxStationaryRun"] for r in rows),
+                by_family=[statistics.mean(r["captures"] for r in rows if r["family"] == f) for f in range(3)])
+
+
+def summarize(rows, cfg):
+    arms = defaultdict(list)
+    for r in rows:
+        arms[r["arm"]].append(r)
+    metrics = {arm: aggregate(group) for arm, group in sorted(arms.items())}
+    base, candidate = cfg.get("pair", ["n3/epsilon:0.05", "n3/normalized:0.65"])
+    a, b = metrics[base], metrics[candidate]
+    def seed_mean(arm, seed):
+        return statistics.mean(r["captures"] for r in arms[arm] if r["trainSeed"] == seed)
+    diffs = [seed_mean(candidate, s) - seed_mean(base, s) for s in cfg["trainingSeeds"]]
+    wins = sum(d > 0 for d in diffs)
+    positive = all(x > y for x, y in zip(b["by_family"], metrics["uniform"]["by_family"]))
+    supported = (b["goals"] * 10 >= a["goals"] * 11 and b["goals"] > 0 and wins >= 5
+                 and b["two_late"] >= a["two_late"] and positive)
+    result = dict(round=cfg["round"], metrics=metrics, pair=[base, candidate], pairedDifferences=diffs,
+                  meanDifference=statistics.mean(diffs), interval95=paired_interval(diffs),
+                  improvedSeeds=wins, beatsUniformOnAllFamilies=positive, criterionMet=supported)
+    if cfg["round"] == 13:
+        times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
+                 for g in cfg["groups"]}
+        def hard(arm, seed=None):
+            return [r for r in arms[arm] if r["family"] != 0 and (seed is None or r["trainSeed"] == seed)]
+        def score(arm, seed=None):
+            return sum(r["captures"] for r in hard(arm, seed))
+        def late(arm):
+            return sum(r["tailCaptures"] >= 2 for r in hard(arm))
+        retained = sum(10 * score(candidate, s) >= 9 * score(base, s) for s in cfg["trainingSeeds"])
+        meets = (times["compact"] <= 0.85 * times["wide"] and b["goals"] * 10 >= a["goals"] * 9
+                 and score(candidate) * 10 >= score(base) * 9 and retained >= 4 and late(candidate) >= late(base))
+        result.update(medianTrainMs=times, preservedSeeds=retained, criterionMet=meets,
+                      generalUse=meets and positive, hardGoals=[score(base), score(candidate)],
+                      hardLate=[late(base), late(candidate)])
+    return result
+
+
+def register_results(folder, cfg, rows, summary):
+    results = folder / "results"
+    csv_path = results / "cases.csv"
+    flat = [{**r, "bins": " ".join(map(str, r["bins"]))} for r in rows]
+    if not csv_path.exists():
+        with publish_new(csv_path) as stage, stage.open("x", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=flat[0], lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(flat)
+    with csv_path.open(encoding="utf-8", newline="") as stream:
+        check(list(csv.DictReader(stream)) == [{k: str(v) for k, v in r.items()} for r in flat],
+              "Проверьте исходные заезды и CSV")
+    save(results / "conclusion.json", summary)
+    # Отдельная исследовательская БД не подключается к пользовательской лаборатории.
+    db_path = results / "runs.sqlite3"
+    records = [(r["arm"], r["trainSeed"], r["family"], r["mapSeed"], r["start"],
+                json.dumps(r, ensure_ascii=False, sort_keys=True)) for r in rows]
+    if not db_path.exists():
+        with publish_new(db_path) as stage, closing(sqlite3.connect(stage)) as db, db:
+            db.execute("CREATE TABLE design (protocol TEXT NOT NULL, conclusion TEXT NOT NULL)")
+            db.execute("INSERT INTO design VALUES (?,?)", (json.dumps(cfg), json.dumps(summary)))
+            db.execute("""CREATE TABLE cases (arm TEXT, train_seed INTEGER, family INTEGER, map_seed INTEGER,
+                        start INTEGER, payload TEXT NOT NULL, PRIMARY KEY(arm,train_seed,family,map_seed,start))""")
+            db.executemany("INSERT INTO cases VALUES (?,?,?,?,?,?)", records)
+    with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
+        check(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+              and sorted(db.execute("SELECT * FROM cases")) == sorted(records)
+              and [json.loads(v) for v in db.execute("SELECT * FROM design").fetchone()] == [cfg, summary],
+              "Итог не совпадает с базой заездов")
+    hashes = {p.name: digest(p) for p in [csv_path, results / "conclusion.json", db_path]}
+    save(folder / "verification.json", hashes)
+
+
+def run(dotnet, dll, number, workers):
+    verified_reviews(SERIES)
+    folder = SERIES / f"round-{number:03}"
+    reg = folder / "registration"
+    cfg = read_json(reg / "registration.json")
+    check(number == cfg["round"] and cfg["format"] == "transfer-v1", "Неверная регистрация")
+    if number != 12:
+        design = read_json(reg / "design.json")
+        check(digest(reg / "design.json") == cfg["designSha256"] and all(cfg[k] == v for k, v in design.items())
+              and cfg["dll"] == digest(dll) and cfg["trainingDatabase"] == digest(folder / "training.sqlite3"),
+              "Регистрация не совпадает с исходным дизайном, сборкой или обучением")
+    for name in ("next-context.md", "protocol.md", "request.md"):
+        check(digest(reg / name) == cfg["files"][name], "Изменён вход исследования")
+    check((reg / "request.md").read_bytes() == (reg / "next-context.md").read_bytes() + b"\n" +
+          (reg / "protocol.md").read_bytes(), "Память не передана целиком")
+    check((reg / "protocol.md").read_text(encoding="utf-8") ==
+          (DOCS / f"round-{number:03}-preregistration.md").read_text(encoding="utf-8"), "Изменён протокол")
+    archive = SERIES / "round-011"
+    weights = archive / "rungs/0006146048" if number == 12 else folder / "weights"
+    check(len(cfg["weights"]) == len(cfg["trainingSeeds"]) * len(cfg.get("groups", ["n3", "n12"])),
+          "Неполный набор весов")
+    tasks = []
+    groups = cfg.get("groups", ["n3", "n12"])
+    check(len(set(groups)) == len(groups) and all(g.isascii() and g.isalnum() for g in groups),
+          "Некорректная группа обучения")
+    check(len(set(cfg["trainingSeeds"])) == len(cfg["trainingSeeds"]) == 6 and
+          all(type(s) is int for s in cfg["trainingSeeds"]), "Ожидаются шесть разных seed")
+    check(len(set(cfg["starts"])) == len(cfg["starts"]) > 0 and
+          all(type(s) is int for s in cfg["starts"]), "Некорректные старты")
+    check(len({tuple(m) for m in cfg["maps"]}) == len(cfg["maps"]) and
+          {f for f, m in cfg["maps"]} == {0, 1, 2} and all(type(m) is int for f, m in cfg["maps"]),
+          "Нужны разные карты трёх семейств")
+    check(len(set(cfg["modes"])) == len(cfg["modes"]) and "uniform" in cfg["modes"]
+          and all(set(m) <= set("abcdefghijklmnopqrstuvwxyz0123456789:.") for m in cfg["modes"]),
+          "Неверные режимы")
+    for group in groups:
+        for seed in cfg["trainingSeeds"]:
+            model = f"{group}-seed{seed}"
+            cp = weights / (model + ".gz")
+            check(digest(cp) == cfg["weights"][cp.name], "Контрольная сумма весов изменилась")
+            for mode in cfg["modes"]:
+                if mode == "uniform" and (group != groups[0] or seed != cfg["trainingSeeds"][0]):
+                    continue
+                for family, map_seed in cfg["maps"]:
+                    tasks.append((cfg, dotnet, dll, cp, model, mode, family, map_seed, cfg["starts"], folder / "raw"))
+    for d in ("raw", "replay", "results"):
+        (folder / d).mkdir(parents=True, exist_ok=True)
+    save(folder / "engine.json", dict(dll=digest(dll), registration=digest(reg / "registration.json")))
+    if number == 12:
+        source = read_json(archive / "results/n3-seed141-holdout.json")
+        for family in (1, 2):
+            subset = [r for r in source if r["family"] == family]
+            _, _, actual = evaluate((cfg, dotnet, dll, weights / "n3-seed141.gz", "n3-seed141", "greedy",
+                                     family, subset[0]["mapSeed"], [r["start"] for r in subset], folder / "replay"))
+            check(all(r["traceSha256"].lower() == s["traceSha256"].lower() for r, s in zip(actual, subset)),
+                  "Не воспроизведены исходные траектории 011")
+    rows = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for i, (model, mode, cases) in enumerate(pool.map(evaluate, tasks), 1):
+            group, seed = model.rsplit("-seed", 1)
+            for case in cases:
+                row = {k: case[k] for k in ("family", "mapSeed", "start", "policySeed", "checkpointSha256",
+                       "traceSha256", "captures", "first128", "after128", "tailCaptures", "stationarySteps",
+                       "maxStationaryRun", "stationaryTail")}
+                rows.append(dict(arm="uniform" if mode == "uniform" else group + "/" + mode,
+                                 trainSeed=0 if mode == "uniform" else int(seed),
+                                 **row, bins=[w["captures"] for w in case["windows"]]))
+            if i % 12 == 0:
+                print(f"{i}/{len(tasks)} пакетов проверено", flush=True)
+    check(len(rows) == len(tasks) * len(cfg["starts"]), "Пропуск результата")
+    summary = summarize(rows, cfg)
+    register_results(folder, cfg, rows, summary)
+    print(f"Раунд {number:03}, заездов {len(rows)}, разности {summary['pairedDifferences']}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("round", type=int)
+    parser.add_argument("dll", type=Path)
+    parser.add_argument("--dotnet", default="dotnet")
+    parser.add_argument("--workers", type=int, default=2, choices=[1, 2, 3, 4])
+    args = parser.parse_args()
+    run(args.dotnet, args.dll.resolve(strict=True), args.round, args.workers)

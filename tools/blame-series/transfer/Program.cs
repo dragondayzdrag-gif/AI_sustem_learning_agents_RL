@@ -1,0 +1,162 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using TanksAI.Core;
+
+internal sealed record EvaluationOptions(
+    string CheckpointPath, int Family, int MapSeed, int[] Starts, string Policy,
+    int BasePolicySeed, double? Epsilon, double? Temperature, int Steps, string OutputPath);
+
+internal static class Program
+{
+    private const string Usage = """
+        BlameTransfer train --settings <профиль.json> --steps <абсолютный шаг> [--checkpoint <вход.gz>] --out <новый каталог>
+        BlameTransfer eval --checkpoint <вход.gz> --family <номер> --seed <карта> (--start <старт> | --starts <1,2,3>)
+          --policy <greedy|uniform|epsilon|softmax|normalized> --policy-seed <целое> --steps <длина> --out <новый файл.json>
+          Для epsilon укажите --epsilon <0…1>, для softmax и normalized укажите --temperature <число больше нуля>.
+          Семейство -1 оставляет исходную карту. Длина оценки от 1 до 2 000 000 ходов.
+          Зерно политики равно сумме --policy-seed и старта по модулю 2^32.
+          При оценке из состояния обучения загружаются только настройки и веса. Сверьте checkpointSha256 с источником.
+        """;
+
+    private sealed class UsageException(string message) : Exception(message) { }
+
+    public static int Main(string[] args)
+    {
+        if (args is ["--help"] or ["-h"])
+        {
+            Console.WriteLine(Usage);
+            return 0;
+        }
+        try
+        {
+            if (args.Length == 0 || args[0] is not ("train" or "eval"))
+                throw new UsageException("Выберите команду train или eval.");
+            var options = new Dictionary<string, string>(StringComparer.Ordinal);
+            for (int i = 1; i < args.Length; i += 2)
+            {
+                if (!args[i].StartsWith("--", StringComparison.Ordinal) || i + 1 == args.Length ||
+                    string.IsNullOrWhiteSpace(args[i + 1]) || args[i + 1].StartsWith("--", StringComparison.Ordinal))
+                    throw new UsageException("Каждый ключ должен иметь одно значение.");
+                if (!options.TryAdd(args[i], args[i + 1]))
+                    throw new UsageException("Нельзя повторять ключи.");
+            }
+
+            string output = CheckedPath(Take(options, "--out"));
+            if (File.Exists(output) || Directory.Exists(output))
+                throw new UsageException("Путь --out уже занят. Выберите новый путь.");
+            if (args[0] == "train")
+            {
+                string settings = CheckedPath(Take(options, "--settings"));
+                string checkpoint = options.Remove("--checkpoint", out var path) ? CheckedPath(path) : null;
+                if (!long.TryParse(Take(options, "--steps"), NumberStyles.None, CultureInfo.InvariantCulture,
+                                   out long steps) || steps <= 0)
+                    throw new UsageException("Абсолютный шаг должен быть положительным целым числом.");
+                RequireNoExtraOptions(options);
+                Training.Run(settings, steps, checkpoint, output);
+            }
+            else
+            {
+                var evaluation = ParseEvaluation(options, output);
+                RequireNoExtraOptions(options);
+                Evaluation.Run(evaluation);
+            }
+            return 0;
+        }
+        catch (UsageException error)
+        {
+            Console.Error.WriteLine(error.Message);
+            Console.Error.WriteLine(Usage);
+            return 2;
+        }
+        catch (InvalidDataException error)
+        {
+            Console.Error.WriteLine(error.Message);
+        }
+        catch (Exception error)
+        {
+            // Системные ошибки могут содержать локальные пути или фрагменты входных данных.
+            Console.Error.WriteLine($"Команда не выполнена ({error.GetType().Name}). Проверьте входные файлы, настройки и доступ к каталогу результата.");
+        }
+        return 1;
+    }
+
+    private static EvaluationOptions ParseEvaluation(Dictionary<string, string> options, string output)
+    {
+        string checkpoint = CheckedPath(Take(options, "--checkpoint"));
+        int family = Integer(Take(options, "--family"), "--family");
+        if (family < -1 || family >= BlameArena.FamilyCount)
+            throw new UsageException($"Укажите --family от -1 до {BlameArena.FamilyCount - 1}.");
+        int mapSeed = Integer(Take(options, "--seed"), "--seed");
+        int baseSeed = Integer(Take(options, "--policy-seed"), "--policy-seed");
+        int steps = Integer(Take(options, "--steps"), "--steps");
+        if (steps is < 1 or > 2_000_000) throw new UsageException("Длина оценки должна быть от 1 до 2 000 000 ходов.");
+        if (options.ContainsKey("--start") == options.ContainsKey("--starts"))
+            throw new UsageException("Укажите ровно один из ключей --start или --starts.");
+        int[] starts = options.Remove("--start", out var start)
+            ? [Integer(start, "--start")]
+            : Take(options, "--starts").Split(',').Select(s => Integer(s, "--starts")).ToArray();
+        if (starts.Distinct().Count() != starts.Length)
+            throw new UsageException("Значения в --starts должны быть разными.");
+
+        string policy = Take(options, "--policy");
+        double? epsilon = null, temperature = null;
+        switch (policy)
+        {
+            case "greedy":
+            case "uniform":
+                break;
+            case "epsilon":
+                epsilon = Number(options, "--epsilon");
+                if (epsilon < 0 || epsilon > 1) throw new UsageException("Требуется 0 ≤ ε ≤ 1.");
+                break;
+            case "softmax":
+            case "normalized":
+                temperature = Number(options, "--temperature");
+                if (temperature <= 0) throw new UsageException("Температура должна быть больше нуля.");
+                break;
+            default:
+                throw new UsageException("Неизвестная политика выбора действия.");
+        }
+        return new EvaluationOptions(checkpoint, family, mapSeed, starts, policy, baseSeed, epsilon, temperature, steps, output);
+    }
+
+    private static string CheckedPath(string value)
+    {
+        string path = Path.GetFullPath(value);
+        if (OperatingSystem.IsWindows() && (path.StartsWith(@"\\", StringComparison.Ordinal) || path.AsSpan(2).Contains(':')))
+            throw new UsageException("Укажите обычный путь на локальном томе.");
+
+        // Сначала проверяем родительские каталоги, чтобы не проходить через ссылку или junction.
+        var parts = new Stack<DirectoryInfo>();
+        for (var part = new DirectoryInfo(path); part != null; part = part.Parent)
+            parts.Push(part);
+        foreach (var part in parts)
+        {
+            if (part.Name.TrimEnd(' ', '.').Equals("saves", StringComparison.OrdinalIgnoreCase))
+                throw new UsageException("Архив saves недоступен для этой команды.");
+            FileAttributes attributes = part.Attributes;
+            if (attributes != (FileAttributes)(-1) && (attributes & FileAttributes.ReparsePoint) != 0)
+                throw new UsageException("В пути обнаружена ссылка или перенаправление.");
+        }
+        return path;
+    }
+
+    private static void RequireNoExtraOptions(Dictionary<string, string> options)
+    {
+        if (options.Count != 0) throw new UsageException("Передан лишний или несовместимый ключ.");
+    }
+
+    private static string Take(Dictionary<string, string> options, string key) =>
+        options.Remove(key, out string value) ? value : throw new UsageException($"Укажите {key}.");
+
+    private static int Integer(string text, string key) =>
+        int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int value)
+            ? value : throw new UsageException($"Для {key} требуется 32-битное целое число.");
+
+    private static double Number(Dictionary<string, string> options, string key) =>
+        double.TryParse(Take(options, key), NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value)
+            ? value : throw new UsageException($"Для {key} требуется конечное число. Десятичный разделитель — точка.");
+}
