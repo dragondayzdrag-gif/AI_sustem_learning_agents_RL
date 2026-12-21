@@ -147,6 +147,7 @@ def overnight_round(folder, papers, notes):
 
 def transfer_entry(folder, papers):
     """Пересчитать результат из таблицы заездов до включения прогноза в память."""
+    from audit_transfer import read_cases
     from transfer_round import summarize
     reg = folder / "registration"
     cfg = read_json(reg / "registration.json")
@@ -171,23 +172,7 @@ def transfer_entry(folder, papers):
         path = (project / item["path"]).resolve()
         if not path.is_relative_to(project) or digest(path) != item["sha256"]:
             raise ValueError(f"{folder.name}: изменились материалы отчёта")
-    rows = csv_rows(results / "cases.csv")
-    groups = cfg.get("groups", ["n3", "n12"])
-    expected = {(g + "/" + mode, s, f, m, start)
-                for g in groups for mode in cfg["modes"] if mode != "uniform" for s in cfg["trainingSeeds"]
-                for f, m in cfg["maps"] for start in cfg["starts"]}
-    expected |= {("uniform", 0, f, m, start) for f, m in cfg["maps"] for start in cfg["starts"]}
-    for r in rows:
-        for field in ("trainSeed", "family", "mapSeed", "start", "captures", "first128", "after128",
-                      "tailCaptures", "stationarySteps", "maxStationaryRun"):
-            r[field] = int(r[field])
-        r["bins"] = list(map(int, r["bins"].split()))
-        if (len(r["bins"]) != 40 or min(r["bins"]) < 0 or sum(r["bins"]) != r["captures"]
-                or sum(r["bins"][-10:]) != r["tailCaptures"] or r["first128"] + r["after128"] != r["captures"]):
-            raise ValueError(f"{folder.name}: нарушена арифметика окон")
-    if len(rows) != len(expected) or {(r["arm"], r["trainSeed"], r["family"], r["mapSeed"], r["start"])
-                                      for r in rows} != expected:
-        raise ValueError(f"{folder.name}: неполный или повторный набор заездов")
+    rows = read_cases(results / "cases.csv", cfg)
     report = summarize(rows, cfg)
     if report != read_json(results / "conclusion.json"):
         raise ValueError(f"{folder.name}: вывод не подтверждён данными по заездам")
@@ -209,6 +194,7 @@ def transfer_entry(folder, papers):
                 forecast=forecast, support_criterion=criterion, selected=[], registered_sources=sources,
                 metrics=report["metrics"], comparison=report["pair"], improved_seeds=report["improvedSeeds"],
                 mean_difference=report["meanDifference"], interval=report["interval95"],
+                **({"paired_domain": report["pairedDomain"]} if "pairedDomain" in report else {}),
                 criterion_met=report["criterionMet"], forecast_check=receipt["forecast_check"],
                 limitations=receipt["limitations"], outputs=receipt["outputs"], result_sha256=hashes,
                 history_sha256=cfg["files"]["next-context.md"], request_sha256=cfg["files"]["request.md"],
@@ -305,7 +291,8 @@ def effect(rnd):
 
 def takeaway(rnd):
     if rnd.get("transfer"):
-        return (f"Разница в среднем {rnd['mean_difference']:+.2f} цели, улучшившихся пар "
+        where = " на сложных картах" if rnd.get("paired_domain") == "family>0" else ""
+        return (f"Разница в среднем{where} {rnd['mean_difference']:+.2f} цели, улучшившихся пар "
                 f"{rnd['improved_seeds']}/6. Критерий поддержки "
                 f"{'выполнен' if rnd['criterion_met'] else 'не выполнен'}. "
                 f"{rnd['forecast_check']} {rnd['limitations']}")

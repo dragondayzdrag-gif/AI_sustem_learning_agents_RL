@@ -6,7 +6,24 @@ from itertools import product
 from pathlib import Path
 
 from scientist_review import digest, read_json
-from transfer_round import check, summarize, DOCS
+from transfer_round import check, summarize, validate_hot, DOCS
+from check_geometry import diagnose
+
+
+def geometry_sensitivity(rows, cfg, evidence):
+    results = [diagnose(case) for case in evidence["cases"]]
+    check(results == evidence["results"] and [(r["family"], r["mapSeed"], r["start"]) for r in results]
+          == [(f, m, start) for f, m in cfg["maps"] for start in cfg["starts"]],
+          "Не совпала геометрия, карта или старт")
+    excluded = {(r["mapSeed"], r["start"]) for r in results if r["unreachable"]}
+    keep = [r for r in rows if (r["mapSeed"], r["start"]) not in excluded]
+    check({r["family"] for r in keep} == {0, 1, 2}, "После исключения отсутствует семейство карт")
+    other = summarize(keep, cfg)
+    return dict(excluded=len(excluded), conditions=len(results), rows=len(keep),
+                hardPerArm=sum(r["arm"] == cfg["pair"][0] and r["family"] != 0 for r in keep),
+                hardGoals=other["hardGoals"], hardLate=other["hardLate"], wins=other["improvedSeeds"],
+                meanDifference=other["meanDifference"], interval95=other["interval95"],
+                criterionMet=other["criterionMet"])
 
 
 def read_cases(csv_path, cfg):
@@ -22,6 +39,10 @@ def read_cases(csv_path, cfg):
                       "after128", "tailCaptures", "stationarySteps", "maxStationaryRun", "stationaryTail"):
             row[field] = int(row[field])
         row["bins"] = list(map(int, row["bins"].split()))
+        if "adaptive" in cfg:
+            for field in ("hotSteps", "hotSwitches", "hotCaptures"):
+                row[field] = int(row[field])
+            validate_hot(row, cfg, "/adaptive:" in row["arm"])
         key = (row["arm"], row["trainSeed"], row["family"], row["mapSeed"], row["start"])
         check(key in expected, "Лишнее или повторное условие проверки")
         expected.remove(key)
@@ -53,6 +74,27 @@ def audit(number):
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
               "Настройки отличаются от исходного дизайна")
         train = read_json(folder / "Обучение.json")
+        if "sourceRound" in reg:
+            origin = DOCS / f"review-{reg['sourceRound']:03}"
+            prior = read_json(origin / "registration.json")
+            check(digest(origin / "registration.json") == reg["sourceRegistration"] and
+                  reg["trainingDatabase"] == prior["trainingDatabase"] and all(
+                  prior["weights"][k] == v for k, v in reg["weights"].items()),
+                  "Нет связи с исходными весами")
+            check(train == [r for r in read_json(origin / "Обучение.json") if r["model"] in reg["profileHashes"]],
+                  "Данные о замороженных моделях изменились")
+        if "mapSelection" in reg:
+            selected = folder / "Отбор карт.json"
+            sample = read_json(selected)
+            check(digest(selected) == reg["mapSelection"] and sample["selected"] == reg["maps"]
+                  and sample["starts"] == reg["starts"], "Не совпала выборка карт")
+            pool = [[f, sample["first"] + f * sample["pool"] + i] for f in range(3) for i in range(sample["pool"])]
+            check([(r["family"], r["mapSeed"], r["start"]) for r in sample["results"]]
+                  == [(f, m, start) for f, m in pool for start in reg["starts"]], "Пропуски в исходных данных карт")
+            excluded = {r["mapSeed"] for r in sample["results"] if r["unreachable"]}
+            check(sorted(excluded) == sample["rejected"] and reg["maps"] == [m for family in range(3)
+                  for m in [p for p in pool if p[0] == family and p[1] not in excluded][:sample["perFamily"]]],
+                  "Нарушен порядок отбора карт")
         check(len(train) == len(reg["weights"]) and len({r["model"] for r in train}) == len(train),
               "Повторы или пропуски обучения")
         for r in train:
@@ -66,6 +108,10 @@ def audit(number):
     rows = read_cases(folder / "Заезды.csv", reg)
     result = summarize(rows, reg)
     check(result == read_json(folder / "Итог.json"), "Решение расходится с таблицей")
+    if number == 14:
+        sensitivity = geometry_sensitivity(rows, reg, read_json(folder / "Геометрия.json"))
+        check(sensitivity == read_json(folder / "Чувствительность.json"), "Повторная оценка не совпадает")
+        print("При исключении стартов с геометрическим риском", sensitivity)
     print(f"Раунд {number:03}. Проверено заездов {len(rows)}, выполнен критерий: {result['criterionMet']}")
 
 

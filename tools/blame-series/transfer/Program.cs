@@ -7,15 +7,18 @@ using TanksAI.Core;
 
 internal sealed record EvaluationOptions(
     string CheckpointPath, int Family, int MapSeed, int[] Starts, string Policy,
-    int BasePolicySeed, double? Epsilon, double? Temperature, int Steps, string OutputPath);
+    int BasePolicySeed, double? Epsilon, double? Temperature, int Steps, string OutputPath,
+    double? HotTemperature, int? Patience);
 
 internal static class Program
 {
     private const string Usage = """
         BlameTransfer train --settings <профиль.json> --steps <абсолютный шаг> [--checkpoint <вход.gz>] --out <новый каталог>
         BlameTransfer eval --checkpoint <вход.gz> --family <номер> --seed <карта> (--start <старт> | --starts <1,2,3>)
-          --policy <greedy|uniform|epsilon|softmax|normalized> --policy-seed <целое> --steps <длина> --out <новый файл.json>
-          Для epsilon укажите --epsilon <0…1>, для softmax и normalized укажите --temperature <число больше нуля>.
+          --policy <greedy|uniform|epsilon|softmax|normalized|adaptive> --policy-seed <целое> --steps <длина> --out <новый файл.json>
+          Для epsilon укажите --epsilon <0…1>, для softmax, normalized и adaptive укажите --temperature <число больше нуля>.
+          Для adaptive также укажите --hot-temperature <выше базовой> и --patience <целое число ходов без захвата от 1>.
+          После этого числа ходов температура повышается со следующего хода и возвращается к базовой после захвата.
           Семейство -1 оставляет исходную карту. Длина оценки от 1 до 2 000 000 ходов.
           Зерно политики равно сумме --policy-seed и старта по модулю 2^32.
           При оценке из состояния обучения загружаются только настройки и веса. Сверьте checkpointSha256 с источником.
@@ -102,7 +105,8 @@ internal static class Program
             throw new UsageException("Значения в --starts должны быть разными.");
 
         string policy = Take(options, "--policy");
-        double? epsilon = null, temperature = null;
+        double? epsilon = null, temperature = null, hotTemperature = null;
+        int? patience = null;
         switch (policy)
         {
             case "greedy":
@@ -114,13 +118,23 @@ internal static class Program
                 break;
             case "softmax":
             case "normalized":
+            case "adaptive":
                 temperature = Number(options, "--temperature");
                 if (temperature <= 0) throw new UsageException("Температура должна быть больше нуля.");
+                if (policy == "adaptive")
+                {
+                    hotTemperature = Number(options, "--hot-temperature");
+                    if (hotTemperature <= temperature)
+                        throw new UsageException("--hot-temperature должна быть выше --temperature.");
+                    patience = Integer(Take(options, "--patience"), "--patience");
+                    if (patience <= 0) throw new UsageException("--patience должно быть больше нуля.");
+                }
                 break;
             default:
                 throw new UsageException("Неизвестная политика выбора действия.");
         }
-        return new EvaluationOptions(checkpoint, family, mapSeed, starts, policy, baseSeed, epsilon, temperature, steps, output);
+        return new EvaluationOptions(checkpoint, family, mapSeed, starts, policy, baseSeed, epsilon, temperature,
+                                     steps, output, hotTemperature, patience);
     }
 
     private static string CheckedPath(string value)

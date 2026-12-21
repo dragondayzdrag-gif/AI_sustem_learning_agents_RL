@@ -87,6 +87,18 @@ def validate_case(row, horizon):
           "Отсутствует хеш траектории")
 
 
+def validate_hot(row, cfg, active):
+    steps, starts, captures = (row[k] for k in ("hotSteps", "hotSwitches", "hotCaptures"))
+    check(all(type(n) is int and n >= 0 for n in (steps, starts, captures)), "Некорректные счётчики переключений")
+    if not active:
+        check(steps == starts == captures == 0, "Постоянная политика меняла температуру")
+        return
+    pause = cfg["adaptive"]["patience"]
+    check(starts <= steps and (starts > 0) == (steps > 0) and steps + pause * starts <= cfg["horizon"]
+          and max(0, starts - 1) <= captures <= min(row["captures"], 3 * starts),
+          "Несовместимые длительности или число захватов при повышенной температуре")
+
+
 def evaluate(task):
     cfg, dotnet, dll, path, model, mode, family, map_seed, starts, dst = task
     policy, _, arg = mode.partition(":")
@@ -97,6 +109,9 @@ def evaluate(task):
                "--out", str(destination)]
     if arg:
         command.extend(["--epsilon" if policy == "epsilon" else "--temperature", arg])
+    if policy == "adaptive":
+        command.extend(["--hot-temperature", str(cfg["adaptive"]["hotTemperature"]),
+                        "--patience", str(cfg["adaptive"]["patience"])])
     receipt = destination.with_suffix(".sha256")
     if not receipt.exists():
         # Повторный запуск после обрыва между публикацией пакета и квитанции.
@@ -127,6 +142,11 @@ def evaluate(task):
         check(row["checkpointSha256"].lower() == cfg["weights"][model + ".gz"]
               and row["checkpointStep"] == cfg.get("steps", 6146048), "Другие веса")
         validate_case(row, cfg["horizon"])
+        if policy == "adaptive":
+            check(row["patience"] == cfg["adaptive"]["patience"]
+                  and math.isclose(row["hotTemperature"], cfg["adaptive"]["hotTemperature"], abs_tol=1e-7),
+                  "Изменились условия смены температуры")
+            validate_hot(row, cfg, True)
     return model, mode, cases
 
 
@@ -151,7 +171,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in (12, 13, 14), "Для этого раунда не задан критерий")
+    check(number in (12, 13, 14, 15), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -169,7 +189,7 @@ def summarize(rows, cfg):
     result = dict(round=cfg["round"], metrics=metrics, pair=[base, candidate], pairedDifferences=diffs,
                   meanDifference=statistics.mean(diffs), interval95=paired_interval(diffs),
                   improvedSeeds=wins, beatsUniformOnAllFamilies=positive, criterionMet=supported)
-    if number in (13, 14):
+    if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
         def hard(arm, seed=None):
@@ -178,6 +198,23 @@ def summarize(rows, cfg):
             return sum(r["captures"] for r in hard(arm, seed))
         def late(arm):
             return sum(r["tailCaptures"] >= 2 for r in hard(arm))
+        if number == 15:
+            hot = "wide/normalized:1.8"
+            groups = [base, candidate, hot]
+            def active(arm):
+                return sum(sum(x > 0 for x in r["bins"]) for r in hard(arm))
+            def by_seed(arm, seed):
+                return sum(r["tailCaptures"] >= 2 for r in hard(arm, seed))
+            better = sum(by_seed(candidate, s) > by_seed(base, s) for s in cfg["trainingSeeds"])
+            meets = (score(candidate) * 10 >= score(base) * 9 and late(candidate) >= late(base) + 8
+                     and better >= 4 and active(candidate) > active(base) and positive)
+            result.update(criterionMet=meets, pairedDomain="family>0", lateImprovedSeeds=better,
+                          hardGoals=[score(k) for k in groups], hardLate=[late(k) for k in groups],
+                          hardActive=[active(k) for k in groups], hardOrder=groups,
+                          hotTotals={k: sum(r[k] for r in hard(candidate))
+                                     for k in ("hotSteps", "hotSwitches", "hotCaptures")},
+                          betterThanHot=(score(candidate) > score(hot) and late(candidate) >= late(hot)))
+            return result
         if number == 14:
             meets = (score(candidate) * 10 >= score(base) * 11 and wins >= 5 and late(candidate) >= late(base)
                      and positive and b["goals"] * 10 >= a["goals"] * 9)
@@ -232,10 +269,19 @@ def run(dotnet, dll, number, workers):
     reg = folder / "registration"
     cfg = read_json(reg / "registration.json")
     check(number == cfg["round"] and cfg["format"] == "transfer-v1", "Неверная регистрация")
+    trained = folder
+    if "sourceRound" in cfg:
+        source = cfg["sourceRound"]
+        check(type(source) is int and 12 < source < number, "Некорректный источник весов")
+        trained = SERIES / f"round-{source:03}"
+        check(digest(trained / "registration/registration.json") == cfg["sourceRegistration"],
+              "Регистрация исходного обучения изменилась")
+    if "mapSelection" in cfg:
+        check(digest(folder / "map-selection.json") == cfg["mapSelection"], "Изменился отбор карт")
     if number != 12:
         design = read_json(reg / "design.json")
         check(digest(reg / "design.json") == cfg["designSha256"] and all(cfg[k] == v for k, v in design.items())
-              and cfg["dll"] == digest(dll) and cfg["trainingDatabase"] == digest(folder / "training.sqlite3"),
+              and cfg["dll"] == digest(dll) and cfg["trainingDatabase"] == digest(trained / "training.sqlite3"),
               "Регистрация не совпадает с исходным дизайном, сборкой или обучением")
     for name in ("next-context.md", "protocol.md", "request.md"):
         check(digest(reg / name) == cfg["files"][name], "Изменён вход исследования")
@@ -244,7 +290,7 @@ def run(dotnet, dll, number, workers):
     check((reg / "protocol.md").read_text(encoding="utf-8") ==
           (DOCS / f"round-{number:03}-preregistration.md").read_text(encoding="utf-8"), "Изменён протокол")
     archive = SERIES / "round-011"
-    weights = archive / "rungs/0006146048" if number == 12 else folder / "weights"
+    weights = archive / "rungs/0006146048" if number == 12 else trained / "weights"
     check(len(cfg["weights"]) == len(cfg["trainingSeeds"]) * len(cfg.get("groups", ["n3", "n12"])),
           "Неполный набор весов")
     tasks = []
@@ -290,6 +336,9 @@ def run(dotnet, dll, number, workers):
                 row = {k: case[k] for k in ("family", "mapSeed", "start", "policySeed", "checkpointSha256",
                        "traceSha256", "captures", "first128", "after128", "tailCaptures", "stationarySteps",
                        "maxStationaryRun", "stationaryTail")}
+                if "adaptive" in cfg:
+                    row.update({k: case.get(k, 0) for k in ("hotSteps", "hotSwitches", "hotCaptures")})
+                    validate_hot(row, cfg, mode.startswith("adaptive:"))
                 rows.append(dict(arm="uniform" if mode == "uniform" else group + "/" + mode,
                                  trainSeed=0 if mode == "uniform" else int(seed),
                                  **row, bins=[w["captures"] for w in case["windows"]]))

@@ -38,6 +38,13 @@ def design(number):
                     starts=[814201, 814223, 814247], maps=[[i // 2, 14122001 + i] for i in range(6)],
                     policySeed=220014, modes=["normalized:1.15", "normalized:1.8", "uniform", "greedy"],
                     pair=["single/normalized:1.15", "varied/normalized:1.15"])
+    if number == 15:
+        return dict(groups=["wide"], steps=81920, trainingSeeds=list(range(241, 247)), sourceRound=13,
+                    starts=[815201, 815223, 815247],
+                    maps=[[i // 4, 15122000 + d] for i, d in enumerate((2, 3, 4, 5, 28, 30, 31, 32, 50, 51, 52, 54))],
+                    policySeed=220015, modes=["normalized:1.15", "normalized:1.8", "adaptive:1.15", "uniform"],
+                    adaptive={"hotTemperature": 1.8, "patience": 500},
+                    pair=["wide/normalized:1.15", "wide/adaptive:1.15"])
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -69,14 +76,31 @@ def prepare(number, dll):
                 stage.write_bytes(data)
         check(path.read_bytes() == data, "Изменились входные данные опыта")
     cfg = design(number)
+    if number >= 15:
+        selection = folder / "map-selection.json"
+        selection_data = read_json(selection)
+        check(selection_data["selected"] == cfg["maps"] and selection_data["starts"] == cfg["starts"],
+              "Не подтверждён исходный набор карт и стартов")
+        cfg["mapSelection"] = digest(selection)
     source = SERIES / "round-011/profiles/n3-seed141.json"
     hashes = {}
     base = read_json(source)
+    if "sourceRound" in cfg:
+        prior = SERIES / f"round-{cfg['sourceRound']:03}"
+        origin = read_json(prior / "registration/registration.json")
+        cfg["sourceRegistration"] = digest(prior / "registration/registration.json")
+        check(cfg["sourceRegistration"] == read_json(prior / "status.json")["registration"]
+              and origin["steps"] == cfg["steps"], "Исходное обучение не подтверждено")
     for group in cfg["groups"]:
         for seed in cfg["trainingSeeds"]:
             model = f"{group}-seed{seed}"
             path = folder / "profiles" / (model + ".json")
-            settings = make_profile(base, cfg, group, seed, f"Эра Блейма {number:03} · {model}")
+            if "sourceRound" in cfg:
+                profile = prior / "profiles" / (model + ".json")
+                check(digest(profile) == origin["profileHashes"][model], "Изменился исходный профиль")
+                settings = read_json(profile)
+            else:
+                settings = make_profile(base, cfg, group, seed, f"Эра Блейма {number:03} · {model}")
             save(path, settings)
             hashes[model] = digest(path)
     existing = reg / "design.json"
@@ -89,6 +113,18 @@ def prepare(number, dll):
 
 def train(number, dotnet, dll):
     cfg, folder = prepare(number, dll)
+    if "sourceRound" in cfg:
+        prior = SERIES / f"round-{cfg['sourceRound']:03}"
+        origin = read_json(prior / "registration/registration.json")
+        models = cfg["profileHashes"]
+        weights = {model + ".gz": origin["weights"][model + ".gz"] for model in models}
+        check(digest(prior / "training.sqlite3") == origin["trainingDatabase"] and all(
+              digest(prior / "weights" / name) == sha for name, sha in weights.items()), "Повреждён исходный архив")
+        save(folder / "registration/registration.json", dict(cfg, weights=weights,
+             designSha256=digest(folder / "registration/design.json"), trainingDatabase=origin["trainingDatabase"],
+             trainMs={k: origin["trainMs"][k] for k in models}))
+        print("Зарегистрированы замороженные сети", len(weights), "повторное обучение не проводилось")
+        return
     weights, stats = {}, {}
     for j, seed in enumerate(cfg["trainingSeeds"]):
         groups = cfg["groups"]

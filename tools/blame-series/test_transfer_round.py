@@ -146,6 +146,34 @@ class TransferTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             summarize(rows, dict(cfg, round=999))
 
+    def test_adaptive_counts_and_paired_decision(self):
+        from train_transfer import design
+        from transfer_round import validate_hot
+        cfg = dict(design(15), round=15, horizon=20000)
+        cfg["trainMs"] = {f"wide-seed{s}": 1 for s in cfg["trainingSeeds"]}
+        base, candidate = cfg["pair"]
+        row = dict(captures=2, hotSteps=1121, hotSwitches=2, hotCaptures=1)
+        validate_hot(row, cfg, True)
+        for field, value in (("hotSteps", 19001), ("hotCaptures", 0), ("hotSwitches", 0),
+                             ("hotSteps", 1.0), ("hotCaptures", 3)):
+            with self.assertRaises(ValueError):
+                validate_hot(dict(row, **{field: value}), cfg, True)
+        with self.assertRaises(ValueError):
+            validate_hot(row, cfg, False)
+        rows = [dict(case(), **dict(row, captures=score), arm=g, trainSeed=s, family=f,
+                     bins=([1] * 40 if g == candidate else [1] * 25 + [0] * 15),
+                     tailCaptures=(5 if g in (candidate, "wide/normalized:1.8") else 0))
+                for g, score in ((base, 100), (candidate, 90), ("wide/normalized:1.8", 80), ("uniform", 30))
+                for s in ([0] if g == "uniform" else cfg["trainingSeeds"]) for f in range(3)]
+        result = summarize(rows, cfg)
+        self.assertTrue(result["criterionMet"])
+        self.assertTrue(result["betterThanHot"])
+        self.assertEqual(result["hardLate"], [0, 12, 12])
+        for r in rows:
+            if r["arm"] == candidate:
+                r["captures"] = 89
+        self.assertFalse(summarize(rows, cfg)["criterionMet"])
+
     def test_staged_file_fails_without_overwriting_another_writer(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "cases.csv"

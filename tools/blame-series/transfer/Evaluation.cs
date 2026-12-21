@@ -71,6 +71,8 @@ internal static class Evaluation
         int horizon = options.Steps, tailWindow = Math.Min(5000, horizon);
         int first128 = 0, tailCaptures = 0, stationarySteps = 0, stationaryTail = 0, maxStationaryRun = 0;
         int action = 0, direction = environment.Snapshot().Direction;
+        bool adaptive = options.Policy == "adaptive", hot = false;
+        int lastCaptureStep = 0, hotSteps = 0, hotSwitches = 0, hotCaptures = 0;
         var windows = new List<Window>((horizon + WindowSize - 1) / WindowSize);
         using var trace = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Span<byte> block = stackalloc byte[WindowSize * RecordBytes];
@@ -80,12 +82,22 @@ internal static class Evaluation
             int initialScore = environment.Score, stopped = 0, longest = 0;
             for (int step = from; step <= to; step++)
             {
-                if (environment.Steps % playback.EvaluationActionRepeat == 0)
-                    action = rules.MapAction(ChooseAction(options, network, environment, observation, random));
+                // Учитываем только завершённые ходы. Смена режима прерывает повтор действия.
+                bool useHot = adaptive && environment.Steps - lastCaptureStep >= options.Patience.Value;
+                if (useHot != hot || environment.Steps % playback.EvaluationActionRepeat == 0)
+                    action = rules.MapAction(ChooseAction(options, network, environment, observation, random, useHot));
+                if (useHot && !hot) hotSwitches++;
+                hot = useHot;
                 var previous = environment.Tank;
                 var result = environment.StepDemonstration(action);
                 if (result.Done || environment.Steps != step)
                     throw new InvalidDataException("Во время непрерывной оценки произошёл сброс или завершение эпизода.");
+                if (result.Captures > 0) lastCaptureStep = step;
+                if (hot)
+                {
+                    hotSteps++;
+                    hotCaptures += result.Captures;
+                }
                 if (action < TankEnvironment.ShotAction) direction = action;
                 var tank = environment.Tank;
                 if (step <= 128) first128 += result.Captures;
@@ -112,7 +124,7 @@ internal static class Evaluation
             stationarySteps += stopped;
             windows.Add(new Window(from, to, environment.Score - initialScore, environment.Score, stopped, longest));
         }
-        return new
+        var summary = new
         {
             family = options.Family, mapSeed = options.MapSeed, start, horizon, policy = options.Policy,
             epsilon = options.Epsilon, temperature = options.Temperature,
@@ -122,10 +134,18 @@ internal static class Evaluation
             captures = environment.Score, first128, after128 = environment.Score - first128,
             tailWindow, tailCaptures, stationarySteps, maxStationaryRun, stationaryTail, windows
         };
+        if (!adaptive) return summary;
+        var extended = JsonSerializer.SerializeToNode(summary).AsObject();
+        extended["hotTemperature"] = options.HotTemperature.Value;
+        extended["patience"] = options.Patience.Value;
+        extended["hotSteps"] = hotSteps;
+        extended["hotSwitches"] = hotSwitches;
+        extended["hotCaptures"] = hotCaptures;
+        return extended;
     }
 
     private static int ChooseAction(EvaluationOptions options, QNetwork network, TankEnvironment environment,
-        float[] observation, RandomSource random)
+        float[] observation, RandomSource random, bool hot)
     {
         if (options.Policy == "uniform" || (options.Policy == "epsilon" && random.Unit() < options.Epsilon.Value))
             return random.Next(network.ActionCount);
@@ -137,7 +157,7 @@ internal static class Evaluation
         if (options.Policy is "greedy" or "epsilon") return greedy;
 
         double scale = 1, maximum = q[greedy];
-        if (options.Policy == "normalized")
+        if (options.Policy is "normalized" or "adaptive")
         {
             double mean = 0, sumSquares = 0;
             foreach (double value in q) mean += value;
@@ -147,10 +167,11 @@ internal static class Evaluation
             scale = Math.Max(Math.Sqrt(sumSquares / q.Length), 1e-8);
         }
         Span<double> weights = stackalloc double[q.Length];
+        double temperature = hot ? options.HotTemperature.Value : options.Temperature.Value;
         double total = 0;
         for (int i = 0; i < q.Length; i++)
         {
-            weights[i] = Math.Exp((q[i] - maximum) / scale / options.Temperature.Value);
+            weights[i] = Math.Exp((q[i] - maximum) / scale / temperature);
             total += weights[i];
         }
         double pick = random.Unit() * total;
