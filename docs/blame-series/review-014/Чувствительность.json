@@ -1,0 +1,21 @@
+{
+  "excluded": 7,
+  "conditions": 18,
+  "rows": 605,
+  "hardPerArm": 30,
+  "hardGoals": [
+    1087,
+    1100
+  ],
+  "hardLate": [
+    5,
+    2
+  ],
+  "wins": 3,
+  "meanDifference": 0.43333333333333385,
+  "interval95": [
+    -17.466666666666665,
+    17.53333333333333
+  ],
+  "criterionMet": false
+}

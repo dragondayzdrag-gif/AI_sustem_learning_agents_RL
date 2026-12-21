@@ -1,0 +1,189 @@
+{
+  "round": 14,
+  "metrics": {
+    "original/greedy": {
+      "shows": 108,
+      "goals": 346,
+      "after128": 23,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 93,
+      "stationary": 1044744,
+      "median_longest_stop": 0.5,
+      "by_family": [
+        4.638888888888889,
+        3.3055555555555554,
+        1.6666666666666667
+      ]
+    },
+    "original/normalized:1.15": {
+      "shows": 108,
+      "goals": 16217,
+      "after128": 15823,
+      "last5000": 3240,
+      "two_late": 54,
+      "active500": 1476,
+      "stationary": 531814,
+      "median_longest_stop": 16.5,
+      "by_family": [
+        216.5,
+        204.02777777777777,
+        29.944444444444443
+      ]
+    },
+    "original/normalized:1.8": {
+      "shows": 108,
+      "goals": 18956,
+      "after128": 18650,
+      "last5000": 4016,
+      "two_late": 69,
+      "active500": 2256,
+      "stationary": 368406,
+      "median_longest_stop": 11.0,
+      "by_family": [
+        240.88888888888889,
+        246.13888888888889,
+        39.52777777777778
+      ]
+    },
+    "single/greedy": {
+      "shows": 108,
+      "goals": 328,
+      "after128": 3,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 88,
+      "stationary": 984753,
+      "median_longest_stop": 1.0,
+      "by_family": [
+        3.5,
+        3.5833333333333335,
+        2.0277777777777777
+      ]
+    },
+    "single/normalized:1.15": {
+      "shows": 108,
+      "goals": 16565,
+      "after128": 16163,
+      "last5000": 3392,
+      "two_late": 41,
+      "active500": 1357,
+      "stationary": 595768,
+      "median_longest_stop": 19.0,
+      "by_family": [
+        278.8333333333333,
+        161.22222222222223,
+        20.083333333333332
+      ]
+    },
+    "single/normalized:1.8": {
+      "shows": 108,
+      "goals": 17956,
+      "after128": 17659,
+      "last5000": 3699,
+      "two_late": 58,
+      "active500": 2009,
+      "stationary": 413325,
+      "median_longest_stop": 12.0,
+      "by_family": [
+        296.44444444444446,
+        170.22222222222223,
+        32.111111111111114
+      ]
+    },
+    "uniform": {
+      "shows": 18,
+      "goals": 498,
+      "after128": 492,
+      "last5000": 54,
+      "two_late": 10,
+      "active500": 287,
+      "stationary": 25031,
+      "median_longest_stop": 8.0,
+      "by_family": [
+        35,
+        31.333333333333332,
+        16.666666666666668
+      ]
+    },
+    "varied/greedy": {
+      "shows": 108,
+      "goals": 351,
+      "after128": 8,
+      "last5000": 0,
+      "two_late": 0,
+      "active500": 91,
+      "stationary": 596276,
+      "median_longest_stop": 0.0,
+      "by_family": [
+        4.444444444444445,
+        2.7777777777777777,
+        2.5277777777777777
+      ]
+    },
+    "varied/normalized:1.15": {
+      "shows": 108,
+      "goals": 20047,
+      "after128": 19616,
+      "last5000": 4240,
+      "two_late": 49,
+      "active500": 1717,
+      "stationary": 496637,
+      "median_longest_stop": 15.5,
+      "by_family": [
+        329.80555555555554,
+        204.30555555555554,
+        22.75
+      ]
+    },
+    "varied/normalized:1.8": {
+      "shows": 108,
+      "goals": 22160,
+      "after128": 21877,
+      "last5000": 5072,
+      "two_late": 63,
+      "active500": 2420,
+      "stationary": 346099,
+      "median_longest_stop": 12.0,
+      "by_family": [
+        343.0833333333333,
+        236.52777777777777,
+        35.94444444444444
+      ]
+    }
+  },
+  "pair": [
+    "single/normalized:1.15",
+    "varied/normalized:1.15"
+  ],
+  "pairedDifferences": [
+    -8.25,
+    50.16666666666667,
+    20.58333333333333,
+    -15.5,
+    128.25,
+    -38.00000000000001
+  ],
+  "meanDifference": 22.875,
+  "interval95": [
+    -15.77777777777778,
+    69.6111111111111
+  ],
+  "improvedSeeds": 3,
+  "beatsUniformOnAllFamilies": true,
+  "criterionMet": false,
+  "medianTrainMs": {
+    "single": 22841.694499999998,
+    "varied": 23184.6028,
+    "original": 22843.5936
+  },
+  "pairedDomain": "family>0",
+  "hardGoals": [
+    6527,
+    8174
+  ],
+  "hardLate": [
+    20,
+    19
+  ]
+}

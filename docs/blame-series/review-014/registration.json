@@ -1,0 +1,256 @@
+{
+  "groups": [
+    "single",
+    "varied",
+    "original"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    341,
+    342,
+    343,
+    344,
+    345,
+    346
+  ],
+  "profiles": {
+    "single": {},
+    "varied": {
+      "RandomizeWalls": true
+    },
+    "original": {}
+  },
+  "frozenXY": {
+    "single": {
+      "341": [
+        [
+          349,
+          69
+        ],
+        [
+          139,
+          184
+        ],
+        [
+          283,
+          179
+        ],
+        [
+          213,
+          62
+        ]
+      ],
+      "342": [
+        [
+          268,
+          146
+        ],
+        [
+          47,
+          124
+        ],
+        [
+          395,
+          179
+        ],
+        [
+          91,
+          210
+        ]
+      ],
+      "343": [
+        [
+          325,
+          64
+        ],
+        [
+          69,
+          188
+        ],
+        [
+          394,
+          144
+        ],
+        [
+          88,
+          123
+        ]
+      ],
+      "344": [
+        [
+          84,
+          78
+        ],
+        [
+          162,
+          204
+        ],
+        [
+          318,
+          132
+        ],
+        [
+          244,
+          47
+        ]
+      ],
+      "345": [
+        [
+          45,
+          191
+        ],
+        [
+          61,
+          95
+        ],
+        [
+          178,
+          167
+        ],
+        [
+          332,
+          81
+        ]
+      ],
+      "346": [
+        [
+          234,
+          87
+        ],
+        [
+          180,
+          234
+        ],
+        [
+          73,
+          164
+        ],
+        [
+          265,
+          177
+        ]
+      ]
+    }
+  },
+  "defaults": {
+    "EpsilonDecaySteps": 65536,
+    "WallLayoutSeed": 220014,
+    "RandomizeWalls": false
+  },
+  "starts": [
+    814201,
+    814223,
+    814247
+  ],
+  "maps": [
+    [
+      0,
+      14122001
+    ],
+    [
+      0,
+      14122002
+    ],
+    [
+      1,
+      14122003
+    ],
+    [
+      1,
+      14122004
+    ],
+    [
+      2,
+      14122005
+    ],
+    [
+      2,
+      14122006
+    ]
+  ],
+  "policySeed": 220014,
+  "modes": [
+    "normalized:1.15",
+    "normalized:1.8",
+    "uniform",
+    "greedy"
+  ],
+  "pair": [
+    "single/normalized:1.15",
+    "varied/normalized:1.15"
+  ],
+  "format": "transfer-v1",
+  "round": 14,
+  "registeredUtc": "2026-12-21T23:45:42.781774+00:00",
+  "files": {
+    "next-context.md": "0156934f232507aa43f06094d680b0fd71646def3ee6b3df50f6d88ae37ec635",
+    "protocol.md": "0952c36534c963da0ebe975c30da3512b85f5945d1c2faa420700e312aa5cd41",
+    "request.md": "7a587ef8c28120e61fa786eb9b862bfdd982e90587a35d920a881f94f7d07b7e"
+  },
+  "forecasts": 13,
+  "horizon": 20000,
+  "profileHashes": {
+    "single-seed341": "b65c70232085caae950cb7f0b608504de30760fe15a3ba1672ebcc4c5735d690",
+    "single-seed342": "f99a688bccb970f332a3af7c22d50d77f8e14241ceb7104433d4303a911a0e3c",
+    "single-seed343": "44848c6614e3b98c8e472b97df90eb97a692779475b7b3120c3d23df28d50e69",
+    "single-seed344": "2105bf77fcb3449d79478655541f5c80dc0022ca01428c292d4694ff76d3de85",
+    "single-seed345": "293acca3cb011e40cf80ce8a0e6e97289e10ec1b6dc1db6b03d76e8ce61e9860",
+    "single-seed346": "5a1cda999b9dcd7c5e1c577c2e9f2c33fe204c3cf4cbfb71bd9ad5c5d9887ae5",
+    "varied-seed341": "27e91c27f4fb521f4130ec9ee91dabf54f2da2898402cc2bb0f20e8186d0fadf",
+    "varied-seed342": "85fcc82d669cce46a44b491a356e53843a4d44c8a77d75ed0022aae73bb71182",
+    "varied-seed343": "79f41f34a94c8105f44c7671677e8a1a826989d5cb031150ae1896d9d32cb9e7",
+    "varied-seed344": "8364f01affb601e6fb2fdb84d38eb92932dba84bedfadffc4763ee79865a1595",
+    "varied-seed345": "9f1b8930d9f5a84b230b2227c80f5ad68485dcc0009adcf299818328204221e2",
+    "varied-seed346": "a4ebd77d9db5871177e1093bc232b144239c644bfeef097edba62a2566c26695",
+    "original-seed341": "e089fe80eac1c4234bf282afaf1b54f1cbd3d0dc501850c6c461dadbe4baf84a",
+    "original-seed342": "f3f1bc855a55bdfa6f439e991cd80e8a84ea354f9193289a6a3a9d8e3ccda682",
+    "original-seed343": "29b0acf4cc1969a22aa5d9c4ae9648a8ef0059ec4b08b20955301f7f793ca75c",
+    "original-seed344": "377a76ed355013f718d7578e1a27ef8bf21d55a7c491f5f4417e5c70fcb09f20",
+    "original-seed345": "8b84e3c37581e213fe5d49c010920798c4a844f70de36750279384d32d8dcedb",
+    "original-seed346": "f8f85be04c48e7d942c460ec0a4334a0283fd8f42ce09f0cc845a49863060e25"
+  },
+  "dll": "027bcbad0835aee3e04ef7bcf9ce503cc76d1a0719f33c0e2440cd5dabdaa85a",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249",
+  "weights": {
+    "single-seed341.gz": "d05b9408f9c5c724d90ad43c6f323a9ed01c4f119ea0660a34f7247815707a5a",
+    "varied-seed341.gz": "4e1eccbb50d54a4cfee87ba2fc268adaac8bb03d98757495ed052a6feb9e053b",
+    "original-seed341.gz": "7460758c15f57896aea8881dc6eaae7791a56aca9daca830535c57feefe048ca",
+    "varied-seed342.gz": "3c96181da1bd397e94607541a9a7fd5d4daafc722ea1e242058b98ee0a8d09c3",
+    "original-seed342.gz": "91e24df1230639ceb813c76b18d8a4d879ac7fcfe4e361c5fe14c8ef11b68bb5",
+    "single-seed342.gz": "8523121fb66121725d21ed60c17758e81268301b1b4b2ebdb10e4c41b4905c67",
+    "original-seed343.gz": "7affdba76e4d7aab252f643be1573e9a67f1014e813f509fa064d3d2b3b11465",
+    "single-seed343.gz": "367cc69c225b3fbcd145a086e5ed76a94e36282896727087a1bb3338c8b02868",
+    "varied-seed343.gz": "f54714e5a5cbeb487c0407eb3dc1e02f28b3110469770c210ff6295c33e2eb16",
+    "single-seed344.gz": "78ecf3b4d6e34495ccd796d41b55632e5a36dfa10b44261ce4013614d1d3b2fd",
+    "varied-seed344.gz": "a63a138709daa4cccf08a2fb043448af71cc70ecd80045dd49fb899f4161b528",
+    "original-seed344.gz": "4e4efd765850d42de890aaa4e1b0d2d5703b847d9e1b8400fd611d7a097eb910",
+    "varied-seed345.gz": "1e2a1aaf024d627937aee0649232015d59231fa07b1095db0407200625b4f062",
+    "original-seed345.gz": "193504c4661aaa16b668d5f20998fac4eea48993cd2d8874bf3cbf505824781e",
+    "single-seed345.gz": "926e35a0032010ab1715d59f169b8bf75642a6f2ad07c2b7a266639f12bf16e6",
+    "original-seed346.gz": "cd46b90f68c69f2a59e6e1367e5d941e2ff8d9b39f11b290a23c9507fe729796",
+    "single-seed346.gz": "16ef3caba4edc55c7d8e262a34d85a9621f313f23c3b08017a6a4ffad305fe87",
+    "varied-seed346.gz": "cfd54c52e969aa0512681f9b2abaeb32237eea2a1bf8553bc13108c2ff037843"
+  },
+  "designSha256": "395b9139081f7fe0f044e1baf71e9d28fbfd26d1d386799b8f58414563827a65",
+  "trainMs": {
+    "single-seed341": 22389.2027,
+    "varied-seed341": 23248.1973,
+    "original-seed341": 22828.319,
+    "varied-seed342": 22921.1863,
+    "original-seed342": 22953.9098,
+    "single-seed342": 24191.371,
+    "original-seed343": 23430.3267,
+    "single-seed343": 21966.1093,
+    "varied-seed343": 24326.3293,
+    "single-seed344": 24186.0469,
+    "varied-seed344": 22945.6383,
+    "original-seed344": 22679.0781,
+    "varied-seed345": 23131.4496,
+    "original-seed345": 22858.8682,
+    "single-seed345": 22952.9002,
+    "original-seed346": 22067.8969,
+    "single-seed346": 22730.4888,
+    "varied-seed346": 23237.756
+  },
+  "trainingDatabase": "a75a2ffd0275b52fefbf18705ccc68dc9b7c79d75b9ee560c02866a1a65319c4"
+}

@@ -1,0 +1,214 @@
+{
+  "groups": [
+    "single",
+    "varied",
+    "original"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    341,
+    342,
+    343,
+    344,
+    345,
+    346
+  ],
+  "profiles": {
+    "single": {},
+    "varied": {
+      "RandomizeWalls": true
+    },
+    "original": {}
+  },
+  "frozenXY": {
+    "single": {
+      "341": [
+        [
+          349,
+          69
+        ],
+        [
+          139,
+          184
+        ],
+        [
+          283,
+          179
+        ],
+        [
+          213,
+          62
+        ]
+      ],
+      "342": [
+        [
+          268,
+          146
+        ],
+        [
+          47,
+          124
+        ],
+        [
+          395,
+          179
+        ],
+        [
+          91,
+          210
+        ]
+      ],
+      "343": [
+        [
+          325,
+          64
+        ],
+        [
+          69,
+          188
+        ],
+        [
+          394,
+          144
+        ],
+        [
+          88,
+          123
+        ]
+      ],
+      "344": [
+        [
+          84,
+          78
+        ],
+        [
+          162,
+          204
+        ],
+        [
+          318,
+          132
+        ],
+        [
+          244,
+          47
+        ]
+      ],
+      "345": [
+        [
+          45,
+          191
+        ],
+        [
+          61,
+          95
+        ],
+        [
+          178,
+          167
+        ],
+        [
+          332,
+          81
+        ]
+      ],
+      "346": [
+        [
+          234,
+          87
+        ],
+        [
+          180,
+          234
+        ],
+        [
+          73,
+          164
+        ],
+        [
+          265,
+          177
+        ]
+      ]
+    }
+  },
+  "defaults": {
+    "EpsilonDecaySteps": 65536,
+    "WallLayoutSeed": 220014,
+    "RandomizeWalls": false
+  },
+  "starts": [
+    814201,
+    814223,
+    814247
+  ],
+  "maps": [
+    [
+      0,
+      14122001
+    ],
+    [
+      0,
+      14122002
+    ],
+    [
+      1,
+      14122003
+    ],
+    [
+      1,
+      14122004
+    ],
+    [
+      2,
+      14122005
+    ],
+    [
+      2,
+      14122006
+    ]
+  ],
+  "policySeed": 220014,
+  "modes": [
+    "normalized:1.15",
+    "normalized:1.8",
+    "uniform",
+    "greedy"
+  ],
+  "pair": [
+    "single/normalized:1.15",
+    "varied/normalized:1.15"
+  ],
+  "format": "transfer-v1",
+  "round": 14,
+  "registeredUtc": "2026-12-21T23:45:42.781774+00:00",
+  "files": {
+    "next-context.md": "0156934f232507aa43f06094d680b0fd71646def3ee6b3df50f6d88ae37ec635",
+    "protocol.md": "0952c36534c963da0ebe975c30da3512b85f5945d1c2faa420700e312aa5cd41",
+    "request.md": "7a587ef8c28120e61fa786eb9b862bfdd982e90587a35d920a881f94f7d07b7e"
+  },
+  "forecasts": 13,
+  "horizon": 20000,
+  "profileHashes": {
+    "single-seed341": "b65c70232085caae950cb7f0b608504de30760fe15a3ba1672ebcc4c5735d690",
+    "single-seed342": "f99a688bccb970f332a3af7c22d50d77f8e14241ceb7104433d4303a911a0e3c",
+    "single-seed343": "44848c6614e3b98c8e472b97df90eb97a692779475b7b3120c3d23df28d50e69",
+    "single-seed344": "2105bf77fcb3449d79478655541f5c80dc0022ca01428c292d4694ff76d3de85",
+    "single-seed345": "293acca3cb011e40cf80ce8a0e6e97289e10ec1b6dc1db6b03d76e8ce61e9860",
+    "single-seed346": "5a1cda999b9dcd7c5e1c577c2e9f2c33fe204c3cf4cbfb71bd9ad5c5d9887ae5",
+    "varied-seed341": "27e91c27f4fb521f4130ec9ee91dabf54f2da2898402cc2bb0f20e8186d0fadf",
+    "varied-seed342": "85fcc82d669cce46a44b491a356e53843a4d44c8a77d75ed0022aae73bb71182",
+    "varied-seed343": "79f41f34a94c8105f44c7671677e8a1a826989d5cb031150ae1896d9d32cb9e7",
+    "varied-seed344": "8364f01affb601e6fb2fdb84d38eb92932dba84bedfadffc4763ee79865a1595",
+    "varied-seed345": "9f1b8930d9f5a84b230b2227c80f5ad68485dcc0009adcf299818328204221e2",
+    "varied-seed346": "a4ebd77d9db5871177e1093bc232b144239c644bfeef097edba62a2566c26695",
+    "original-seed341": "e089fe80eac1c4234bf282afaf1b54f1cbd3d0dc501850c6c461dadbe4baf84a",
+    "original-seed342": "f3f1bc855a55bdfa6f439e991cd80e8a84ea354f9193289a6a3a9d8e3ccda682",
+    "original-seed343": "29b0acf4cc1969a22aa5d9c4ae9648a8ef0059ec4b08b20955301f7f793ca75c",
+    "original-seed344": "377a76ed355013f718d7578e1a27ef8bf21d55a7c491f5f4417e5c70fcb09f20",
+    "original-seed345": "8b84e3c37581e213fe5d49c010920798c4a844f70de36750279384d32d8dcedb",
+    "original-seed346": "f8f85be04c48e7d942c460ec0a4334a0283fd8f42ce09f0cc845a49863060e25"
+  },
+  "dll": "027bcbad0835aee3e04ef7bcf9ce503cc76d1a0719f33c0e2440cd5dabdaa85a",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249"
+}
