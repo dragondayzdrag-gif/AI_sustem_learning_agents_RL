@@ -54,6 +54,12 @@ def verified_reviews(series):
             if digest(folder / name) != entry[field]:
                 raise ValueError(f"Изменился {folder / name}. Сверьте выводы и обновите контрольную сумму")
         inventory = read_json(folder / "inventory.json")
+        if "evidence_sha256" in entry and digest(folder / "evidence.json") != entry["evidence_sha256"]:
+            raise ValueError(f"Изменились измерения в {folder}")
+        if "measurements_sha256" in entry:
+            public = series.resolve().parents[2] / "docs/blame-series" / f"scientist-review-{through:03}"
+            if digest(public / "measurements.json") != entry["measurements_sha256"]:
+                raise ValueError(f"Изменилась опубликованная сводка в {public}")
         if inventory["rounds"] != completed[:through] or not inventory["files"]:
             raise ValueError(f"Проверьте охват накопительного разбора {folder}")
         for key in ("word", "ai_handoff", "channel_post"):

@@ -1,0 +1,1106 @@
+{
+  "through": 20,
+  "registrationInputs": {
+    "inputs": [
+      {
+        "number": 1,
+        "input": "early",
+        "source": "round-001/codex-request/request.json",
+        "sha256": "480bae6ec8115f77a0935f8d9d4f2c30896ae8e3b9f38c2be545b6e9e018b8b9",
+        "forecasts": 0,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 2,
+        "input": "early",
+        "source": "round-002/codex-request/request.json",
+        "sha256": "cb35a80ff8217fc3539d432939a6955591a655a141054834f6f45fd46b1e5186",
+        "forecasts": 1,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 3,
+        "input": "early",
+        "source": "round-003/codex-request/request.json",
+        "sha256": "c613c3192dbcb04409856a319b13e481bdc027cf452d975d56aa1be36b992e08",
+        "forecasts": 2,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 4,
+        "input": "early",
+        "source": "round-004/codex-request/request.json",
+        "sha256": "a246f941e1af07349fad40cab7d86b1a3fdde8dfed8c7bc2bffc535054f81a44",
+        "forecasts": 3,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 5,
+        "input": "early",
+        "source": "round-005/codex-request/request.json",
+        "sha256": "abf92928dc663604dd941225dbcb7e6792fcc5a8c1078b24201c00892d2291d1",
+        "forecasts": 4,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 6,
+        "input": "early",
+        "source": "round-006/codex-request/request.json",
+        "sha256": "1fe5595fde9ebc8ea9817bf12b9f5b2e05a7aba8405d15dd529b2ba044256f60",
+        "forecasts": 5,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 7,
+        "input": "early",
+        "source": "round-007/codex-request/request.json",
+        "sha256": "3c315652397d5a1d1d8d2a6d70016d2350b8d3b64a24033551c5f9c9fe09a754",
+        "forecasts": 6,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 8,
+        "input": "early",
+        "source": "round-008/codex-request/request.json",
+        "sha256": "e06aafde87b55da38bb37a7e2674fe11a7a2bdb76a507ad3d3d7c926b0ae0708",
+        "forecasts": 7,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 9,
+        "input": "early",
+        "source": "round-009/codex-request/request.json",
+        "sha256": "50c1da168ad0b809d5091d9325236d5431bac65f5b1b0d6857392c926eb763ee",
+        "forecasts": 8,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 10,
+        "input": "early",
+        "source": "round-010/codex-request/request.json",
+        "sha256": "c3c48fad0158f290a791f38bca0895e6c65744f745b69ead3673cbac07cb2a49",
+        "forecasts": 9,
+        "present": [],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 11,
+        "input": "cli",
+        "source": "round-011/registration/request.txt",
+        "sha256": "9fe6c257fd0ef71b0f4354763988e8b788e13e24f0472c2c1598f1ed83e02aa2",
+        "forecasts": 10,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "decisions": 0,
+        "firstParagraph": [],
+        "fullSection": []
+      },
+      {
+        "number": 12,
+        "input": "registered",
+        "source": "round-012/registration/request.md",
+        "sha256": "3691b5b29494a6cb2767c5abc008098af65499f7dcee0b64dd3a5b1c4e49196a",
+        "forecasts": 11,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "decisions": 1,
+        "firstParagraph": [
+          11
+        ],
+        "fullSection": [
+          11
+        ]
+      },
+      {
+        "number": 13,
+        "input": "registered",
+        "source": "round-013/registration/request.md",
+        "sha256": "411b96720fdafc08320d01c6ab6ba38c4c2c85a7fbb471d9019051c198075eab",
+        "forecasts": 12,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "decisions": 2,
+        "firstParagraph": [
+          11,
+          12
+        ],
+        "fullSection": [
+          11
+        ]
+      },
+      {
+        "number": 14,
+        "input": "registered",
+        "source": "round-014/registration/request.md",
+        "sha256": "7a587ef8c28120e61fa786eb9b862bfdd982e90587a35d920a881f94f7d07b7e",
+        "forecasts": 13,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "decisions": 3,
+        "firstParagraph": [
+          11,
+          12,
+          13
+        ],
+        "fullSection": [
+          11
+        ]
+      },
+      {
+        "number": 15,
+        "input": "registered",
+        "source": "round-015/registration/request.md",
+        "sha256": "085e0389705fe3d812dbaa6ae4ebede44f3e0185e1b8a6c4a0e5a1efdc432163",
+        "forecasts": 14,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "decisions": 4,
+        "firstParagraph": [
+          11,
+          12,
+          13,
+          14
+        ],
+        "fullSection": [
+          11
+        ]
+      },
+      {
+        "number": 16,
+        "input": "registered",
+        "source": "round-016/registration/request.md",
+        "sha256": "1a373043a3fc48c1293a31989ca156598cbc4232ddfaeba7e91640011b40217b",
+        "forecasts": 15,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "decisions": 5,
+        "firstParagraph": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "fullSection": [
+          11
+        ]
+      },
+      {
+        "number": 17,
+        "input": "registered",
+        "source": "round-017/registration/request.md",
+        "sha256": "8faef000bc393d5062a383e9fef0d92a6d7100a6d917b8167ded849d134800f0",
+        "forecasts": 16,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "decisions": 6,
+        "firstParagraph": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "fullSection": [
+          11
+        ]
+      },
+      {
+        "number": 18,
+        "input": "registered",
+        "source": "round-018/registration/request.md",
+        "sha256": "919e968c0ed6392a63f4fe880b3c47aeed238376f5685283441334262a5441c9",
+        "forecasts": 17,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "decisions": 7,
+        "firstParagraph": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "fullSection": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ]
+      },
+      {
+        "number": 19,
+        "input": "registered",
+        "source": "round-019/registration/request.md",
+        "sha256": "633b56444cfdd7025db82be1ae0b4c690d9a079bb0167564321fa844bd793d0f",
+        "forecasts": 18,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "decisions": 8,
+        "firstParagraph": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "fullSection": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ]
+      },
+      {
+        "number": 20,
+        "input": "registered",
+        "source": "round-020/registration/request.md",
+        "sha256": "2f2e66468d73347f295f3106f0c2cbdf81d70d4fa04f0c2034d8511236489943",
+        "forecasts": 19,
+        "present": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "decisions": 9,
+        "firstParagraph": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "fullSection": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ]
+      }
+    ],
+    "repair": {
+      "old": "ee989fa1398abbf893396b7ee7cee943445182715391b0df76b28bcccfc6c863",
+      "new": "d4828255c761acb87596a1b0a06fc43d208f3a7d284a90d1c9d0c96261bd98ad",
+      "missingParagraph": "dd52631071ed8fb452a3fa7738ca652dc1df6ea13947b9b9648c62d55f9005b7"
+    }
+  },
+  "forecastErrors": {
+    "through": 20,
+    "rows": [
+      {
+        "number": 12,
+        "arm": "n3/normalized:0.65",
+        "domain": "all",
+        "cases": 72,
+        "forecastMean": 300,
+        "actualMean": 285.84722222222223,
+        "errorMean": -14.152777777777771,
+        "forecastLate": 65,
+        "actualLate": 30,
+        "errorLatePP": -48.611111111111114
+      },
+      {
+        "number": 13,
+        "arm": "compact/normalized:0.65",
+        "domain": "all",
+        "cases": 108,
+        "forecastMean": 150,
+        "actualMean": 44.99074074074074,
+        "errorMean": -105.00925925925927,
+        "forecastLate": 45,
+        "actualLate": 20,
+        "errorLatePP": -23.14814814814815
+      },
+      {
+        "number": 14,
+        "arm": "single/normalized:1.15",
+        "domain": "hard",
+        "cases": 72,
+        "forecastMean": 100,
+        "actualMean": 90.65277777777777,
+        "errorMean": -9.347222222222229,
+        "forecastLate": 24,
+        "actualLate": 20,
+        "errorLatePP": -5.555555555555555
+      },
+      {
+        "number": 14,
+        "arm": "varied/normalized:1.15",
+        "domain": "hard",
+        "cases": 72,
+        "forecastMean": 125,
+        "actualMean": 113.52777777777777,
+        "errorMean": -11.472222222222229,
+        "forecastLate": 32,
+        "actualLate": 19,
+        "errorLatePP": -18.055555555555557
+      },
+      {
+        "number": 15,
+        "arm": "wide/normalized:1.15",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 120,
+        "actualMean": 147.95138888888889,
+        "errorMean": 27.951388888888886,
+        "forecastLate": 50,
+        "actualLate": 62,
+        "errorLatePP": 8.333333333333334
+      },
+      {
+        "number": 15,
+        "arm": "wide/adaptive:1.15",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 115,
+        "actualMean": 193.8125,
+        "errorMean": 78.8125,
+        "forecastLate": 75,
+        "actualLate": 84,
+        "errorLatePP": 6.25
+      },
+      {
+        "number": 15,
+        "arm": "wide/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 100,
+        "actualMean": 176.9375,
+        "errorMean": 76.9375,
+        "forecastLate": 80,
+        "actualLate": 80,
+        "errorLatePP": 0.0
+      },
+      {
+        "number": 16,
+        "arm": "A/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 160,
+        "actualMean": 140.9375,
+        "errorMean": -19.0625,
+        "forecastLate": 80,
+        "actualLate": 88,
+        "errorLatePP": 5.555555555555555
+      },
+      {
+        "number": 16,
+        "arm": "B/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 155,
+        "actualMean": 157.38888888888889,
+        "errorMean": 2.3888888888888857,
+        "forecastLate": 78,
+        "actualLate": 87,
+        "errorLatePP": 6.25
+      },
+      {
+        "number": 16,
+        "arm": "C/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 70,
+        "actualMean": 98.10416666666667,
+        "errorMean": 28.10416666666667,
+        "forecastLate": 55,
+        "actualLate": 77,
+        "errorLatePP": 15.277777777777779
+      },
+      {
+        "number": 16,
+        "arm": "D/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 65,
+        "actualMean": 107.68055555555556,
+        "errorMean": 42.68055555555556,
+        "forecastLate": 50,
+        "actualLate": 88,
+        "errorLatePP": 26.38888888888889
+      },
+      {
+        "number": 17,
+        "arm": "wide/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 165,
+        "actualMean": 139.79861111111111,
+        "errorMean": -25.201388888888886,
+        "forecastLate": 80,
+        "actualLate": 87,
+        "errorLatePP": 4.861111111111111
+      },
+      {
+        "number": 17,
+        "arm": "balanced/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 150,
+        "actualMean": 127.90277777777777,
+        "errorMean": -22.09722222222223,
+        "forecastLate": 75,
+        "actualLate": 97,
+        "errorLatePP": 15.277777777777779
+      },
+      {
+        "number": 17,
+        "arm": "expand/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 145,
+        "actualMean": 143.95833333333334,
+        "errorMean": -1.0416666666666572,
+        "forecastLate": null,
+        "actualLate": 110,
+        "errorLatePP": null
+      },
+      {
+        "number": 17,
+        "arm": "narrow/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 115,
+        "actualMean": 92.95138888888889,
+        "errorMean": -22.048611111111114,
+        "forecastLate": null,
+        "actualLate": 86,
+        "errorLatePP": null
+      },
+      {
+        "number": 18,
+        "arm": "A/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 150,
+        "actualMean": 134.29166666666666,
+        "errorMean": -15.708333333333343,
+        "forecastLate": 85,
+        "actualLate": 80,
+        "errorLatePP": -3.4722222222222223
+      },
+      {
+        "number": 18,
+        "arm": "B/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 145,
+        "actualMean": 113.45833333333333,
+        "errorMean": -31.54166666666667,
+        "forecastLate": 82,
+        "actualLate": 77,
+        "errorLatePP": -3.4722222222222223
+      },
+      {
+        "number": 18,
+        "arm": "C/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 120,
+        "actualMean": 82.47222222222223,
+        "errorMean": -37.52777777777777,
+        "forecastLate": 70,
+        "actualLate": 60,
+        "errorLatePP": -6.944444444444445
+      },
+      {
+        "number": 19,
+        "arm": "A/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 150,
+        "actualMean": 182.72222222222223,
+        "errorMean": 32.72222222222223,
+        "forecastLate": 90,
+        "actualLate": 89,
+        "errorLatePP": -0.6944444444444444
+      },
+      {
+        "number": 19,
+        "arm": "B/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 140,
+        "actualMean": 139.9375,
+        "errorMean": -0.0625,
+        "forecastLate": 100,
+        "actualLate": 83,
+        "errorLatePP": -11.805555555555555
+      },
+      {
+        "number": 19,
+        "arm": "C/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 145,
+        "actualMean": 154.97916666666666,
+        "errorMean": 9.979166666666657,
+        "forecastLate": 88,
+        "actualLate": 95,
+        "errorLatePP": 4.861111111111111
+      },
+      {
+        "number": 19,
+        "arm": "D/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 130,
+        "actualMean": 163,
+        "errorMean": 33,
+        "forecastLate": 94,
+        "actualLate": 105,
+        "errorLatePP": 7.638888888888889
+      },
+      {
+        "number": 20,
+        "arm": "A/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 38,
+        "actualMean": 81.40972222222223,
+        "errorMean": 43.40972222222223,
+        "forecastLate": 55,
+        "actualLate": 91,
+        "errorLatePP": 25.0
+      },
+      {
+        "number": 20,
+        "arm": "B/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 34,
+        "actualMean": 87.61805555555556,
+        "errorMean": 53.61805555555556,
+        "forecastLate": 50,
+        "actualLate": 87,
+        "errorLatePP": 25.694444444444443
+      },
+      {
+        "number": 20,
+        "arm": "C/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 30,
+        "actualMean": 85.29861111111111,
+        "errorMean": 55.298611111111114,
+        "forecastLate": 44,
+        "actualLate": 81,
+        "errorLatePP": 25.694444444444443
+      },
+      {
+        "number": 20,
+        "arm": "D/normalized:1.8",
+        "domain": "hard",
+        "cases": 144,
+        "forecastMean": 25,
+        "actualMean": 51.84027777777778,
+        "errorMean": 26.84027777777778,
+        "forecastLate": 38,
+        "actualLate": 68,
+        "errorLatePP": 20.833333333333332
+      }
+    ],
+    "score": {
+      "count": 26,
+      "mae": 31.76985398860399,
+      "medianAbsoluteError": 27.395833333333332,
+      "bias": 7.594996438746438,
+      "overestimates": 13,
+      "underestimates": 13
+    },
+    "latePP": {
+      "count": 24,
+      "mae": 13.31983024691358,
+      "medianAbsoluteError": 7.986111111111112,
+      "bias": 3.173225308641975,
+      "overestimates": 9,
+      "underestimates": 14
+    }
+  },
+  "inventory": {
+    "before": 5294,
+    "beforeUnique": 2838,
+    "current": 14354,
+    "currentUnique": 13234,
+    "correspondence": {
+      "notRecovered": 164,
+      "equivalentElsewhere": 1613,
+      "changed": 21,
+      "same": 3496
+    }
+  },
+  "inventorySha256": "b8aae5edccf4b4d122b305734d55f9dd944fb6c003af9c70d1b4dc7fbf022c79",
+  "evidenceSha256": "cf36e85e2d74e7f7bdeefd5fee6fd41a8507941814fdcd97bdd03bee17cd4ac4",
+  "early": {
+    "training": {
+      "db": 14,
+      "steps": 4079616,
+      "models": 186
+    },
+    "checkpoints": 151,
+    "distinctCheckpointPayloads": 115,
+    "coverage": [
+      {
+        "folder": "long-navigation-20261126",
+        "cases": 208,
+        "files": 26,
+        "records": 4160000
+      },
+      {
+        "folder": "wall-stop-20261126",
+        "cases": 234,
+        "files": 26,
+        "records": 4680000
+      },
+      {
+        "folder": "round-001",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      },
+      {
+        "folder": "round-002",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      },
+      {
+        "folder": "round-003",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      },
+      {
+        "folder": "round-004",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      },
+      {
+        "folder": "round-005",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      },
+      {
+        "folder": "round-006",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      },
+      {
+        "folder": "round-007",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      },
+      {
+        "folder": "round-008",
+        "cases": 380,
+        "files": 38,
+        "records": 7600000
+      },
+      {
+        "folder": "round-009",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      },
+      {
+        "folder": "round-010",
+        "cases": 260,
+        "files": 26,
+        "records": 5200000
+      }
+    ],
+    "numberedDistinctTrajectories": 266,
+    "holdout": {
+      "cases": 1260,
+      "total_captures": 1577,
+      "captures_after_128": 2,
+      "captures_15001_20000": 0,
+      "stationary_steps": 16093991,
+      "blocked_wall_steps": 15158112,
+      "blocked_boundary_steps": 935879,
+      "p2to16": 479,
+      "p1": 777,
+      "other": 4
+    }
+  },
+  "transitions": {
+    "8": 589824,
+    "9": 393216,
+    "10": 393216
+  },
+  "overnight": {
+    "rungs": 46,
+    "checkpoints": 552,
+    "episodes_n3": 36000,
+    "captures_n3": 2199427,
+    "steps": 73752576,
+    "validation": 2208,
+    "validationLateCaptures": 0,
+    "episodes_n12": 36000,
+    "captures_n12": 1515459,
+    "traces": 156,
+    "n12_holdout": 60,
+    "n12_captures": 157,
+    "n12_after128": 8,
+    "n12_last5000": 0,
+    "n3_holdout": 60,
+    "n3_captures": 205,
+    "n3_after128": 20,
+    "n3_last5000": 0,
+    "missingTrace": 20,
+    "distinctTraces": 143,
+    "separate004PeriodSteps": 19842
+  },
+  "transfer": [
+    {
+      "round": 12,
+      "networks": 12,
+      "packets": 147,
+      "cases": 588,
+      "steps": 11760000,
+      "forecasts": 11,
+      "criterion": true,
+      "trained": 0,
+      "learningSteps": 0,
+      "differentTraces": 492,
+      "primary": [
+        "n3/epsilon:0.05",
+        "n3/normalized:0.65"
+      ],
+      "fractionAfter500": 0.8900942860388504
+    },
+    {
+      "round": 13,
+      "networks": 18,
+      "packets": 330,
+      "cases": 990,
+      "steps": 19800000,
+      "forecasts": 12,
+      "criterion": false,
+      "trained": 18,
+      "learningSteps": 1474560,
+      "differentTraces": 964,
+      "primary": [
+        "wide/normalized:0.65",
+        "compact/normalized:0.65"
+      ],
+      "fractionAfter500": 0.8647642071905781
+    },
+    {
+      "round": 14,
+      "networks": 18,
+      "packets": 330,
+      "cases": 990,
+      "steps": 19800000,
+      "forecasts": 13,
+      "criterion": false,
+      "trained": 18,
+      "learningSteps": 1474560,
+      "differentTraces": 981,
+      "primary": [
+        "single/normalized:1.15",
+        "varied/normalized:1.15"
+      ],
+      "fractionAfter500": 0.9350754690365355
+    },
+    {
+      "round": 15,
+      "networks": 6,
+      "packets": 228,
+      "cases": 684,
+      "steps": 13680000,
+      "forecasts": 14,
+      "criterion": true,
+      "trained": 0,
+      "learningSteps": 0,
+      "differentTraces": 678,
+      "primary": [
+        "wide/normalized:1.15",
+        "wide/adaptive:1.15"
+      ],
+      "fractionAfter500": 0.9550874454665251
+    },
+    {
+      "round": 16,
+      "networks": 24,
+      "packets": 588,
+      "cases": 1764,
+      "steps": 35280000,
+      "forecasts": 15,
+      "criterion": false,
+      "trained": 24,
+      "learningSteps": 1966080,
+      "differentTraces": 1764,
+      "primary": [
+        "A/normalized:1.8",
+        "B/normalized:1.8"
+      ],
+      "fractionAfter500": 0.9311787029340635
+    },
+    {
+      "round": 17,
+      "networks": 24,
+      "packets": 588,
+      "cases": 1764,
+      "steps": 35280000,
+      "forecasts": 16,
+      "criterion": false,
+      "trained": 24,
+      "learningSteps": 1966080,
+      "differentTraces": 1764,
+      "primary": [
+        "wide/normalized:1.8",
+        "balanced/normalized:1.8"
+      ],
+      "fractionAfter500": 0.9445851609316118
+    },
+    {
+      "round": 18,
+      "networks": 18,
+      "packets": 444,
+      "cases": 1332,
+      "steps": 26640000,
+      "forecasts": 17,
+      "criterion": false,
+      "trained": 18,
+      "learningSteps": 1474560,
+      "differentTraces": 1332,
+      "primary": [
+        "A/normalized:1.8",
+        "B/normalized:1.8"
+      ],
+      "fractionAfter500": 0.947970331763055
+    },
+    {
+      "round": 19,
+      "networks": 24,
+      "packets": 588,
+      "cases": 1764,
+      "steps": 35280000,
+      "forecasts": 18,
+      "criterion": false,
+      "trained": 24,
+      "learningSteps": 1966080,
+      "differentTraces": 1764,
+      "primary": [
+        "A/normalized:1.8",
+        "B/normalized:1.8"
+      ],
+      "fractionAfter500": 0.9468609698338886
+    },
+    {
+      "round": 20,
+      "networks": 24,
+      "packets": 588,
+      "cases": 1764,
+      "steps": 35280000,
+      "forecasts": 19,
+      "criterion": true,
+      "trained": 24,
+      "learningSteps": 1966080,
+      "differentTraces": 1764,
+      "primary": [
+        "A/normalized:1.8",
+        "B/normalized:1.8"
+      ],
+      "fractionAfter500": 0.9582279213367907
+    }
+  ]
+}

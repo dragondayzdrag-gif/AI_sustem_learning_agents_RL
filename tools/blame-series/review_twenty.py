@@ -98,7 +98,8 @@ if __name__ == "__main__":
     evidence = assemble(args.through)
     if args.save:
         check(args.through == 20, "Промежуточный разбор нельзя принять за полный")
-        save(SERIES / "knowledge/reviews/020/evidence.json", evidence)
+        # Ключи словаря переходов — номера раундов. При чтении JSON они всегда строки.
+        save(SERIES / "knowledge/reviews/020/evidence.json", json.loads(json.dumps(evidence)))
     print(json.dumps({k: evidence.get(k) for k in ("through", "inventory", "transitions")}, ensure_ascii=False))
     print("Контрольные точки 011", evidence["overnight"]["checkpoints"])
     print("Заезды с 012", sum(r["cases"] for r in evidence["transfer"]))

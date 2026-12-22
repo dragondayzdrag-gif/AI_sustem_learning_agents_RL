@@ -2,6 +2,8 @@
 
 ## Эра Блейма и перенос навыков
 
+[Разбор 001–020](docs/blame-series/scientist-review-020/review.md) · [Отчёт Word](<docs/blame-series/scientist-review-020/Эра Блейма — накопительный разбор 001–020.docx>) · [Прогнозы и факты](docs/blame-series/scientist-review-020/forecasts.md).
+
 [Раунд 020](docs/blame-series/round-020.md) проверил четыре схемы обучения с одной целью. Сеть 40 × 64 при пакете 32 сэкономила 31,2 % времени по медиане парных сравнений. Пороги пройдены в этой задаче. [Отчёт Word](<docs/blame-series/review-020/Эра Блейма — одна цель 020.docx>).
 
 [Сравнение раундов и условия проверки](docs/blame-series/transfer-overview.md) · [Научный журнал](docs/blame-series/literature.md) · [Воспроизведение](tools/blame-series/transfer/README.md)
