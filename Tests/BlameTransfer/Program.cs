@@ -103,14 +103,14 @@ internal static partial class TransferTests
     private sealed record Adaptive(double HotTemperature, int Patience, int Targets);
 
     private static void Compare(JsonNode row, int start, int horizon, string policy, double? arg,
-                                float[] q, string checkpointSha256, Adaptive adaptive = null)
+                                float[] q, string checkpointSha256, Adaptive adaptive = null, int? targetCount = null)
     {
         int seed = unchecked(BaseSeed + start);
         var rng = new RandomSource(seed);
         var decide = Sampler(q, adaptive == null ? policy : "normalized", arg, rng);
         var heated = adaptive == null ? null : Sampler(q, "normalized", adaptive.HotTemperature, rng);
         var settings = Profile();
-        if (adaptive != null) settings.TargetCount = adaptive.Targets;
+        settings.TargetCount = targetCount ?? adaptive?.Targets ?? settings.TargetCount;
         // У CLI учебный лимит равен семи. В эталоне используем обычный Step с заведомо большим лимитом.
         settings.EpisodeSteps = horizon + 1;
         var env = new TankEnvironment(settings, start);
@@ -164,6 +164,8 @@ internal static partial class TransferTests
             expected["hotSwitches"] = hot.Zip(hot.Skip(1)).Count(pair => !pair.First && pair.Second);
             expected["hotCaptures"] = captures.Where((_, i) => hot[i]).Sum();
         }
+        if (targetCount.HasValue) expected["targetCount"] = targetCount.Value;
+        else Check(!row.AsObject().ContainsKey("targetCount"), "Без флага появилось поле targetCount.");
         foreach (var (key, value) in expected.AsObject())
             Check(row.AsObject().ContainsKey(key) && JsonNode.DeepEquals(value, row[key]),
                 $"{policy}, старт {start}, длина {horizon}, расхождение в поле {key}.");
@@ -283,6 +285,7 @@ internal static partial class TransferTests
         VerifyAdaptive(common, checkpoint, q, flat);
         VerifySampling(common, checkpoint);
         VerifyReplayDraws(common, checkpoint);
+        VerifyTargetCount(common, checkpoint, q);
         Check(!Directory.EnumerateFileSystemEntries(".", "*.tmp").Any(), "После отказа остались временные файлы.");
         Console.WriteLine($"BlameTransfer — успешно проверено сценариев: {runs}.");
     }

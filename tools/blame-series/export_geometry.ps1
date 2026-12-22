@@ -23,6 +23,13 @@ $rules = $playback.GetType().GetField('arenaRules', $flags).GetValue($playback)
 if ($settings.Shooting -or $rules.LegacyObservations -or ($rules.FractionalSpawns -and !$settings.LidarOnly)) {
     throw 'Расчёт применим только к современным профилям без стрельбы с целочисленным размещением целей.'
 }
+if ($null -ne $cfg.PSObject.Properties['targetCount']) {
+    if ($cfg.targetCount -isnot [long] -and $cfg.targetCount -isnot [int] -or
+        $cfg.targetCount -lt 1 -or $cfg.targetCount -gt 32) {
+        throw 'Число целей должно быть целым от 1 до 32.'
+    }
+    $settings.TargetCount = [int]$cfg.targetCount
+}
 $cases = foreach ($map in $cfg.maps) {
     $arena = [Activator]::CreateInstance($assembly.GetType('TanksAI.Core.BlameArena'), [object[]]@($settings, [int]$map[0], [int]$map[1]))
     $arena.Apply($settings)

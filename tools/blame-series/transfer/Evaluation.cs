@@ -30,6 +30,12 @@ internal static class Evaluation
         var settings = Settings(playback);
         if (settings.EndOnCapture)
             throw new InvalidDataException("Для непрерывной оценки требуется EndOnCapture=false.");
+        if (options.TargetCount is int targetCount)
+        {
+            if (Rules(playback).LegacyObservations || settings.Shooting)
+                throw new InvalidDataException("Для --target-count нужен современный формат наблюдений и отключённая стрельба.");
+            settings.TargetCount = targetCount;
+        }
         if (options.Family >= 0)
             new BlameArena(settings, options.Family, options.MapSeed).Apply(settings);
 
@@ -134,13 +140,17 @@ internal static class Evaluation
             captures = environment.Score, first128, after128 = environment.Score - first128,
             tailWindow, tailCaptures, stationarySteps, maxStationaryRun, stationaryTail, windows
         };
-        if (!adaptive) return summary;
+        if (!adaptive && !options.TargetCount.HasValue) return summary;
         var extended = JsonSerializer.SerializeToNode(summary).AsObject();
-        extended["hotTemperature"] = options.HotTemperature.Value;
-        extended["patience"] = options.Patience.Value;
-        extended["hotSteps"] = hotSteps;
-        extended["hotSwitches"] = hotSwitches;
-        extended["hotCaptures"] = hotCaptures;
+        if (adaptive)
+        {
+            extended["hotTemperature"] = options.HotTemperature.Value;
+            extended["patience"] = options.Patience.Value;
+            extended["hotSteps"] = hotSteps;
+            extended["hotSwitches"] = hotSwitches;
+            extended["hotCaptures"] = hotCaptures;
+        }
+        if (options.TargetCount.HasValue) extended["targetCount"] = environment.Targets.Count;
         return extended;
     }
 

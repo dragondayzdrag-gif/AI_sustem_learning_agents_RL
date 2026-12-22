@@ -18,7 +18,7 @@ def verify_draws(cfg, settings, summary):
     if (summary["totalUpdates"] != plan["updates"] or summary["replayDrawsPerStep"] != draws
             or summary["extraReplayDraws"] != cfg["steps"] * draws - plan["examples"]):
         raise ValueError("Расход генератора или число обновлений расходятся с планом")
-    if cfg["round"] in (18, 19) and plan["copies"] != list(range(2024, 81025, 1000)):
+    if cfg["round"] in (18, 19, 20) and plan["copies"] != list(range(2024, 81025, 1000)):
         raise ValueError("Не совпали моменты копирования целевой сети")
 
 

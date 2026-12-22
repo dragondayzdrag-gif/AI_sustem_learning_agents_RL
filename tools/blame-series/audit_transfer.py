@@ -7,7 +7,7 @@ from itertools import product
 
 from protocol_memory import registered_sections
 from scientist_review import digest, read_json
-from transfer_round import check, summarize, validate_hot, DOCS
+from transfer_round import check, evaluation_targets, summarize, validate_hot, DOCS
 from check_geometry import diagnose
 
 
@@ -29,6 +29,7 @@ def geometry_sensitivity(rows, cfg, evidence):
 
 def read_cases(csv_path, cfg):
     groups = cfg.get("groups", ["n3", "n12"])
+    targets = evaluation_targets(cfg)
     models = [(g + "/" + mode, seed) for g, mode, seed in product(
         groups, cfg["modes"], cfg["trainingSeeds"]) if mode != "uniform"] + [("uniform", 0)]
     expected = {(arm, seed, f, m, start)
@@ -55,9 +56,9 @@ def read_cases(csv_path, cfg):
         check(cfg["weights"][f"{model[0]}-seed{model[1]}.gz"] == row["checkpointSha256"]
               and row["policySeed"] == (cfg["policySeed"] + row["start"]) % 2**32,
               "Нарушена привязка к весам или потоку выбора")
-        check(len(row["bins"]) == 40 and 0 <= min(row["bins"]) <= max(row["bins"]) <= 1500
+        check(len(row["bins"]) == 40 and 0 <= min(row["bins"]) <= max(row["bins"]) <= 500 * targets
               and sum(row["bins"]) == row["captures"]
-              and sum(row["bins"][-10:]) == row["tailCaptures"] and 0 <= row["first128"] <= row["bins"][0]
+              and sum(row["bins"][-10:]) == row["tailCaptures"] and 0 <= row["first128"] <= min(128 * targets, row["bins"][0])
               and row["first128"] + row["after128"] == row["captures"], "Нарушена арифметика окон")
         check(0 <= row["stationaryTail"] <= row["maxStationaryRun"] <= row["stationarySteps"] <= cfg["horizon"]
               and len(row["traceSha256"]) == 64 and len(bytes.fromhex(row["traceSha256"])) == 32
@@ -100,6 +101,9 @@ def audit(number):
         if "mapSelection" in reg:
             selected = folder / "Отбор карт.json"
             sample = read_json(selected)
+            check(sample.get("targetCount", 3) == evaluation_targets(reg)
+                  and all(r["initial"] == evaluation_targets(reg) for r in sample["results"]),
+                  "При отборе карт было другое число целей")
             check(digest(selected) == reg["mapSelection"] and sample["selected"] == reg["maps"]
                   and sample["starts"] == reg["starts"], "Не совпала выборка карт")
             pool = [[f, sample["first"] + f * sample["pool"] + i] for f in range(3) for i in range(sample["pool"])]

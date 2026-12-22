@@ -10,7 +10,7 @@ from pathlib import Path
 
 from protocol_memory import sections, verify_memory
 from scientist_review import completed_rounds, digest, read_json, verified_reviews
-from transfer_round import check, publish_new, save, SERIES, DOCS
+from transfer_round import check, evaluation_targets, publish_new, save, SERIES, DOCS
 
 
 def design(number):
@@ -95,6 +95,14 @@ def design(number):
                     modes=["normalized:1.8", "adaptive:1.15", "uniform"],
                     adaptive={"hotTemperature": 1.8, "patience": 500},
                     pair=["A/normalized:1.8", "B/normalized:1.8"])
+    if number == 20:
+        # Парный перенос способа обучения. Во всех группах меньше целей,
+        # сохранены номера инициализаций, параметры и порядок запусков 019.
+        cfg = design(19)
+        cfg["defaults"]["TargetCount"] = 1
+        cfg.update(starts=[820201, 820223, 820247], policySeed=220020,
+                   maps=[[i // 4, 20122000 + d] for i, d in enumerate((1, 2, 3, 4, 25, 26, 30, 31, 50, 51, 54, 55))])
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -129,6 +137,9 @@ def prepare(number, dll):
     if number >= 15:
         selection = folder / "map-selection.json"
         selection_data = read_json(selection)
+        check(selection_data.get("targetCount", 3) == evaluation_targets(cfg)
+              and all(r["initial"] == evaluation_targets(cfg) for r in selection_data["results"]),
+              "Раскладки построены для другого числа целей")
         check(selection_data["selected"] == cfg["maps"] and selection_data["starts"] == cfg["starts"],
               "Не подтверждён исходный набор карт и стартов")
         cfg["mapSelection"] = digest(selection)

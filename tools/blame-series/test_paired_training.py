@@ -6,6 +6,21 @@ from train_transfer import design
 
 
 class PairedTrainingTest(unittest.TestCase):
+    def test_target_count_transfer_preserves_learning_settings(self):
+        from train_transfer import make_profile
+        left, right = design(19), design(20)
+        self.assertEqual(right["defaults"]["TargetCount"], 1)
+        self.assertNotIn("TargetCount", left["defaults"])
+        self.assertTrue(set(left["starts"]).isdisjoint(right["starts"]))
+        self.assertTrue({m for f, m in left["maps"]}.isdisjoint(m for f, m in right["maps"]))
+        for field in ("samplingSeeds", "orders", "steps", "replayDrawsPerStep", "trainingSeeds", "pair"):
+            self.assertEqual(left[field], right[field])
+        for seed in left["trainingSeeds"]:
+            for name in left["groups"]:
+                a = make_profile({"TargetCount": 3}, left, name, seed, name)
+                b = make_profile({"TargetCount": 3}, right, name, seed, name)
+                self.assertEqual(dict(a, TargetCount=1), b)
+
     def test_replication_uses_distinct_cost_ceilings_and_matching_controls(self):
         from itertools import combinations
         from paired_training import architecture_batch, schedule

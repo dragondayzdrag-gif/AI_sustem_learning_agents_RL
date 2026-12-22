@@ -16,6 +16,27 @@ def case():
 
 
 class TransferTest(unittest.TestCase):
+    def test_target_count_validates_early_and_hot_captures(self):
+        from transfer_round import evaluation_targets, validate_hot
+        cfg = {"defaults": {"TargetCount": 1}, "adaptive": {"patience": 500}, "horizon": 20000}
+        self.assertEqual(evaluation_targets({}), 3)
+        self.assertEqual(evaluation_targets(cfg), 1)
+        self.assertEqual(evaluation_targets(dict(cfg, evaluationTargets=10)), 10)
+        for bad in (0, 33, True, 1.5, None):
+            with self.assertRaises(ValueError):
+                evaluation_targets(dict(cfg, evaluationTargets=bad))
+        raw = dict(case(), hotSwitches=1, hotSteps=10, hotCaptures=2)
+        validate_hot(raw, dict(cfg, evaluationTargets=3), True)
+        with self.assertRaises(ValueError):
+            validate_hot(raw, cfg, True)
+        raw["windows"][0]["captures"] = 129
+        for w in raw["windows"]:
+            w["score"] += 128
+        raw.update(captures=168, first128=129)
+        validate_case(raw, 20000, 3)
+        with self.assertRaises(ValueError):
+            validate_case(raw, 20000, 1)
+
     def test_interruption_and_publication_conflict(self):
         def partial(obj, stream, **kwargs):
             stream.write('{"x":')

@@ -9,7 +9,7 @@ from itertools import product
 from audit_transfer import read_cases
 from protocol_memory import verify_memory
 from scientist_review import digest, read_json
-from transfer_round import check, summarize, validate_case, SERIES, DOCS
+from transfer_round import check, evaluation_targets, summarize, validate_case, SERIES, DOCS
 
 
 @contextmanager
@@ -81,7 +81,7 @@ def check_cases(folder, cfg, rows):
         check([r["start"] for r in cases] == starts, "Не совпали старты " + src.name)
         policy, _, arg = mode.partition(":")
         for r in cases:
-            validate_case(r, cfg["horizon"])
+            validate_case(r, cfg["horizon"], evaluation_targets(cfg))
             arm, seed = ("uniform", 0) if mode == "uniform" else (g + "/" + mode, s)
             row = keyed.pop((arm, seed, f, m, r["start"]))
             check(r["policy"] == policy and r["basePolicySeed"] == cfg["policySeed"]

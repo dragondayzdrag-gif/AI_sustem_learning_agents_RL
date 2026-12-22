@@ -50,7 +50,14 @@ def save(path, data):
         f.write("\n")
 
 
-def validate_case(row, horizon):
+def evaluation_targets(cfg):
+    """До 020 везде три цели. Оценка с другой плотностью задаётся отдельно."""
+    count = cfg.get("evaluationTargets", cfg.get("defaults", {}).get("TargetCount", 3))
+    check(type(count) is int and 1 <= count <= 32, "Неверное число целей при проверке")
+    return count
+
+
+def validate_case(row, horizon, targets=3):
     blocks = row["windows"]
     fields = ("horizon", "captures", "first128", "after128", "tailWindow", "tailCaptures",
               "stationarySteps", "maxStationaryRun", "stationaryTail")
@@ -69,13 +76,13 @@ def validate_case(row, horizon):
         suffix = suffix + 500 if idle == 500 else longest
         check((block["fromStep"], block["toStep"]) == (500 * i + 1, 500 * i + 500),
               "Нарушена последовательность окон")
-        check(0 <= block["captures"] <= 1500 and 0 <= block["stationarySteps"] <= 500,
+        check(0 <= block["captures"] <= 500 * targets and 0 <= block["stationarySteps"] <= 500,
               "Недопустимый счёт или время покоя")
         total += block["captures"]
         stopped += block["stationarySteps"]
         check(block["score"] == total, "Неверная накопительная сумма")
     check(total == row["captures"] == row["first128"] + row["after128"]
-          and 0 <= row["first128"] <= blocks[0]["captures"], "Неверная разбивка захватов")
+          and 0 <= row["first128"] <= min(128 * targets, blocks[0]["captures"]), "Неверная разбивка захватов")
     check(row["tailWindow"] == 5000 and row["tailCaptures"] == sum(x["captures"] for x in blocks[-10:]),
           "Неверная последняя четверть")
     check(0 <= row["stationaryTail"] <= row["maxStationaryRun"] <= row["stationarySteps"] == stopped,
@@ -95,7 +102,7 @@ def validate_hot(row, cfg, active):
         return
     pause = cfg["adaptive"]["patience"]
     check(starts <= steps and (starts > 0) == (steps > 0) and steps + pause * starts <= cfg["horizon"]
-          and max(0, starts - 1) <= captures <= min(row["captures"], 3 * starts),
+          and max(0, starts - 1) <= captures <= min(row["captures"], evaluation_targets(cfg) * starts),
           "Несовместимые длительности или число захватов при повышенной температуре")
 
 
@@ -141,7 +148,7 @@ def evaluate(task):
                                abs_tol=1e-7), "Изменился параметр политики")
         check(row["checkpointSha256"].lower() == cfg["weights"][model + ".gz"]
               and row["checkpointStep"] == cfg.get("steps", 6146048), "Другие веса")
-        validate_case(row, cfg["horizon"])
+        validate_case(row, cfg["horizon"], evaluation_targets(cfg))
         if policy == "adaptive":
             check(row["patience"] == cfg["adaptive"]["patience"]
                   and math.isclose(row["hotTemperature"], cfg["adaptive"]["hotTemperature"], abs_tol=1e-7),
@@ -171,7 +178,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in (12, 13, 14, 15, 16, 17, 18, 19), "Для этого раунда не задан критерий")
+    check(number in (12, 13, 14, 15, 16, 17, 18, 19, 20), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -200,7 +207,7 @@ def summarize(rows, cfg):
             paired = [s - r for s, r in zip(short, rare, strict=True)]
             result.update(equalSampleDifferences=paired, equalSampleMean=statistics.mean(paired),
                           equalSampleWins=sum(d > 0 for d in paired))
-    if number == 19:
+    if number in (19, 20):
         from paired_training import architecture_batch
         result.update(architecture_batch(arms, cfg))
     if number in (13, 14, 15):

@@ -82,15 +82,21 @@ def extract(engine, checkpoint, design):
     return json.loads(result.stdout)
 
 
-def select_maps(engine, checkpoint, first, starts, per_family, pool=24):
+def select_maps(engine, checkpoint, first, starts, per_family, pool=24, target_count=None):
     """Взять первые подходящие карты по геометрии, не совершая ходов агентом."""
     check(len(set(starts)) == len(starts) > 0 and pool >= per_family > 0, "Проверьте размер выборки")
     maps = [[f, first + f * pool + j] for f in range(3) for j in range(pool)]
+    options = {}
+    if target_count is not None:
+        check(type(target_count) is int and 1 <= target_count <= 32, "Нужно от 1 до 32 целей")
+        options["targetCount"] = target_count
     with TemporaryDirectory() as temp:
         design = Path(temp) / "design.json"
-        save(design, dict(maps=maps, starts=starts))
+        save(design, dict(maps=maps, starts=starts, **options))
         states = extract(engine, checkpoint, design)
     stats = [diagnose(case) for case in states]
+    if target_count is not None:
+        check(all(r["initial"] == target_count for r in stats), "В среде другое число целей")
     check([(r["family"], r["mapSeed"], r["start"]) for r in stats] ==
           [(f, m, start) for f, m in maps for start in starts], "Пропущенные или повторные измерения")
     unsuitable = {r["mapSeed"] for r in stats if r["unreachable"]}
@@ -100,7 +106,7 @@ def select_maps(engine, checkpoint, first, starts, per_family, pool=24):
         check(len(chosen) == per_family, "Недостаточно проверенных карт")
         selected.extend(chosen)
     return dict(first=first, starts=starts, perFamily=per_family, pool=pool,
-                selected=selected, rejected=sorted(unsuitable), results=stats)
+                selected=selected, rejected=sorted(unsuitable), results=stats, **options)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ using TanksAI.Core;
 internal sealed record EvaluationOptions(
     string CheckpointPath, int Family, int MapSeed, int[] Starts, string Policy,
     int BasePolicySeed, double? Epsilon, double? Temperature, int Steps, string OutputPath,
-    double? HotTemperature, int? Patience);
+    double? HotTemperature, int? Patience, int? TargetCount = null);
 
 internal static class Program
 {
@@ -24,6 +24,7 @@ internal static class Program
           и сохраните рядом с checkpoint его summary.json. Без сводки доступно только обычное продолжение без резерва.
         BlameTransfer eval --checkpoint <вход.gz> --family <номер> --seed <карта> (--start <старт> | --starts <1,2,3>)
           --policy <greedy|uniform|epsilon|softmax|normalized|adaptive> --policy-seed <целое> --steps <длина> --out <новый файл.json>
+          [--target-count <1…32>] меняет число целей только для этой оценки. Доступно для современных профилей без стрельбы.
           Для epsilon укажите --epsilon <0…1>, для softmax, normalized и adaptive укажите --temperature <число больше нуля>.
           Для adaptive также укажите --hot-temperature <выше базовой> и --patience <целое число ходов без захвата от 1>.
           После этого числа ходов температура повышается со следующего хода и возвращается к базовой после захвата.
@@ -109,6 +110,8 @@ internal static class Program
             throw new UsageException($"Укажите --family от -1 до {BlameArena.FamilyCount - 1}.");
         int mapSeed = Integer(Take(options, "--seed"), "--seed");
         int baseSeed = Integer(Take(options, "--policy-seed"), "--policy-seed");
+        int? targetCount = options.Remove("--target-count", out var count) ? Integer(count, "--target-count") : null;
+        if (targetCount is < 1 or > 32) throw new UsageException("Укажите --target-count от 1 до 32.");
         int steps = Integer(Take(options, "--steps"), "--steps");
         if (steps is < 1 or > 2_000_000) throw new UsageException("Длина оценки должна быть от 1 до 2 000 000 ходов.");
         if (options.ContainsKey("--start") == options.ContainsKey("--starts"))
@@ -149,7 +152,7 @@ internal static class Program
                 throw new UsageException("Неизвестная политика выбора действия.");
         }
         return new EvaluationOptions(checkpoint, family, mapSeed, starts, policy, baseSeed, epsilon, temperature,
-                                     steps, output, hotTemperature, patience);
+                                     steps, output, hotTemperature, patience, targetCount);
     }
 
     private static string CheckedPath(string value)
