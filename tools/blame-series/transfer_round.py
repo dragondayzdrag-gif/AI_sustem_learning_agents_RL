@@ -171,7 +171,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in (12, 13, 14, 15, 16), "Для этого раунда не задан критерий")
+    check(number in (12, 13, 14, 15, 16, 17), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -192,6 +192,9 @@ def summarize(rows, cfg):
     if number == 16:
         from paired_training import factorial_replay
         result.update(factorial_replay(arms, cfg, positive))
+    if number == 17:
+        from paired_training import cheaper_models
+        result.update(cheaper_models(arms, cfg, .80))
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}

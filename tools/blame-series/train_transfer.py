@@ -54,6 +54,20 @@ def design(number):
                     modes=["normalized:1.8", "adaptive:1.15", "uniform"],
                     adaptive={"hotTemperature": 1.8, "patience": 500},
                     pair=["A/normalized:1.8", "B/normalized:1.8"])
+    if number == 17:
+        layers = {"wide": [64, 64], "balanced": [48, 48], "expand": [40, 64], "narrow": [64, 28]}
+        seeds = list(range(541, 547))
+        return dict(groups=list(layers), steps=81920, trainingSeeds=seeds,
+                    orders=[[list(layers)[ord(letter) - ord("A")] for letter in order]
+                            for order in ("ABCD", "DCBA", "BDAC", "CADB", "ACBD", "DBCA")],
+                    samplingSeeds={str(seed): seed + 170000 for seed in seeds},
+                    defaults=dict(EpsilonDecaySteps=65536),
+                    profiles={name: dict(HiddenLayers=widths) for name, widths in layers.items()},
+                    starts=[817201, 817223, 817247], policySeed=220017,
+                    maps=[[i // 4, 17122000 + d] for i, d in enumerate((1, 2, 3, 4, 25, 27, 29, 34, 49, 51, 59, 61))],
+                    modes=["normalized:1.8", "adaptive:1.15", "uniform"],
+                    adaptive={"hotTemperature": 1.8, "patience": 500},
+                    pair=["wide/normalized:1.8", "balanced/normalized:1.8"])
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -138,14 +152,23 @@ def train(number, dotnet, dll):
     for j, seed in enumerate(cfg["trainingSeeds"]):
         groups = cfg["groups"]
         k = j % len(groups)
-        for group in groups[k:] + groups[:k]:
+        order = cfg["orders"][j] if "orders" in cfg else groups[k:] + groups[:k]
+        check(sorted(order) == sorted(groups), "Порядок блока не содержит все группы ровно по одному разу")
+        for group in order:
             model = f"{group}-seed{seed}"
             profile = folder / "profiles" / (model + ".json")
             target = folder / "training" / model
+            sampling = cfg.get("samplingSeeds", {}).get(str(seed))
+            extra = ["--sampling-seed", str(sampling)] if sampling is not None else []
             if not target.exists():
                 subprocess.run([dotnet, str(dll), "train", "--settings", str(profile), "--steps", str(cfg["steps"]),
-                                "--out", str(target)], check=True, timeout=3600)
+                                "--out", str(target), *extra], check=True, timeout=3600)
             s = read_json(target / "summary.json")
+            check(s.get("samplingSeed") == sampling, "Неверное зерно выборки учебных примеров")
+            if number == 17:
+                first, second = cfg["profiles"][group]["HiddenLayers"]
+                expected = 39 * first + (first + 6) * second + 5
+                check(s["parameterCount"] == expected, "Архитектура не совпадает с зарегистрированной")
             cp = target / "checkpoint.gz"
             check(s["steps"] == cfg["steps"] and s["seed"] == seed and s["initialSteps"] == 0
                   and s["checkpointSha256"] == digest(cp) and s["trainMs"] > 0

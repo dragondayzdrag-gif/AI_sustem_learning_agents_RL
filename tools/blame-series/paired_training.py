@@ -36,6 +36,30 @@ def timings(cfg, left, right):
     return dict(pairedTimeRatios=ratios, medianTimeRatio=statistics.median(ratios))
 
 
+def cheaper_models(arms, cfg, max_ratio):
+    """Единые пороги сравнения заранее назначенного контроля и компактных вариантов."""
+    control, primary = [arm.split("/")[0] for arm in cfg["pair"]]
+    mode = "/" + cfg["pair"][0].split("/", 1)[1]
+    groups = cfg["groups"]
+    stats = {g: group_stats(arms[g + mode], cfg) for g in groups}
+    decisions = {}
+    for g in groups:
+        if g == control:
+            continue
+        speed = timings(cfg, control, g)
+        quality = retention(stats[control], stats[g])
+        def average(arm, family):
+            return statistics.mean(r["captures"] for r in arms[arm] if r["family"] == family)
+        better = all(average(g + mode, f) > average("uniform", f) for f in (0, 1, 2))
+        decisions[g] = dict(**speed, **quality, beatsUniformOnAllFamilies=better,
+                            criterionMet=quality["retained"] and speed["medianTimeRatio"] <= max_ratio and better,
+                            excludingMap=omit_each_map(arms[control + mode], arms[g + mode]))
+    return dict(pairedDomain="family>0", primary=stats, comparisons=decisions,
+                criterionMet=decisions[primary]["criterionMet"],
+                hardGoals=[stats[g]["goals"] for g in (control, primary)],
+                hardLate=[stats[g]["late"] for g in (control, primary)])
+
+
 def omit_each_map(left, right):
     def without(rows, omitted):
         return statistics.mean(r["captures"] for r in rows if r["family"] and r["mapSeed"] != omitted)
