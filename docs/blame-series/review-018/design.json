@@ -1,0 +1,180 @@
+{
+  "groups": [
+    "A",
+    "B",
+    "C"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    641,
+    642,
+    643,
+    644,
+    645,
+    646
+  ],
+  "orders": [
+    [
+      "A",
+      "B",
+      "C"
+    ],
+    [
+      "A",
+      "C",
+      "B"
+    ],
+    [
+      "B",
+      "A",
+      "C"
+    ],
+    [
+      "B",
+      "C",
+      "A"
+    ],
+    [
+      "C",
+      "A",
+      "B"
+    ],
+    [
+      "C",
+      "B",
+      "A"
+    ]
+  ],
+  "samplingSeeds": {
+    "641": 180641,
+    "642": 180642,
+    "643": 180643,
+    "644": 180644,
+    "645": 180645,
+    "646": 180646
+  },
+  "replayDrawsPerStep": 32,
+  "defaults": {
+    "EpsilonDecaySteps": 65536,
+    "WarmupSteps": 1028
+  },
+  "profiles": {
+    "A": {
+      "BatchSize": 32,
+      "TrainEvery": 4,
+      "TargetUpdateInterval": 250
+    },
+    "B": {
+      "BatchSize": 16,
+      "TrainEvery": 4,
+      "TargetUpdateInterval": 250
+    },
+    "C": {
+      "BatchSize": 32,
+      "TrainEvery": 8,
+      "TargetUpdateInterval": 125
+    }
+  },
+  "starts": [
+    818201,
+    818223,
+    818247
+  ],
+  "policySeed": 220018,
+  "maps": [
+    [
+      0,
+      18122002
+    ],
+    [
+      0,
+      18122003
+    ],
+    [
+      0,
+      18122004
+    ],
+    [
+      0,
+      18122006
+    ],
+    [
+      1,
+      18122025
+    ],
+    [
+      1,
+      18122026
+    ],
+    [
+      1,
+      18122027
+    ],
+    [
+      1,
+      18122029
+    ],
+    [
+      2,
+      18122051
+    ],
+    [
+      2,
+      18122053
+    ],
+    [
+      2,
+      18122056
+    ],
+    [
+      2,
+      18122059
+    ]
+  ],
+  "modes": [
+    "normalized:1.8",
+    "adaptive:1.15",
+    "uniform"
+  ],
+  "adaptive": {
+    "hotTemperature": 1.8,
+    "patience": 500
+  },
+  "pair": [
+    "A/normalized:1.8",
+    "B/normalized:1.8"
+  ],
+  "mapSelection": "19d95ecf08445d2f032ca3133cc210dc5107da28a4de2b93ad2a5fdba5028ef9",
+  "format": "transfer-v1",
+  "round": 18,
+  "registeredUtc": "2026-12-22T00:39:59.200051+00:00",
+  "files": {
+    "next-context.md": "d4828255c761acb87596a1b0a06fc43d208f3a7d284a90d1c9d0c96261bd98ad",
+    "protocol.md": "741abe3f6ff72437bed25f483708b610c66ea7f6915bc4d4864efa855aed5ab9",
+    "request.md": "919e968c0ed6392a63f4fe880b3c47aeed238376f5685283441334262a5441c9"
+  },
+  "forecasts": 17,
+  "horizon": 20000,
+  "profileHashes": {
+    "A-seed641": "a8169f817692939fca13d6d8c48cbaeab69880d09c1266d46247e74387259374",
+    "A-seed642": "8464517ccd351288b4b4ca33cd9247ee2ecea33c1b2ec9f93c2ec88b7c7bdeba",
+    "A-seed643": "952633cae62479d596bb71a660daa159ba52e0385493e226962ca4d153bf4203",
+    "A-seed644": "9512d8c97f5fef476d7a5b322c84def09176a209e46bd33171289651c51b1b51",
+    "A-seed645": "0d0cf4bcf02ed17cc1656e138308f6ba00aa5ae153ff78eddce50b91c64ac371",
+    "A-seed646": "73fa688de6226f5c03933833c5efc34e1f4df054f1b592dcacc76f4c4a235b44",
+    "B-seed641": "0f15916e7c8fd0148bcd7c4c191ab22e6eeef641ff36a26122159af50518506f",
+    "B-seed642": "085ace761facd7ab3d4ea0b61f27be54ddd0806531dd552f32d450c4b4b81ea6",
+    "B-seed643": "ec39e09673af6dc4baa5d3017089cbd6870f49c566e9100a982e1c014df13e22",
+    "B-seed644": "4f605ee3d1557ebdb440c474c9eceee0b372c84d7f16349db69855c835e16550",
+    "B-seed645": "2ec3cd8187c06ecd8ca12b09e677405d5add19ca487958a8e705fbd9adffd9d8",
+    "B-seed646": "d571dcc21a3b48a652ff4748368654485e2206ccc16836358e6ee9994e2bc637",
+    "C-seed641": "d3caeef937bb97ddf9b848f939068a3c28428232464269b808d7cdb65f33e2ca",
+    "C-seed642": "53ffa0a417eac80faab3a4f15db9aa5bde5fd3556580ba8a2a07b33c04892d9e",
+    "C-seed643": "cc840cdb1a689ede95895d733ada8d8f225ba2386c7b6685f090eab9c2e04585",
+    "C-seed644": "1683e8280bf36253ddad361fe5d75c75a9edc2a040f4a738f071c74472e9b74c",
+    "C-seed645": "f5f96a6da58d2595615e15a214441cf4977b973ce0dd4a045cfd7b8decf976bd",
+    "C-seed646": "30d9b0e4086b87b00932c25efb7bc9c7c428b6a4c2ecc2207ec70a2d8995c4b0"
+  },
+  "dll": "e626847adca1f3c5024ef7cb62f9395e43d0d57423772ace5ffbba38cc6c3d35",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249"
+}
