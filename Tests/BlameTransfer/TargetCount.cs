@@ -4,21 +4,26 @@ using TanksAI.Core;
 
 internal static partial class TransferTests
 {
-    // У синтетической сети для координат десять входов. В старом формате столько же входов
-    // у пяти лучей без дополнительных признаков. Воспроизведение читает только заголовок и сеть.
-    private static string LegacyPlaybackFixture(string checkpoint)
+    // В старом формате пять лучей дают 10 входов, а 19 лучей дают 38.
+    // Воспроизведение читает только заголовок и сеть.
+    private static string LegacyPlaybackFixture(string checkpoint, int level = 2) =>
+        RewritePlayback(checkpoint, $"legacy-{level}.gz", settings =>
+        {
+            settings.Remove("GridWidth");
+            settings.Remove("GridHeight");
+            settings["Sensor"] = (int)SensorKind.Lidar;
+            settings["LidarLevel"] = level;
+            settings["LidarMirrored"] = false;
+        });
+
+    private static string RewritePlayback(string checkpoint, string file, Action<JsonObject> change)
     {
-        const string file = "legacy.gz";
         using var input = new BinaryReader(new GZipStream(File.OpenRead(checkpoint), CompressionMode.Decompress));
         using var output = new BinaryWriter(new GZipStream(new FileStream(file, FileMode.CreateNew), CompressionLevel.Fastest));
         output.Write(input.ReadString());
         output.Write(input.ReadInt32());
         var settings = JsonNode.Parse(input.ReadString()).AsObject();
-        settings.Remove("GridWidth");
-        settings.Remove("GridHeight");
-        settings["Sensor"] = (int)SensorKind.Lidar;
-        settings["LidarLevel"] = 2;
-        settings["LidarMirrored"] = false;
+        change(settings);
         output.Write(settings.ToJsonString());
         input.BaseStream.CopyTo(output.BaseStream);
         return file;

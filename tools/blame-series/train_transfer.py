@@ -115,6 +115,22 @@ def design(number):
                    maps=[[i // 4, 21122000 + d] for i, d in enumerate((1, 2, 4, 5, 25, 26, 29, 30, 49, 52, 53, 55))],
                    pair=pair if number == 21 else pair[::-1])
         return cfg
+    if number in (23, 24):
+        cfg = design(19)
+        seeds = list(range(841, 847))
+        encodings = dict(A="", B="xy1200", C="polar300", D="xy300")
+        cfg["defaults"]["TargetCount"] = 3 if number == 23 else 1
+        del cfg["adaptive"]
+        cfg.update(trainingSeeds=seeds, samplingSeeds={str(s): 230000 + s for s in seeds},
+                   inputEncodings=encodings,
+                   profiles={g: dict(HiddenLayers=[64, 64], BatchSize=32,
+                                     Notes=("blame-input-v1:" + tag if tag else ""))
+                             for g, tag in encodings.items()},
+                   modes=["normalized:1.8", "greedy", "uniform"], starts=[823201, 823223, 823247],
+                   maps=[[i // 4, 23122000 + d] for i, d in enumerate((1, 2, 3, 4, 25, 26, 27, 28, 49, 50, 52, 53))],
+                   policySeed=220023, pair=["A/normalized:1.8", "D/normalized:1.8"],
+                   contrasts=["AD", "AB", "CD", "AC", "BD"], interaction=["B-A", "D-C"])
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -228,6 +244,9 @@ def train(number, dotnet, dll):
                                 "--out", str(target), *extra], check=True, timeout=3600)
             s = read_json(target / "summary.json")
             check(s.get("samplingSeed") == sampling, "Неверное зерно выборки учебных примеров")
+            if "inputEncodings" in cfg:
+                from input_signal import check_encoding
+                check_encoding(cfg, group, s.get("inputEncoding"), read_json(profile))
             if "replayDrawsPerStep" in cfg:
                 from paired_training import verify_draws
                 verify_draws(cfg, read_json(profile), s)

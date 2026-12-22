@@ -141,6 +141,9 @@ def evaluate(task):
     cases = read_json(destination)
     check([r["start"] for r in cases] == starts, "Набор стартов не совпадает с заданием")
     for row in cases:
+        if "inputEncodings" in cfg:
+            from input_signal import check_encoding
+            check_encoding(cfg, model.split("-")[0], row.get("inputEncoding"))
         if "evaluationTargets" in cfg:
             check(type(row.get("targetCount")) is int and row["targetCount"] == evaluation_targets(cfg),
                   "Оценка выполнена с другим числом целей")
@@ -183,7 +186,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in (12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22), "Для этого раунда не задан критерий")
+    check(number in (12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -218,6 +221,9 @@ def summarize(rows, cfg):
     if number in (21, 22):
         from frozen_transfer import compare_training_tasks
         result.update(compare_training_tasks(arms, cfg))
+    if number in (23, 24):
+        from input_signal import contrasts
+        result.update(contrasts(arms, cfg))
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
@@ -376,6 +382,8 @@ def run(dotnet, dll, number, workers):
                     validate_hot(row, cfg, mode.startswith("adaptive:"))
                 if "evaluationTargets" in cfg:
                     row["targetCount"] = case["targetCount"]
+                if "inputEncodings" in cfg:
+                    row["inputEncoding"] = case.get("inputEncoding", "")
                 rows.append(dict(arm="uniform" if mode == "uniform" else group + "/" + mode,
                                  trainSeed=0 if mode == "uniform" else int(seed),
                                  **row, bins=[w["captures"] for w in case["windows"]]))

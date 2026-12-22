@@ -71,6 +71,7 @@ internal static class Training
     private static (byte[] Checkpoint, byte[] Summary, State Expected) Train(
         ExperimentSettings settings, long steps, string checkpointPath, int? samplingSeed, int? replayDrawsPerStep)
     {
+        string inputEncoding = TransferInputEncoding.Resolve(settings);
         string settingsJson = settings.ToJson();
         string inputCheckpointSha256 = null;
         using var engine = checkpointPath == null
@@ -146,9 +147,10 @@ internal static class Training
             trainMs = timer.Elapsed.TotalMilliseconds
         };
         byte[] summary;
-        if (samplingSeed.HasValue || replayDrawsPerStep.HasValue)
+        if (samplingSeed.HasValue || replayDrawsPerStep.HasValue || inputEncoding != null)
         {
             var extended = JsonSerializer.SerializeToNode(metadata).AsObject();
+            if (inputEncoding != null) extended["inputEncoding"] = inputEncoding;
             if (samplingSeed.HasValue) extended["samplingSeed"] = samplingSeed.Value;
             if (replayDrawsPerStep.HasValue)
             {

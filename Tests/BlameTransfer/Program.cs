@@ -43,7 +43,10 @@ internal static partial class TransferTests
     }
 
     // Запускаем точку входа собранного CLI со штатным разбором аргументов и записью JSON.
-    private static string RunCommand(string verb, int expected, params string[] args)
+    private static string RunCommand(string verb, int expected, params string[] args) =>
+        CheckCommand(verb, expected, null, args);
+
+    private static string CheckCommand(string verb, int expected, string diagnostic, params string[] args)
     {
         runs++;
         string output = Path.GetFullPath(verb == "eval" ? $"case-{runs}.json" : $"train-{runs}");
@@ -62,6 +65,8 @@ internal static partial class TransferTests
             $"Сценарий {runs}, ожидался код {expected}, получен {code}. {errors}");
         if (code == 0) return output;
         Check(errors.GetStringBuilder().Length > 0, $"Нет сообщения об отказе в сценарии {runs}.");
+        if (diagnostic != null)
+            Check(errors.ToString().Contains(diagnostic), $"В сценарии {runs} ожидалось «{diagnostic}». {errors}");
         return null;
     }
 
@@ -286,6 +291,7 @@ internal static partial class TransferTests
         VerifySampling(common, checkpoint);
         VerifyReplayDraws(common, checkpoint);
         VerifyTargetCount(common, checkpoint, q);
+        VerifyInputEncoding(common);
         Check(!Directory.EnumerateFileSystemEntries(".", "*.tmp").Any(), "После отказа остались временные файлы.");
         Console.WriteLine($"BlameTransfer — успешно проверено сценариев: {runs}.");
     }

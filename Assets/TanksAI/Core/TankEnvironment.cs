@@ -305,6 +305,9 @@ namespace TanksAI.Core
                 float targetDistance = (float)Math.Sqrt(targetDx * targetDx + targetDy * targetDy);
                 output[p++] = (float)Math.Atan2(targetDy, targetDx) / (float)Math.PI;
                 output[p++] = Math.Min(1200f, targetDistance) / 1200f;
+#if BLAME_TRANSFER
+                TransferInputEncoding.Apply(settings, output, targetDx, targetDy, targetDistance);
+#endif
                 if (settings.IncludesLidarPosition)
                 {
                     output[p++] = tank.CenterX / settings.Width;

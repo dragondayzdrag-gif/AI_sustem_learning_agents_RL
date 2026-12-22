@@ -28,11 +28,13 @@ internal static class Evaluation
         string checkpointSha256 = Convert.ToHexString(SHA256.HashData(payload)).ToLowerInvariant();
         var playback = TrainingEngine.RestorePlayback(payload, true, CancellationToken.None);
         var settings = Settings(playback);
+        var rules = Rules(playback);
+        string inputEncoding = TransferInputEncoding.Resolve(settings, rules.ObservationSize, rules.LegacyObservations);
         if (settings.EndOnCapture)
             throw new InvalidDataException("Для непрерывной оценки требуется EndOnCapture=false.");
         if (options.TargetCount is int targetCount)
         {
-            if (Rules(playback).LegacyObservations || settings.Shooting)
+            if (rules.LegacyObservations || settings.Shooting)
                 throw new InvalidDataException("Для --target-count нужен современный формат наблюдений и отключённая стрельба.");
             settings.TargetCount = targetCount;
         }
@@ -49,7 +51,7 @@ internal static class Evaluation
                 json.WriteStartArray();
                 foreach (int start in options.Starts)
                 {
-                    JsonSerializer.Serialize(json, Simulate(options, start, playback, checkpointSha256));
+                    JsonSerializer.Serialize(json, Simulate(options, start, playback, checkpointSha256, inputEncoding));
                     json.Flush();
                 }
                 json.WriteEndArray();
@@ -66,7 +68,8 @@ internal static class Evaluation
         }
     }
 
-    private static object Simulate(EvaluationOptions options, int start, CheckpointPlayback playback, string checkpointSha256)
+    private static object Simulate(EvaluationOptions options, int start, CheckpointPlayback playback,
+        string checkpointSha256, string inputEncoding)
     {
         var rules = Rules(playback);
         var network = Network(playback);
@@ -140,8 +143,9 @@ internal static class Evaluation
             captures = environment.Score, first128, after128 = environment.Score - first128,
             tailWindow, tailCaptures, stationarySteps, maxStationaryRun, stationaryTail, windows
         };
-        if (!adaptive && !options.TargetCount.HasValue) return summary;
+        if (!adaptive && !options.TargetCount.HasValue && inputEncoding == null) return summary;
         var extended = JsonSerializer.SerializeToNode(summary).AsObject();
+        if (inputEncoding != null) extended["inputEncoding"] = inputEncoding;
         if (adaptive)
         {
             extended["hotTemperature"] = options.HotTemperature.Value;

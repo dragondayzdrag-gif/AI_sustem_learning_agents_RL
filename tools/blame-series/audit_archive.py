@@ -59,6 +59,9 @@ def check_training(series, folder, cfg):
             check(json.loads(profile) == read_json(file) and digest(file) == cfg["profileHashes"][model]
                   and digest(origin / "profiles" / file.name) == digest(file), "Не совпал профиль " + model)
             settings = json.loads(profile)
+            if "inputEncodings" in cfg:
+                from input_signal import check_encoding
+                check_encoding(cfg, group, stats.get("inputEncoding"), settings)
             check(settings["Seed"] == stats["seed"] == int(suffix) and json.loads(data) == stats
                   and cfg["trainMs"][model] == stats["trainMs"] and stats["steps"] == cfg["steps"]
                   and stats["initialSteps"] == 0 and stats["totalUpdates"] == stats["updates"]
@@ -105,6 +108,8 @@ def check_cases(folder, cfg, rows):
                 if key in ("arm", "trainSeed"):
                     continue
                 actual = [w["captures"] for w in r["windows"]] if key == "bins" else r.get(key)
+                if key == "inputEncoding":
+                    actual = r.get(key, "")
                 if key in ("hotSteps", "hotSwitches", "hotCaptures") and policy != "adaptive":
                     actual = r.get(key, 0)
                 check(actual == value, f"Данные {src.name} расходятся с таблицей в поле {key}")

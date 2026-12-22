@@ -56,6 +56,9 @@ def read_cases(csv_path, cfg):
         expected.remove(key)
         model = (groups[0], cfg["trainingSeeds"][0]) if row["arm"] == "uniform" else (
                  row["arm"].split("/")[0], row["trainSeed"])
+        if "inputEncodings" in cfg:
+            from input_signal import check_encoding
+            check_encoding(cfg, model[0], row["inputEncoding"])
         check(cfg["weights"][f"{model[0]}-seed{model[1]}.gz"] == row["checkpointSha256"]
               and row["policySeed"] == (cfg["policySeed"] + row["start"]) % 2**32,
               "Нарушена привязка к весам или потоку выбора")
@@ -123,6 +126,9 @@ def audit(number):
               "Повторы или пропуски обучения")
         for r in train:
             group, suffix = r["model"].rsplit("-seed", 1)
+            if "inputEncodings" in reg:
+                from input_signal import check_encoding
+                check_encoding(reg, group, r.get("inputEncoding"))
             if "samplingSeeds" in reg:
                 check(r["samplingSeed"] == reg["samplingSeeds"][suffix], "Неверное зерно выборки")
             if "sourceRound" not in reg and "HiddenLayers" in reg["profiles"][group]:
