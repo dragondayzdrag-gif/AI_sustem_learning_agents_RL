@@ -1,0 +1,69 @@
+"""Ошибки записанных до обучения численных ожиданий. Строки зависимы."""
+import argparse
+import json
+import statistics
+
+from audit_transfer import read_cases
+from protocol_memory import registered_sections
+from scientist_review import read_json
+from transfer_round import check, DOCS
+
+# Ручная транскрипция из разделов «Прогноз до просмотра результатов».
+# Для неназванных величин не подставляем прогноз, в том числе для двух сетей 017.
+POINTS = {
+    12: [("n3/normalized:0.65", 300, 65)],
+    13: [("compact/normalized:0.65", 150, 45)],
+    14: [("single/normalized:1.15", 100, 24), ("varied/normalized:1.15", 125, 32)],
+    15: [("wide/normalized:1.15", 120, 50), ("wide/adaptive:1.15", 115, 75),
+         ("wide/normalized:1.8", 100, 80)],
+    16: [("A", 160, 80), ("B", 155, 78), ("C", 70, 55), ("D", 65, 50)],
+    17: [("wide", 165, 80), ("balanced", 150, 75), ("expand", 145, None), ("narrow", 115, None)],
+    18: [("A", 150, 85), ("B", 145, 82), ("C", 120, 70)],
+    19: [("A", 150, 90), ("B", 140, 100), ("C", 145, 88), ("D", 130, 94)],
+    20: [("A", 38, 55), ("B", 34, 50), ("C", 30, 44), ("D", 25, 38)],
+}
+
+
+def for_round(number):
+    folder = DOCS / f"review-{number:03}"
+    reg = read_json(folder / "registration.json")
+    text = (DOCS / f"round-{number:03}-preregistration.md").read_text(encoding="utf-8")
+    forecast, _ = registered_sections(text, read_json(folder / "status.json"), number)
+    rows = read_cases(folder / "Заезды.csv", reg)
+    results = []
+    for arm, expected, late in POINTS[number]:
+        if "/" not in arm:
+            arm += "/normalized:1.8"
+        check(str(expected) in forecast and (late is None or str(late) in forecast), "Проверьте транскрипцию")
+        hard = number >= 14
+        subset = [r for r in rows if r["arm"] == arm and (not hard or r["family"] != 0)]
+        n = len(subset)
+        check(n == {12: 72, 13: 108, 14: 72}.get(number, 144), "Неверная область прогноза")
+        mean = statistics.mean(r["captures"] for r in subset)
+        actual = sum(r["tailCaptures"] >= 2 for r in subset)
+        results.append(dict(number=number, arm=arm, domain="hard" if hard else "all", cases=n,
+                            forecastMean=expected, actualMean=mean, errorMean=mean - expected,
+                            forecastLate=late, actualLate=actual,
+                            errorLatePP=(actual - late) * 100 / n if late is not None else None))
+    return results
+
+
+def describe(rows, field):
+    errors = [r[field] for r in rows if r[field] is not None]
+    return dict(count=len(errors), mae=statistics.mean(map(abs, errors)),
+                medianAbsoluteError=statistics.median(map(abs, errors)),
+                bias=statistics.mean(errors), overestimates=sum(v < 0 for v in errors),
+                underestimates=sum(v > 0 for v in errors))
+
+
+def evaluate(through):
+    results = [r for n in range(12, through + 1) for r in for_round(n)]
+    return dict(through=through, rows=results, score=describe(results, "errorMean"),
+                latePP=describe(results, "errorLatePP"))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("through", type=int, choices=sorted(POINTS))
+    args = parser.parse_args()
+    print(json.dumps(evaluate(args.through), ensure_ascii=False, indent=2))

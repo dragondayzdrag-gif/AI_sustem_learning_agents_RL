@@ -11,6 +11,16 @@ DOCS = Path(__file__).resolve().parents[2] / "docs/blame-series"
 
 
 class ProtocolMemoryTest(unittest.TestCase):
+    def test_forecast_scoring_uses_declared_domains_and_missing_values(self):
+        from forecast_errors import evaluate, for_round
+        report = evaluate(16)
+        self.assertEqual(report["score"]["count"], 11)
+        self.assertAlmostEqual(report["score"]["mae"], 37.8108164983165)
+        self.assertAlmostEqual(report["latePP"]["mae"], 14.856902356902358)
+        self.assertEqual([r["cases"] for r in report["rows"][:4]], [72, 108, 72, 72])
+        self.assertEqual([r["actualLate"] for r in report["rows"][-4:]], [88, 87, 77, 88])
+        self.assertEqual([r["forecastLate"] for r in for_round(17)], [80, 75, None, None])
+
     def test_recover_original_016_without_changing_receipt(self):
         old = read_json(DOCS / "review-016/status.json")
         text = (DOCS / "round-016-preregistration.md").read_text(encoding="utf-8")
