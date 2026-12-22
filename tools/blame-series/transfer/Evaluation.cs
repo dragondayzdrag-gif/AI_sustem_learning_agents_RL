@@ -38,9 +38,6 @@ internal static class Evaluation
                 throw new InvalidDataException("Для --target-count нужен современный формат наблюдений и отключённая стрельба.");
             settings.TargetCount = targetCount;
         }
-        if (options.Family >= 0)
-            new BlameArena(settings, options.Family, options.MapSeed).Apply(settings);
-
         string temporary = Path.Combine(Path.GetDirectoryName(options.OutputPath), $".eval-{Guid.NewGuid():N}.tmp");
         var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         try
@@ -49,10 +46,18 @@ internal static class Evaluation
             using (var json = new Utf8JsonWriter(file))
             {
                 json.WriteStartArray();
-                foreach (int start in options.Starts)
+                foreach (var map in options.Maps)
                 {
-                    JsonSerializer.Serialize(json, Simulate(options, start, playback, checkpointSha256, inputEncoding));
-                    json.Flush();
+                    // Карты пакета получают независимые копии исходного профиля и общие замороженные веса.
+                    var mapSettings = options.Maps.Length == 1 ? settings : settings.Copy();
+                    if (map.Family >= 0)
+                        new BlameArena(mapSettings, map.Family, map.Seed).Apply(mapSettings);
+                    foreach (int start in options.Starts)
+                    {
+                        var result = Simulate(options, map, mapSettings, start, playback, checkpointSha256, inputEncoding);
+                        JsonSerializer.Serialize(json, result);
+                        json.Flush();
+                    }
                 }
                 json.WriteEndArray();
                 json.Flush();
@@ -68,12 +73,12 @@ internal static class Evaluation
         }
     }
 
-    private static object Simulate(EvaluationOptions options, int start, CheckpointPlayback playback,
-        string checkpointSha256, string inputEncoding)
+    private static object Simulate(EvaluationOptions options, EvaluationMap map, ExperimentSettings mapSettings,
+        int start, CheckpointPlayback playback, string checkpointSha256, string inputEncoding)
     {
         var rules = Rules(playback);
         var network = Network(playback);
-        var environment = new TankEnvironment(Settings(playback), start, rules);
+        var environment = new TankEnvironment(mapSettings, start, rules);
         var observation = new float[rules.ObservationSize];
         int policySeed = unchecked(options.BasePolicySeed + start);
         var random = new RandomSource(policySeed);
@@ -135,7 +140,7 @@ internal static class Evaluation
         }
         var summary = new
         {
-            family = options.Family, mapSeed = options.MapSeed, start, horizon, policy = options.Policy,
+            family = map.Family, mapSeed = map.Seed, start, horizon, policy = options.Policy,
             epsilon = options.Epsilon, temperature = options.Temperature,
             basePolicySeed = options.BasePolicySeed, policySeed = unchecked((uint)policySeed),
             checkpointStep = playback.CheckpointStep, checkpointSha256,

@@ -46,27 +46,31 @@ internal static partial class TransferTests
     private static string RunCommand(string verb, int expected, params string[] args) =>
         CheckCommand(verb, expected, null, args);
 
-    private static string CheckCommand(string verb, int expected, string diagnostic, params string[] args)
+    private static (int Code, string Error) InvokeCli(string[] command)
     {
         runs++;
-        string output = Path.GetFullPath(verb == "eval" ? $"case-{runs}.json" : $"train-{runs}");
         var original = Console.Error;
         using var errors = new StringWriter();
-        int code;
         try
         {
             Console.SetError(errors);
-            string[] command = [verb, "--out", output, .. args];
-            code = (int)typeof(TrainingEngine).Assembly.EntryPoint.Invoke(null, [command]);
+            int code = (int)typeof(TrainingEngine).Assembly.EntryPoint.Invoke(null, [command]);
+            return (code, errors.ToString());
         }
         finally { Console.SetError(original); }
+    }
+
+    private static string CheckCommand(string verb, int expected, string diagnostic, params string[] args)
+    {
+        string output = Path.GetFullPath(verb == "eval" ? $"case-{runs + 1}.json" : $"train-{runs + 1}");
+        var (code, errors) = InvokeCli([verb, "--out", output, .. args]);
         Check(code == expected && (expected == 0
                 ? (verb == "eval" ? File.Exists(output) : Directory.Exists(output)) : !Path.Exists(output)),
             $"Сценарий {runs}, ожидался код {expected}, получен {code}. {errors}");
         if (code == 0) return output;
-        Check(errors.GetStringBuilder().Length > 0, $"Нет сообщения об отказе в сценарии {runs}.");
+        Check(errors.Length > 0, $"Нет сообщения об отказе в сценарии {runs}.");
         if (diagnostic != null)
-            Check(errors.ToString().Contains(diagnostic), $"В сценарии {runs} ожидалось «{diagnostic}». {errors}");
+            Check(errors.Contains(diagnostic), $"В сценарии {runs} ожидалось «{diagnostic}». {errors}");
         return null;
     }
 
@@ -292,6 +296,7 @@ internal static partial class TransferTests
         VerifyReplayDraws(common, checkpoint);
         VerifyTargetCount(common, checkpoint, q);
         VerifyInputEncoding(common);
+        VerifyMaps(checkpoint);
         Check(!Directory.EnumerateFileSystemEntries(".", "*.tmp").Any(), "После отказа остались временные файлы.");
         Console.WriteLine($"BlameTransfer — успешно проверено сценариев: {runs}.");
     }

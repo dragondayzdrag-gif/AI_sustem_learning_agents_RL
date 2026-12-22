@@ -5,8 +5,10 @@ using System.IO;
 using System.Linq;
 using TanksAI.Core;
 
+internal readonly record struct EvaluationMap(int Family, int Seed);
+
 internal sealed record EvaluationOptions(
-    string CheckpointPath, int Family, int MapSeed, int[] Starts, string Policy,
+    string CheckpointPath, EvaluationMap[] Maps, int[] Starts, string Policy,
     int BasePolicySeed, double? Epsilon, double? Temperature, int Steps, string OutputPath,
     double? HotTemperature, int? Patience, int? TargetCount = null);
 
@@ -22,13 +24,16 @@ internal static class Program
           Требуются CPU, Noisy=false, EpsilonGreedy, LinearRandom или FixedRandom и BatchSize × GradientSteps ≤ N ≤ 1024.
           При продолжении восстанавливается сохранённый генератор. Для продолжения с резервом повторите то же N
           и сохраните рядом с checkpoint его summary.json. Без сводки доступно только обычное продолжение без резерва.
-        BlameTransfer eval --checkpoint <вход.gz> --family <номер> --seed <карта> (--start <старт> | --starts <1,2,3>)
+        BlameTransfer eval --checkpoint <вход.gz> (--family <номер> --seed <карта> | --maps "1:101,2:102,1:103")
+          (--start <старт> | --starts <1,2,3>)
           --policy <greedy|uniform|epsilon|softmax|normalized|adaptive> --policy-seed <целое> --steps <длина> --out <новый файл.json>
+          --maps принимает до 72 разных пар семейство:зерно (семейства 0…2, зерно Int32).
+          Результаты идут в порядке карт, для каждой карты — в порядке стартов.
           [--target-count <1…32>] меняет число целей только для этой оценки. Доступно для современных профилей без стрельбы.
           Для epsilon укажите --epsilon <0…1>, для softmax, normalized и adaptive укажите --temperature <число больше нуля>.
           Для adaptive также укажите --hot-temperature <выше базовой> и --patience <целое число ходов без захвата от 1>.
           После этого числа ходов температура повышается со следующего хода и возвращается к базовой после захвата.
-          Семейство -1 оставляет исходную карту. Длина оценки от 1 до 2 000 000 ходов.
+          --family -1 оставляет исходную карту. Длина оценки от 1 до 2 000 000 ходов.
           Зерно политики равно сумме --policy-seed и старта по модулю 2^32.
           При оценке из состояния обучения загружаются только настройки и веса. Сверьте checkpointSha256 с источником.
         """;
@@ -102,13 +107,39 @@ internal static class Program
         return 1;
     }
 
+    private static EvaluationMap[] ParseMaps(Dictionary<string, string> options)
+    {
+        if (!options.Remove("--maps", out var maps))
+        {
+            int family = Integer(Take(options, "--family"), "--family");
+            if (family < -1 || family >= BlameArena.FamilyCount)
+                throw new UsageException($"Укажите --family от -1 до {BlameArena.FamilyCount - 1}.");
+            return [new EvaluationMap(family, Integer(Take(options, "--seed"), "--seed"))];
+        }
+        if (options.ContainsKey("--family") || options.ContainsKey("--seed"))
+            throw new UsageException("Нельзя сочетать --maps с --family или --seed.");
+
+        const int maxMaps = 72;
+        var entries = maps.Split(',', maxMaps + 1, StringSplitOptions.None);
+        if (entries.Length > maxMaps) throw new UsageException($"В --maps допустимо не более {maxMaps} карт.");
+        var result = new EvaluationMap[entries.Length];
+        var seen = new HashSet<EvaluationMap>();
+        for (int i = 0; i < entries.Length; i++)
+        {
+            var pair = entries[i].Split(':', 3, StringSplitOptions.None);
+            if (pair.Length != 2 || !int.TryParse(pair[0], NumberStyles.None, CultureInfo.InvariantCulture, out int family)
+                || family >= BlameArena.FamilyCount)
+                throw new UsageException("Для --maps задайте пары семейство:зерно через запятую. Семейства от 0 до 2.");
+            result[i] = new EvaluationMap(family, Integer(pair[1], "--maps"));
+            if (!seen.Add(result[i])) throw new UsageException("Пары в --maps не должны повторяться.");
+        }
+        return result;
+    }
+
     private static EvaluationOptions ParseEvaluation(Dictionary<string, string> options, string output)
     {
         string checkpoint = CheckedPath(Take(options, "--checkpoint"));
-        int family = Integer(Take(options, "--family"), "--family");
-        if (family < -1 || family >= BlameArena.FamilyCount)
-            throw new UsageException($"Укажите --family от -1 до {BlameArena.FamilyCount - 1}.");
-        int mapSeed = Integer(Take(options, "--seed"), "--seed");
+        var maps = ParseMaps(options);
         int baseSeed = Integer(Take(options, "--policy-seed"), "--policy-seed");
         int? targetCount = options.Remove("--target-count", out var count) ? Integer(count, "--target-count") : null;
         if (targetCount is < 1 or > 32) throw new UsageException("Укажите --target-count от 1 до 32.");
@@ -151,7 +182,7 @@ internal static class Program
             default:
                 throw new UsageException("Неизвестная политика выбора действия.");
         }
-        return new EvaluationOptions(checkpoint, family, mapSeed, starts, policy, baseSeed, epsilon, temperature,
+        return new EvaluationOptions(checkpoint, maps, starts, policy, baseSeed, epsilon, temperature,
                                      steps, output, hotTemperature, patience, targetCount);
     }
 
