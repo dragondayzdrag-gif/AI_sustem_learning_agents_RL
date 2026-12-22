@@ -1,0 +1,61 @@
+"""Парные сравнения на сложных картах с равными бюджетами обучения."""
+import statistics
+
+
+def group_stats(rows, cfg):
+    seeds = cfg["trainingSeeds"]
+    hard = [r for r in rows if r["family"] != 0]
+    totals = [sum(r["captures"] for r in hard if r["trainSeed"] == s) for s in seeds]
+    scores = [statistics.mean(r["captures"] for r in hard if r["trainSeed"] == s) for s in seeds]
+    return dict(count=len(hard), goals=sum(r["captures"] for r in hard),
+                late=sum(r["tailCaptures"] >= 2 for r in hard),
+                active=sum(sum(v > 0 for v in r["bins"]) for r in hard),
+                allGoals=sum(r["captures"] for r in rows), means=scores, totals=totals)
+
+
+def retention(a, b):
+    """Проверка сохранения качества при переходе к более дешёвому способу обучения."""
+    paired = sum(i > 0 and j * 10 >= i * 9 for i, j in zip(a["totals"], b["totals"], strict=True))
+    count = a["count"]
+    if count != b["count"] or count <= 0:
+        raise ValueError("Сравнение требует одинакового ненулевого числа условий")
+    ok = (b["goals"] * 10 >= a["goals"] * 9 and b["allGoals"] * 10 >= a["allGoals"] * 9 and paired >= 4
+          and 20 * (a["late"] - b["late"]) <= count and 20 * (a["active"] - b["active"]) <= 40 * count)
+    return dict(preservedSeeds=paired, retained=ok)
+
+
+def improvement(a, b):
+    wins = sum(j > i for i, j in zip(a["means"], b["means"], strict=True))
+    return (wins >= 4 and b["goals"] * 10 >= a["goals"] * 11 and b["allGoals"] >= a["allGoals"]
+            and b["late"] >= a["late"] and b["active"] >= a["active"])
+
+
+def timings(cfg, left, right):
+    times = cfg["trainMs"]
+    ratios = [times[f"{right}-seed{s}"] / times[f"{left}-seed{s}"] for s in cfg["trainingSeeds"]]
+    return dict(pairedTimeRatios=ratios, medianTimeRatio=statistics.median(ratios))
+
+
+def omit_each_map(left, right):
+    def without(rows, omitted):
+        return statistics.mean(r["captures"] for r in rows if r["family"] and r["mapSeed"] != omitted)
+    return {str(m): without(right, m) - without(left, m) for m in sorted(
+        {r["mapSeed"] for r in left if r["family"]})}
+
+
+def factorial_replay(arms, cfg, positive):
+    primary = {g: group_stats(arms[g + "/normalized:1.8"], cfg) for g in cfg["groups"]}
+    secondary = {g: group_stats(arms[g + "/adaptive:1.15"], cfg) for g in cfg["groups"]}
+    a, b, c, d = (primary[g] for g in "ABCD")
+    speed = timings(cfg, "A", "B")
+    quality = retention(a, b)
+    interaction = [(w - z) - (y - x) for x, y, z, w in zip(
+        a["means"], b["means"], c["means"], d["means"], strict=True)]
+    left, right = cfg["pair"]
+    return dict(pairedDomain="family>0", primary=primary, secondary=secondary,
+                **speed, **quality, hardGoals=[a["goals"], b["goals"]], hardLate=[a["late"], b["late"]],
+                criterionMet=quality["retained"] and speed["medianTimeRatio"] <= .95 and positive,
+                removeShaping=dict(prioritized=improvement(a, c), uniform=improvement(b, d)),
+                interactionBySeed=interaction, interaction=statistics.mean(interaction),
+                excludingMap=omit_each_map(arms[left], arms[right]),
+                adaptiveWins=sum(secondary[g]["goals"] > primary[g]["goals"] for g in primary))

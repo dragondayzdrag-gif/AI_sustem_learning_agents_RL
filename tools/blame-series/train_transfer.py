@@ -45,6 +45,15 @@ def design(number):
                     policySeed=220015, modes=["normalized:1.15", "normalized:1.8", "adaptive:1.15", "uniform"],
                     adaptive={"hotTemperature": 1.8, "patience": 500},
                     pair=["wide/normalized:1.15", "wide/adaptive:1.15"])
+    if number == 16:
+        return dict(groups=["A", "B", "C", "D"], steps=81920, trainingSeeds=list(range(441, 447)),
+                    defaults=dict(EpsilonDecaySteps=65536, PriorityAlpha=0.4, PriorityBeta=1),
+                    profiles={g: dict(PrioritizedReplay=g in "AC", ApproachReward=g in "AB") for g in "ABCD"},
+                    starts=[816201, 816223, 816247], policySeed=220016,
+                    maps=[[i // 4, 16122000 + d] for i, d in enumerate((1, 2, 3, 4, 26, 27, 29, 30, 49, 53, 61, 62))],
+                    modes=["normalized:1.8", "adaptive:1.15", "uniform"],
+                    adaptive={"hotTemperature": 1.8, "patience": 500},
+                    pair=["A/normalized:1.8", "B/normalized:1.8"])
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
