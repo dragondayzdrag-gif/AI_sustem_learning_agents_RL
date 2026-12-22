@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
@@ -18,8 +19,14 @@ internal static class Training
     private readonly record struct State(string Settings, long Steps, long Updates, long Episodes,
         int ReplayCount, float Loss, float TdError, string WeightsSha256);
 
-    public static void Run(string settingsPath, long steps, string checkpointPath, string outputDirectory)
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "rng")]
+    private static extern ref RandomSource TrainingRandom(TrainingEngine engine);
+
+    public static void Run(string settingsPath, long steps, string checkpointPath, string outputDirectory,
+        int? samplingSeed = null)
     {
+        if (samplingSeed.HasValue && checkpointPath != null)
+            throw new InvalidDataException("Параметр --sampling-seed допустим только при обучении с нуля.");
         string output = Path.TrimEndingDirectorySeparator(Path.GetFullPath(outputDirectory));
         if (Path.Exists(output))
             throw new InvalidDataException("Для обучения нужен новый каталог результата.");
@@ -29,7 +36,7 @@ internal static class Training
             throw new InvalidDataException("Конечный шаг должен быть положительным и не превышать TotalSteps.");
 
         // После возврата из Train исходный replay можно освободить до загрузки проверочной копии.
-        var (checkpoint, summary, expected) = Train(settings, steps, checkpointPath);
+        var (checkpoint, summary, expected) = Train(settings, steps, checkpointPath, samplingSeed);
         using (var restored = TrainingEngine.Restore(checkpoint))
         {
             if (Capture(restored) != expected)
@@ -54,13 +61,23 @@ internal static class Training
     }
 
     private static (byte[] Checkpoint, byte[] Summary, State Expected) Train(
-        ExperimentSettings settings, long steps, string checkpointPath)
+        ExperimentSettings settings, long steps, string checkpointPath, int? samplingSeed)
     {
         string settingsJson = settings.ToJson();
         string inputCheckpointSha256 = null;
         using var engine = checkpointPath == null
             ? new TrainingEngine(settings)
             : LoadCheckpoint(checkpointPath, out inputCheckpointSha256);
+        if (samplingSeed.HasValue)
+        {
+            // Обе сети и среды уже созданы. Этот генератор обслуживает действия, шум сети и выборку replay.
+            using var state = new MemoryStream();
+            using (var writer = new BinaryWriter(state, Encoding.UTF8, leaveOpen: true))
+                new RandomSource(samplingSeed.Value).Write(writer);
+            state.Position = 0;
+            using var reader = new BinaryReader(state);
+            TrainingRandom(engine).Read(reader);
+        }
         if (engine.Settings.ToJson() != settingsJson)
             throw new InvalidDataException("Настройки не совпадают с профилем входной контрольной точки.");
 
@@ -93,7 +110,7 @@ internal static class Training
 
         var expected = Capture(engine);
         byte[] checkpoint = engine.Checkpoint();
-        byte[] summary = JsonSerializer.SerializeToUtf8Bytes(new
+        var metadata = new
         {
             schemaVersion = 1, checkpointFile = CheckpointFile, checkpointSha256 = Hash(checkpoint),
             weightsSha256 = expected.WeightsSha256, settingsSha256 = Hash(Encoding.UTF8.GetBytes(settingsJson)),
@@ -104,7 +121,15 @@ internal static class Training
             parameterCount = engine.Online.ParameterCount, checkpointBytes = checkpoint.Length,
             lastLoss = engine.LastLoss, lastTdError = engine.LastTdError, epsilon = engine.Epsilon,
             trainMs = timer.Elapsed.TotalMilliseconds
-        });
+        };
+        byte[] summary;
+        if (samplingSeed.HasValue)
+        {
+            var extended = JsonSerializer.SerializeToNode(metadata).AsObject();
+            extended["samplingSeed"] = samplingSeed.Value;
+            summary = JsonSerializer.SerializeToUtf8Bytes(extended);
+        }
+        else summary = JsonSerializer.SerializeToUtf8Bytes(metadata);
         return (checkpoint, summary, expected);
     }
 

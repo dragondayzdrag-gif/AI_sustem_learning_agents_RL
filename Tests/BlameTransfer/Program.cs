@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 using TanksAI.Core;
 
 // dotnet run --project Tests/BlameTransfer -- <новый каталог для синтетических данных>
-internal static class TransferTests
+internal static partial class TransferTests
 {
     private const int BaseSeed = int.MaxValue;
     private static int runs;
@@ -43,24 +43,32 @@ internal static class TransferTests
     }
 
     // Запускаем точку входа собранного CLI со штатным разбором аргументов и записью JSON.
-    private static JsonArray Run(int expected, params string[] args)
+    private static string RunCommand(string verb, int expected, params string[] args)
     {
-        string output = Path.GetFullPath($"case-{++runs}.json");
+        runs++;
+        string output = Path.GetFullPath(verb == "eval" ? $"case-{runs}.json" : $"train-{runs}");
         var original = Console.Error;
         using var errors = new StringWriter();
         int code;
         try
         {
             Console.SetError(errors);
-            string[] command = ["eval", "--out", output, .. args];
+            string[] command = [verb, "--out", output, .. args];
             code = (int)typeof(TrainingEngine).Assembly.EntryPoint.Invoke(null, [command]);
         }
         finally { Console.SetError(original); }
-        Check(code == expected && File.Exists(output) == (expected == 0),
+        Check(code == expected && (expected == 0
+                ? (verb == "eval" ? File.Exists(output) : Directory.Exists(output)) : !Path.Exists(output)),
             $"Сценарий {runs}, ожидался код {expected}, получен {code}. {errors}");
-        if (code == 0) return JsonNode.Parse(File.ReadAllBytes(output)).AsArray();
+        if (code == 0) return output;
         Check(errors.GetStringBuilder().Length > 0, $"Нет сообщения об отказе в сценарии {runs}.");
         return null;
+    }
+
+    private static JsonArray Run(int expected, params string[] args)
+    {
+        string output = RunCommand("eval", expected, args);
+        return output == null ? null : JsonNode.Parse(File.ReadAllBytes(output)).AsArray();
     }
 
     // Независимое вычисление дисперсии через попарные расстояния и выбор по накопленным вероятностям.
@@ -273,7 +281,8 @@ internal static class TransferTests
         valid[Array.IndexOf(valid, "--checkpoint") + 1] = "broken.gz";
         Run(1, valid);
         VerifyAdaptive(common, checkpoint, q, flat);
-        Check(!Directory.EnumerateFiles(".", "*.tmp").Any(), "После отказа остались временные файлы.");
+        VerifySampling(common, checkpoint);
+        Check(!Directory.EnumerateFileSystemEntries(".", "*.tmp").Any(), "После отказа остались временные файлы.");
         Console.WriteLine($"BlameTransfer — успешно проверено сценариев: {runs}.");
     }
 }
