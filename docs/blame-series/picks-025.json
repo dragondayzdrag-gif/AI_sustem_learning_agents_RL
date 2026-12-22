@@ -1,0 +1,102 @@
+{
+  "round": 25,
+  "designSha256": "dade38d591bc5bfd2f39341bfe3f885949912886e87d06e07b66079c1399b449",
+  "probeGeometry": "940dca5b721d5adcecd5e5e3bb6be66dc987cface5ff5eb784af8c5a17180b61",
+  "probeReport": "fc8d33cbdc16dce9584a817280ae45e4ffcd8e6f3e33a94d15851f562d71eb9c",
+  "probeDecisions": {
+    "scores": {
+      "500": {
+        "A-seed941": 253,
+        "A-seed942": 296,
+        "A-seed943": 233,
+        "A-seed944": 254,
+        "A-seed945": 215,
+        "A-seed946": 251,
+        "B-seed941": 271,
+        "B-seed942": 205,
+        "B-seed943": 264,
+        "B-seed944": 269,
+        "B-seed945": 244,
+        "B-seed946": 184,
+        "C-seed941": 221,
+        "C-seed942": 179,
+        "C-seed943": 215,
+        "C-seed944": 217,
+        "C-seed945": 183,
+        "C-seed946": 237,
+        "D-seed941": 266,
+        "D-seed942": 173,
+        "D-seed943": 208,
+        "D-seed944": 233,
+        "D-seed945": 173,
+        "D-seed946": 218
+      },
+      "2000": {
+        "A-seed941": 194,
+        "A-seed942": 277,
+        "A-seed943": 197,
+        "A-seed944": 231,
+        "A-seed945": 196,
+        "A-seed946": 191,
+        "B-seed941": 246,
+        "B-seed942": 144,
+        "B-seed943": 301,
+        "B-seed944": 258,
+        "B-seed945": 206,
+        "B-seed946": 207,
+        "C-seed941": 190,
+        "C-seed942": 120,
+        "C-seed943": 237,
+        "C-seed944": 250,
+        "C-seed945": 119,
+        "C-seed946": 214,
+        "D-seed941": 200,
+        "D-seed942": 151,
+        "D-seed943": 214,
+        "D-seed944": 189,
+        "D-seed945": 124,
+        "D-seed946": 178
+      }
+    },
+    "chosen": {
+      "500": {
+        "A": 942,
+        "B": 941,
+        "C": 946,
+        "D": 941
+      },
+      "2000": {
+        "A": 942,
+        "B": 943,
+        "C": 944,
+        "D": 943
+      }
+    }
+  },
+  "weights": {
+    "A-seed941.gz": "a7d5a3e865baf42efbbc22fb40681d4a587675bc0a6d2c6afc14a3d4392dbe4d",
+    "B-seed941.gz": "50a4440d2394744de6300b45ce28f8b4a92318fd4e9d036f3ff5733056f7524f",
+    "C-seed941.gz": "19ef8da88ba33eb434c5ca61500ccd1408d3fa63d2fcbf892e4e7e73492ac81d",
+    "D-seed941.gz": "c8a4a86dce550c3c43a4cea6a4beb98d27c8b92637942377cdcd41c36c0ff06c",
+    "D-seed942.gz": "98c803046c2ee7e84f263c8b87e7cce073a065cfa2bb6a539c9cbcced8142279",
+    "C-seed942.gz": "3a375626f36525c058cc72fa37a5daa1612ad1ca2027ede9c3f3f565a76dce87",
+    "B-seed942.gz": "76803859e6e859e67d5639750bad41a41d0f450a24b4c24f1665c39c506bbe2a",
+    "A-seed942.gz": "f2d717d4ab16ee934a75d650821577865fdd581e37a56cb9cee32d7664e56aa0",
+    "B-seed943.gz": "db062e1a2d0e65cbafc726a17250896deb793d5a24564f02a60807d8c4a2da06",
+    "D-seed943.gz": "29568dd4f00ef580c6a80953adc83ff40e9daf565ff2b4b30a0a3c03b92007e4",
+    "A-seed943.gz": "bd5788373cff8e30e168d6347d7ddb4e73fc12258519df24a807bdfb3ede16e9",
+    "C-seed943.gz": "f9d91f27858d3b49ccb93158a7ad2e915c75925f50dd7ddaff3e25b2cf95cf52",
+    "C-seed944.gz": "be667320fe6e62f9768f240706d5427ba3932733fc9c11c69058fb84f0a1b80a",
+    "A-seed944.gz": "f0595daa6aa306200997d094857563f21ecfbaa7eaa5eed2f0f189ac1be1ae72",
+    "D-seed944.gz": "e592926de8d122fd10bad04e1351f2d12ab1d4047c3b8457dd3e75996b2751b8",
+    "B-seed944.gz": "4c1379c286407f242265ea590f44cdab5269a96936bc4f6ddd1018bb2bcaac8a",
+    "A-seed945.gz": "ce95f794b99fc898b5c652e40aae9fdd0ba0dd01af4190e9492dad98d97d089b",
+    "C-seed945.gz": "cb680a4c047a1b0253e7c587d3d96cf422c29a12586f8ddccef4d0a94d8737b2",
+    "B-seed945.gz": "f0f103d210162c87a827c16c9264cfde12b7b2f6c9f720c6ffce75c7b07f2587",
+    "D-seed945.gz": "c99b6a6b3125dbc285b4810d166fc94116b72b4eb9317a2e854b51f1f6037540",
+    "D-seed946.gz": "9669a9d2493031b24245f468e828101ad85287d859b99c70b2bed66375b73d51",
+    "B-seed946.gz": "39606aa23a7dfead8a087d4c75bc7b5948dc56ffb48b3ad615ff5e8d896a5746",
+    "C-seed946.gz": "f84a8cb9475dd6fa43cf9239746906060d7747b41e65b432d145d8ceee6e0a86",
+    "A-seed946.gz": "5b40ad400ea961030045ec9f4e3ed2e57a55a4679d60eddd53d38d7560ccb8b5"
+  }
+}
