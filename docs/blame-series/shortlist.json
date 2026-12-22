@@ -1,0 +1,4357 @@
+{
+  "policy": "normalized:1.8",
+  "checkpoints": 114,
+  "horizons": [
+    500,
+    1000,
+    2000,
+    20000
+  ],
+  "trainingSteps": 81920,
+  "within": {
+    "profiles": 19,
+    "rounds": {
+      "16": {
+        "source": 16,
+        "target": 16,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 4,
+        "seeds": [
+          441,
+          442,
+          443,
+          444,
+          445,
+          446
+        ],
+        "splits": 16,
+        "validationCases": 6,
+        "testCases": 18,
+        "validationStepsPerModel": {
+          "500": 3000,
+          "1000": 6000,
+          "2000": 12000,
+          "20000": 120000
+        },
+        "uniform": {
+          "goals": 28.541666666666668,
+          "late": 0.9583333333333333,
+          "active": 0.38125
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.109375,
+            "best": 176.00173611111111,
+            "rhoGoals": 0.21696428571428572,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 150.28125,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 24.253472222222225,
+            "rhoLate": -0.10824431790902492,
+            "rhoLateCount": 64,
+            "selectedLate": 0.5520833333333334,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.03819444444444444,
+            "rhoActive": 0.05920230853591739,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.4796875,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.03133680555555556,
+            "aboveMean": 0.859375
+          },
+          "500": {
+            "tied": 0.046875,
+            "hit": 0.28125,
+            "best": 176.00173611111111,
+            "rhoGoals": 0.4090417682512396,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 144.48654513888889,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 18.45876736111111,
+            "rhoLate": 0.060837732105797536,
+            "rhoLateCount": 64,
+            "selectedLate": 0.5837673611111112,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.006510416666666669,
+            "rhoActive": 0.2872611063855968,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.47164713541666664,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.02329644097222222,
+            "aboveMean": 0.75
+          },
+          "1000": {
+            "tied": 0.015625,
+            "hit": 0.171875,
+            "best": 176.00173611111111,
+            "rhoGoals": 0.4571094344673213,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 140.14409722222223,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 14.116319444444445,
+            "rhoLate": -0.008697226722334903,
+            "rhoLateCount": 64,
+            "selectedLate": 0.5425347222222222,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.04774305555555556,
+            "rhoActive": 0.32229545317770913,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.45263671875,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.004286024305555555,
+            "aboveMean": 0.7578125
+          },
+          "2000": {
+            "tied": 0.015625,
+            "hit": 0.265625,
+            "best": 176.00173611111111,
+            "rhoGoals": 0.49424209865375757,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 143.96571180555554,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 17.93793402777778,
+            "rhoLate": 0.07949709175003647,
+            "rhoLateCount": 64,
+            "selectedLate": 0.5659722222222222,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.02430555555555556,
+            "rhoActive": 0.3902996930569902,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.4713541666666667,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.023003472222222224,
+            "aboveMean": 0.796875
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.3125,
+            "best": 176.00173611111111,
+            "rhoGoals": 0.45745569955125254,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 140.48958333333334,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 14.461805555555555,
+            "rhoLate": 0.23286152039023889,
+            "rhoLateCount": 64,
+            "selectedLate": 0.5824652777777778,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.007812500000000003,
+            "rhoActive": 0.37297318358891896,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.47137586805555554,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.023025173611111113,
+            "aboveMean": 0.703125
+          }
+        }
+      },
+      "17": {
+        "source": 17,
+        "target": 17,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 4,
+        "seeds": [
+          541,
+          542,
+          543,
+          544,
+          545,
+          546
+        ],
+        "splits": 16,
+        "validationCases": 6,
+        "testCases": 18,
+        "validationStepsPerModel": {
+          "500": 3000,
+          "1000": 6000,
+          "2000": 12000,
+          "20000": 120000
+        },
+        "uniform": {
+          "goals": 29.375,
+          "late": 0.8333333333333334,
+          "active": 0.4145833333333333
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.015625,
+            "best": 186.49739583333334,
+            "rhoGoals": 0.023113240071022355,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 137.82291666666666,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 11.67013888888889,
+            "rhoLate": 0.17080491636645456,
+            "rhoLateCount": 64,
+            "selectedLate": 0.7291666666666666,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.06944444444444445,
+            "rhoActive": -0.12671730362443012,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.47734375,
+            "meanActive": 0.4578125,
+            "gainActive": 0.01953125,
+            "aboveMean": 0.703125
+          },
+          "500": {
+            "tied": 0.078125,
+            "hit": 0.46875,
+            "best": 186.49739583333334,
+            "rhoGoals": 0.2654001657809462,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 155.84505208333334,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 29.692274305555557,
+            "rhoLate": 0.09629346054632422,
+            "rhoLateCount": 64,
+            "selectedLate": 0.69140625,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.031684027777777776,
+            "rhoActive": 0.18333835259524311,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.5132703993055555,
+            "meanActive": 0.4578125,
+            "gainActive": 0.05545789930555556,
+            "aboveMean": 0.6953125
+          },
+          "1000": {
+            "tied": 0,
+            "hit": 0.515625,
+            "best": 186.49739583333334,
+            "rhoGoals": 0.29859024467258305,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 160.37586805555557,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 34.22309027777778,
+            "rhoLate": 0.0917289467535389,
+            "rhoLateCount": 64,
+            "selectedLate": 0.7126736111111112,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.05295138888888888,
+            "rhoActive": 0.1877461662644986,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.5260633680555555,
+            "meanActive": 0.4578125,
+            "gainActive": 0.06825086805555555,
+            "aboveMean": 0.765625
+          },
+          "2000": {
+            "tied": 0,
+            "hit": 0.578125,
+            "best": 186.49739583333334,
+            "rhoGoals": 0.3209039794861487,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 160.44444444444446,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 34.291666666666664,
+            "rhoLate": 0.16041906937985093,
+            "rhoLateCount": 64,
+            "selectedLate": 0.7100694444444444,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.050347222222222224,
+            "rhoActive": 0.21511344315792708,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.5248480902777778,
+            "meanActive": 0.4578125,
+            "gainActive": 0.06703559027777778,
+            "aboveMean": 0.78125
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.515625,
+            "best": 186.49739583333334,
+            "rhoGoals": 0.487288203234868,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 162.1015625,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 35.94878472222222,
+            "rhoLate": 0.256090504987605,
+            "rhoLateCount": 64,
+            "selectedLate": 0.7135416666666666,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.05381944444444445,
+            "rhoActive": 0.4317453338132927,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.5285373263888888,
+            "meanActive": 0.4578125,
+            "gainActive": 0.07072482638888888,
+            "aboveMean": 0.796875
+          }
+        }
+      },
+      "18": {
+        "source": 18,
+        "target": 18,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 3,
+        "seeds": [
+          641,
+          642,
+          643,
+          644,
+          645,
+          646
+        ],
+        "splits": 16,
+        "validationCases": 6,
+        "testCases": 18,
+        "validationStepsPerModel": {
+          "500": 3000,
+          "1000": 6000,
+          "2000": 12000,
+          "20000": 120000
+        },
+        "uniform": {
+          "goals": 30.333333333333332,
+          "late": 0.875,
+          "active": 0.4427083333333333
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.020833333333333332,
+            "best": 151.24652777777777,
+            "rhoGoals": 0.03214285714285715,
+            "rhoGoalsCount": 48,
+            "selectedGoals": 105.47222222222223,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": -4.60185185185185,
+            "rhoLate": 0.09790612605336295,
+            "rhoLateCount": 48,
+            "selectedLate": 0.5555555555555556,
+            "meanLate": 0.5023148148148148,
+            "gainLate": 0.05324074074074075,
+            "rhoActive": 0.013095238095238094,
+            "rhoActiveCount": 48,
+            "selectedActive": 0.4027777777777778,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.00017361111111111513,
+            "aboveMean": 0.4166666666666667
+          },
+          "500": {
+            "tied": 0.125,
+            "hit": 0.3854166666666667,
+            "best": 151.24652777777777,
+            "rhoGoals": 0.40190942403000834,
+            "rhoGoalsCount": 48,
+            "selectedGoals": 126.33738425925925,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": 16.263310185185187,
+            "rhoLate": 0.04633647200605007,
+            "rhoLateCount": 48,
+            "selectedLate": 0.5115740740740741,
+            "meanLate": 0.5023148148148148,
+            "gainLate": 0.009259259259259257,
+            "rhoActive": 0.21938585894125537,
+            "rhoActiveCount": 48,
+            "selectedActive": 0.4230324074074074,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.02042824074074074,
+            "aboveMean": 0.7083333333333334
+          },
+          "1000": {
+            "tied": 0.020833333333333332,
+            "hit": 0.4375,
+            "best": 151.24652777777777,
+            "rhoGoals": 0.29918757320707134,
+            "rhoGoalsCount": 48,
+            "selectedGoals": 126.57233796296296,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": 16.49826388888889,
+            "rhoLate": 0.06222660399850042,
+            "rhoLateCount": 48,
+            "selectedLate": 0.5260416666666666,
+            "meanLate": 0.5023148148148148,
+            "gainLate": 0.023726851851851857,
+            "rhoActive": 0.16245223611945384,
+            "rhoActiveCount": 48,
+            "selectedActive": 0.42442129629629627,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.021817129629629627,
+            "aboveMean": 0.75
+          },
+          "2000": {
+            "tied": 0.020833333333333332,
+            "hit": 0.4479166666666667,
+            "best": 151.24652777777777,
+            "rhoGoals": 0.3151851047224479,
+            "rhoGoalsCount": 48,
+            "selectedGoals": 125.99594907407408,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": 15.921875000000002,
+            "rhoLate": 0.06829647963545257,
+            "rhoLateCount": 48,
+            "selectedLate": 0.5329861111111112,
+            "meanLate": 0.5023148148148148,
+            "gainLate": 0.030671296296296297,
+            "rhoActive": 0.1887513066587753,
+            "rhoActiveCount": 48,
+            "selectedActive": 0.4238570601851852,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.021252893518518515,
+            "aboveMean": 0.6875
+          },
+          "20000": {
+            "tied": 0.020833333333333332,
+            "hit": 0.375,
+            "best": 151.24652777777777,
+            "rhoGoals": 0.3427963123888437,
+            "rhoGoalsCount": 48,
+            "selectedGoals": 126.0792824074074,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": 16.005208333333332,
+            "rhoLate": 0.20912895638820492,
+            "rhoLateCount": 48,
+            "selectedLate": 0.5358796296296297,
+            "meanLate": 0.5023148148148148,
+            "gainLate": 0.03356481481481482,
+            "rhoActive": 0.23763904107039793,
+            "rhoActiveCount": 48,
+            "selectedActive": 0.42256944444444444,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.019965277777777773,
+            "aboveMean": 0.75
+          }
+        }
+      },
+      "19": {
+        "source": 19,
+        "target": 19,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 4,
+        "seeds": [
+          741,
+          742,
+          743,
+          744,
+          745,
+          746
+        ],
+        "splits": 16,
+        "validationCases": 6,
+        "testCases": 18,
+        "validationStepsPerModel": {
+          "500": 3000,
+          "1000": 6000,
+          "2000": 12000,
+          "20000": 120000
+        },
+        "uniform": {
+          "goals": 24.708333333333332,
+          "late": 0.6666666666666666,
+          "active": 0.34791666666666665
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.25,
+            "best": 226.22482638888889,
+            "rhoGoals": 0.045535714285714284,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 164.16666666666666,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 4.006944444444445,
+            "rhoLate": -0.08852627620277491,
+            "rhoLateCount": 64,
+            "selectedLate": 0.625,
+            "meanLate": 0.6458333333333334,
+            "gainLate": -0.020833333333333332,
+            "rhoActive": -0.04098018286897992,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.49661458333333336,
+            "meanActive": 0.5150173611111111,
+            "gainActive": -0.018402777777777775,
+            "aboveMean": 0.5
+          },
+          "500": {
+            "tied": 0.078125,
+            "hit": 0.4921875,
+            "best": 226.22482638888889,
+            "rhoGoals": 0.6671637270031564,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 202.875,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 42.71527777777778,
+            "rhoLate": 0.25411679580326635,
+            "rhoLateCount": 64,
+            "selectedLate": 0.6584201388888888,
+            "meanLate": 0.6458333333333334,
+            "gainLate": 0.012586805555555561,
+            "rhoActive": 0.5126601936049655,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.5605034722222222,
+            "meanActive": 0.5150173611111111,
+            "gainActive": 0.0454861111111111,
+            "aboveMean": 0.90625
+          },
+          "1000": {
+            "tied": 0.03125,
+            "hit": 0.3828125,
+            "best": 226.22482638888889,
+            "rhoGoals": 0.6277275239015403,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 196.37673611111111,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 36.217013888888886,
+            "rhoLate": 0.24212499832536766,
+            "rhoLateCount": 64,
+            "selectedLate": 0.6510416666666666,
+            "meanLate": 0.6458333333333334,
+            "gainLate": 0.005208333333333333,
+            "rhoActive": 0.480239921416204,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.5546875,
+            "meanActive": 0.5150173611111111,
+            "gainActive": 0.039670138888888894,
+            "aboveMean": 0.9140625
+          },
+          "2000": {
+            "tied": 0.03125,
+            "hit": 0.3098958333333333,
+            "best": 226.22482638888889,
+            "rhoGoals": 0.5600187927776814,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 190.6634837962963,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 30.503761574074076,
+            "rhoLate": 0.22627200294349348,
+            "rhoLateCount": 64,
+            "selectedLate": 0.6493055555555556,
+            "meanLate": 0.6458333333333334,
+            "gainLate": 0.00347222222222223,
+            "rhoActive": 0.4484009936139645,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.5486617476851852,
+            "meanActive": 0.5150173611111111,
+            "gainActive": 0.03364438657407407,
+            "aboveMean": 0.796875
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.453125,
+            "best": 226.22482638888889,
+            "rhoGoals": 0.6152372293801456,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 204.87934027777777,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 44.71961805555556,
+            "rhoLate": 0.17461913827212472,
+            "rhoLateCount": 64,
+            "selectedLate": 0.6545138888888888,
+            "meanLate": 0.6458333333333334,
+            "gainLate": 0.008680555555555552,
+            "rhoActive": 0.4652752404360581,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.5608723958333334,
+            "meanActive": 0.5150173611111111,
+            "gainActive": 0.04585503472222222,
+            "aboveMean": 0.921875
+          }
+        }
+      },
+      "20": {
+        "source": 20,
+        "target": 20,
+        "sourceTargets": 1,
+        "testTargets": 1,
+        "profiles": 4,
+        "seeds": [
+          741,
+          742,
+          743,
+          744,
+          745,
+          746
+        ],
+        "splits": 16,
+        "validationCases": 6,
+        "testCases": 18,
+        "validationStepsPerModel": {
+          "500": 3000,
+          "1000": 6000,
+          "2000": 12000,
+          "20000": 120000
+        },
+        "uniform": {
+          "goals": 9.125,
+          "late": 0.625,
+          "active": 0.190625
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.109375,
+            "best": 115.17100694444444,
+            "rhoGoals": 0.33303571428571427,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 70.82291666666667,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": -5.71875,
+            "rhoLate": 0.30220797977465996,
+            "rhoLateCount": 64,
+            "selectedLate": 0.6145833333333334,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.04687500000000001,
+            "rhoActive": 0.3549498195867637,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.396875,
+            "meanActive": 0.414453125,
+            "gainActive": -0.017578125,
+            "aboveMean": 0.453125
+          },
+          "500": {
+            "tied": 0.140625,
+            "hit": 0.234375,
+            "best": 115.17100694444444,
+            "rhoGoals": 0.460101830852499,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 93.45833333333333,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": 16.916666666666668,
+            "rhoLate": 0.21349428799625403,
+            "rhoLateCount": 64,
+            "selectedLate": 0.6028645833333334,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.03515624999999999,
+            "rhoActive": 0.4358023698391726,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.46852213541666665,
+            "meanActive": 0.414453125,
+            "gainActive": 0.05406901041666667,
+            "aboveMean": 0.7890625
+          },
+          "1000": {
+            "tied": 0.0625,
+            "hit": 0.265625,
+            "best": 115.17100694444444,
+            "rhoGoals": 0.4796569171662385,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 97.09852430555556,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": 20.55685763888889,
+            "rhoLate": 0.16152829887180056,
+            "rhoLateCount": 64,
+            "selectedLate": 0.5924479166666666,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.024739583333333336,
+            "rhoActive": 0.4628709577220512,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.47852647569444445,
+            "meanActive": 0.414453125,
+            "gainActive": 0.06407335069444445,
+            "aboveMean": 0.8046875
+          },
+          "2000": {
+            "tied": 0.015625,
+            "hit": 0.234375,
+            "best": 115.17100694444444,
+            "rhoGoals": 0.47755478520635297,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 92.48046875,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": 15.938802083333334,
+            "rhoLate": 0.2097626654632309,
+            "rhoLateCount": 64,
+            "selectedLate": 0.6085069444444444,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.04079861111111111,
+            "rhoActive": 0.48503003740813017,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.4691297743055556,
+            "meanActive": 0.414453125,
+            "gainActive": 0.054676649305555554,
+            "aboveMean": 0.796875
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.34375,
+            "best": 115.17100694444444,
+            "rhoGoals": 0.5818528497756262,
+            "rhoGoalsCount": 64,
+            "selectedGoals": 94.703125,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": 18.161458333333332,
+            "rhoLate": 0.35541074448254956,
+            "rhoLateCount": 64,
+            "selectedLate": 0.5980902777777778,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.030381944444444448,
+            "rhoActive": 0.583879713417812,
+            "rhoActiveCount": 64,
+            "selectedActive": 0.4787326388888889,
+            "meanActive": 0.414453125,
+            "gainActive": 0.06427951388888889,
+            "aboveMean": 0.796875
+          }
+        }
+      }
+    },
+    "metrics": {
+      "train": {
+        "tied": 0,
+        "hit": 0.10526315789473684,
+        "best": 172.06944444444446,
+        "rhoGoals": 0.13531707309765884,
+        "rhoGoalsCount": 304,
+        "selectedGoals": 126.77850877192982,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 6.475877192982457,
+        "rhoLate": 0.0736151361198604,
+        "rhoLateCount": 304,
+        "selectedLate": 0.618421052631579,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.020467836257309944,
+        "rhoActive": 0.05395285688435781,
+        "rhoActiveCount": 304,
+        "selectedActive": 0.4531798245614035,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.0031615497076023426,
+        "aboveMean": 0.5953947368421053
+      },
+      "500": {
+        "tied": 0.09210526315789473,
+        "hit": 0.3717105263157895,
+        "best": 172.06944444444446,
+        "rhoGoals": 0.44276622313902053,
+        "rhoGoalsCount": 304,
+        "selectedGoals": 145.56167763157896,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 25.25904605263158,
+        "rhoLate": 0.13884097483287994,
+        "rhoLateCount": 304,
+        "selectedLate": 0.6147660818713451,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.016812865497076022,
+        "rhoActive": 0.33338977192229885,
+        "rhoActiveCount": 304,
+        "selectedActive": 0.4907826206140351,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.04076434576023392,
+        "aboveMean": 0.7730263157894737
+      },
+      "1000": {
+        "tied": 0.02631578947368421,
+        "hit": 0.3503289473684211,
+        "best": 172.06944444444446,
+        "rhoGoals": 0.4394683789711551,
+        "rhoGoalsCount": 304,
+        "selectedGoals": 145.03673245614036,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 24.734100877192983,
+        "rhoLate": 0.11228525688994685,
+        "rhoLateCount": 304,
+        "selectedLate": 0.6091008771929824,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.01114766081871345,
+        "rhoActive": 0.331577194877906,
+        "rhoActiveCount": 304,
+        "selectedActive": 0.49057474415204677,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.040556469298245613,
+        "aboveMean": 0.8009868421052632
+      },
+      "2000": {
+        "tied": 0.01644736842105263,
+        "hit": 0.36293859649122806,
+        "best": 172.06944444444446,
+        "rhoGoals": 0.4398123125612161,
+        "rhoGoalsCount": 304,
+        "selectedGoals": 143.58969907407408,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 23.287067495126706,
+        "rhoLate": 0.1530890924764634,
+        "rhoLateCount": 304,
+        "selectedLate": 0.6175986842105263,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.01964546783625731,
+        "rhoActive": 0.35377003099601967,
+        "rhoActiveCount": 304,
+        "selectedActive": 0.49092348927875246,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.040905214424951264,
+        "aboveMean": 0.7763157894736842
+      },
+      "20000": {
+        "tied": 0.003289473684210526,
+        "hit": 0.40131578947368424,
+        "best": 172.06944444444446,
+        "rhoGoals": 0.5050381507860053,
+        "rhoGoalsCount": 304,
+        "selectedGoals": 146.68064692982455,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 26.37801535087719,
+        "rhoLate": 0.2475428685102467,
+        "rhoLateCount": 304,
+        "selectedLate": 0.6211622807017544,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.02320906432748538,
+        "rhoActive": 0.42781110569660635,
+        "rhoActiveCount": 304,
+        "selectedActive": 0.49609375,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.04607547514619883,
+        "aboveMean": 0.7960526315789473
+      }
+    }
+  },
+  "disjointStarts": {
+    "profiles": 19,
+    "rounds": {
+      "16": {
+        "source": 16,
+        "target": 16,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 4,
+        "seeds": [
+          441,
+          442,
+          443,
+          444,
+          445,
+          446
+        ],
+        "splits": 48,
+        "validationCases": 4,
+        "testCases": 6,
+        "validationStepsPerModel": {
+          "500": 2000,
+          "1000": 4000,
+          "2000": 8000,
+          "20000": 80000
+        },
+        "uniform": {
+          "goals": 28.541666666666668,
+          "late": 0.9583333333333334,
+          "active": 0.38125
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.171875,
+            "best": 182.39409722222223,
+            "rhoGoals": 0.1950360669263748,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 150.28125,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 24.25347222222222,
+            "rhoLate": -0.055242150986822516,
+            "rhoLateCount": 192,
+            "selectedLate": 0.5520833333333334,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.03819444444444445,
+            "rhoActive": 0.060440580094342874,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.4796875,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.031336805555555555,
+            "aboveMean": 0.8177083333333334
+          },
+          "500": {
+            "tied": 0.09375,
+            "hit": 0.24479166666666666,
+            "best": 182.39409722222223,
+            "rhoGoals": 0.3849646481772095,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 142.09375,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 16.065972222222225,
+            "rhoLate": 0.0350775859490521,
+            "rhoLateCount": 192,
+            "selectedLate": 0.58984375,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.0004340277777777819,
+            "rhoActive": 0.269878112540792,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.47431640625,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.025965711805555555,
+            "aboveMean": 0.7265625
+          },
+          "1000": {
+            "tied": 0.03125,
+            "hit": 0.18229166666666666,
+            "best": 182.39409722222223,
+            "rhoGoals": 0.411637719279537,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 141.4609375,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 15.433159722222223,
+            "rhoLate": -0.003629935761370405,
+            "rhoLateCount": 192,
+            "selectedLate": 0.560329861111111,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.02994791666666667,
+            "rhoActive": 0.2744776773381043,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.46149088541666666,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.01314019097222222,
+            "aboveMean": 0.6927083333333334
+          },
+          "2000": {
+            "tied": 0.036458333333333336,
+            "hit": 0.23697916666666666,
+            "best": 182.39409722222223,
+            "rhoGoals": 0.42788389787463327,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 145.21267361111111,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 19.184895833333336,
+            "rhoLate": 0.05026677818063765,
+            "rhoLateCount": 192,
+            "selectedLate": 0.5833333333333334,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.006944444444444447,
+            "rhoActive": 0.3372869025977566,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.4810980902777778,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.03274739583333333,
+            "aboveMean": 0.7473958333333334
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.24479166666666666,
+            "best": 182.39409722222223,
+            "rhoGoals": 0.3633592067491725,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 139.37413194444446,
+            "meanGoals": 126.02777777777777,
+            "gainGoals": 13.346354166666668,
+            "rhoLate": 0.08964447234586996,
+            "rhoLateCount": 192,
+            "selectedLate": 0.5789930555555556,
+            "meanLate": 0.5902777777777778,
+            "gainLate": -0.011284722222222225,
+            "rhoActive": 0.29838881631919384,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.47137586805555554,
+            "meanActive": 0.4483506944444444,
+            "gainActive": 0.02302517361111111,
+            "aboveMean": 0.6510416666666666
+          }
+        }
+      },
+      "17": {
+        "source": 17,
+        "target": 17,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 4,
+        "seeds": [
+          541,
+          542,
+          543,
+          544,
+          545,
+          546
+        ],
+        "splits": 48,
+        "validationCases": 4,
+        "testCases": 6,
+        "validationStepsPerModel": {
+          "500": 2000,
+          "1000": 4000,
+          "2000": 8000,
+          "20000": 80000
+        },
+        "uniform": {
+          "goals": 29.375,
+          "late": 0.8333333333333334,
+          "active": 0.41458333333333336
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.13541666666666666,
+            "best": 191.08854166666666,
+            "rhoGoals": 0.028914543831117787,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 137.82291666666666,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 11.67013888888889,
+            "rhoLate": 0.14663473671628277,
+            "rhoLateCount": 192,
+            "selectedLate": 0.7291666666666666,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.06944444444444445,
+            "rhoActive": -0.07224133344815013,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.47734375,
+            "meanActive": 0.4578125,
+            "gainActive": 0.01953125,
+            "aboveMean": 0.6822916666666666
+          },
+          "500": {
+            "tied": 0.11458333333333333,
+            "hit": 0.3498263888888889,
+            "best": 191.08854166666666,
+            "rhoGoals": 0.23180043921654464,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 149.08608217592592,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 22.93330439814815,
+            "rhoLate": 0.048272160791222464,
+            "rhoLateCount": 192,
+            "selectedLate": 0.6859085648148148,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.026186342592592587,
+            "rhoActive": 0.18858573260460348,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.5037181712962963,
+            "meanActive": 0.4578125,
+            "gainActive": 0.0459056712962963,
+            "aboveMean": 0.6597222222222222
+          },
+          "1000": {
+            "tied": 0.020833333333333332,
+            "hit": 0.375,
+            "best": 191.08854166666666,
+            "rhoGoals": 0.2960656124271566,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 152.90451388888889,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 26.75173611111111,
+            "rhoLate": 0.04142749293344653,
+            "rhoLateCount": 192,
+            "selectedLate": 0.7022569444444444,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.04253472222222222,
+            "rhoActive": 0.2222576526420617,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.5110026041666667,
+            "meanActive": 0.4578125,
+            "gainActive": 0.05319010416666667,
+            "aboveMean": 0.7369791666666666
+          },
+          "2000": {
+            "tied": 0.036458333333333336,
+            "hit": 0.4635416666666667,
+            "best": 191.08854166666666,
+            "rhoGoals": 0.32454303291618997,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 157.85286458333334,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 31.700086805555557,
+            "rhoLate": 0.13244137800604483,
+            "rhoLateCount": 192,
+            "selectedLate": 0.7083333333333334,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.04861111111111111,
+            "rhoActive": 0.25126790449933556,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.5199869791666667,
+            "meanActive": 0.4578125,
+            "gainActive": 0.06217447916666667,
+            "aboveMean": 0.7526041666666666
+          },
+          "20000": {
+            "tied": 0.005208333333333333,
+            "hit": 0.4505208333333333,
+            "best": 191.08854166666666,
+            "rhoGoals": 0.4396365678649458,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 159.98480902777777,
+            "meanGoals": 126.15277777777777,
+            "gainGoals": 33.83203125,
+            "rhoLate": 0.20880687336678824,
+            "rhoLateCount": 192,
+            "selectedLate": 0.7161458333333334,
+            "meanLate": 0.6597222222222222,
+            "gainLate": 0.05642361111111111,
+            "rhoActive": 0.377672532515206,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.5233940972222222,
+            "meanActive": 0.4578125,
+            "gainActive": 0.06558159722222223,
+            "aboveMean": 0.78125
+          }
+        }
+      },
+      "18": {
+        "source": 18,
+        "target": 18,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 3,
+        "seeds": [
+          641,
+          642,
+          643,
+          644,
+          645,
+          646
+        ],
+        "splits": 48,
+        "validationCases": 4,
+        "testCases": 6,
+        "validationStepsPerModel": {
+          "500": 2000,
+          "1000": 4000,
+          "2000": 8000,
+          "20000": 80000
+        },
+        "uniform": {
+          "goals": 30.333333333333332,
+          "late": 0.875,
+          "active": 0.4427083333333333
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.0763888888888889,
+            "best": 155.14699074074073,
+            "rhoGoals": -0.032381823486802574,
+            "rhoGoalsCount": 144,
+            "selectedGoals": 105.47222222222223,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": -4.601851851851851,
+            "rhoLate": 0.07769613725190977,
+            "rhoLateCount": 144,
+            "selectedLate": 0.5555555555555556,
+            "meanLate": 0.5023148148148148,
+            "gainLate": 0.053240740740740734,
+            "rhoActive": -0.017270594828804633,
+            "rhoActiveCount": 144,
+            "selectedActive": 0.4027777777777778,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.00017361111111110838,
+            "aboveMean": 0.3888888888888889
+          },
+          "500": {
+            "tied": 0.0625,
+            "hit": 0.2673611111111111,
+            "best": 155.14699074074073,
+            "rhoGoals": 0.29794399785094594,
+            "rhoGoalsCount": 144,
+            "selectedGoals": 122.04456018518519,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": 11.97048611111111,
+            "rhoLate": 0.0195779549851823,
+            "rhoLateCount": 144,
+            "selectedLate": 0.5011574074074074,
+            "meanLate": 0.5023148148148148,
+            "gainLate": -0.0011574074074074138,
+            "rhoActive": 0.14647970717502262,
+            "rhoActiveCount": 144,
+            "selectedActive": 0.41368634259259257,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.011082175925925924,
+            "aboveMean": 0.6631944444444444
+          },
+          "1000": {
+            "tied": 0.05555555555555555,
+            "hit": 0.2777777777777778,
+            "best": 155.14699074074073,
+            "rhoGoals": 0.21074412725936398,
+            "rhoGoalsCount": 144,
+            "selectedGoals": 120.6628086419753,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": 10.588734567901234,
+            "rhoLate": -0.0019165565881789773,
+            "rhoLateCount": 144,
+            "selectedLate": 0.4965277777777778,
+            "meanLate": 0.5023148148148148,
+            "gainLate": -0.005787037037037045,
+            "rhoActive": 0.059687428623228025,
+            "rhoActiveCount": 144,
+            "selectedActive": 0.40794753086419755,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.005343364197530862,
+            "aboveMean": 0.6620370370370371
+          },
+          "2000": {
+            "tied": 0.013888888888888888,
+            "hit": 0.2847222222222222,
+            "best": 155.14699074074073,
+            "rhoGoals": 0.2310031044967,
+            "rhoGoalsCount": 144,
+            "selectedGoals": 120.81423611111111,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": 10.740162037037038,
+            "rhoLate": 0.042710176319731626,
+            "rhoLateCount": 144,
+            "selectedLate": 0.515625,
+            "meanLate": 0.5023148148148148,
+            "gainLate": 0.01331018518518518,
+            "rhoActive": 0.07979387375824248,
+            "rhoActiveCount": 144,
+            "selectedActive": 0.4091724537037037,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.006568287037037036,
+            "aboveMean": 0.6388888888888888
+          },
+          "20000": {
+            "tied": 0.006944444444444444,
+            "hit": 0.2881944444444444,
+            "best": 155.14699074074073,
+            "rhoGoals": 0.3067286726038341,
+            "rhoGoalsCount": 144,
+            "selectedGoals": 126.75462962962963,
+            "meanGoals": 110.07407407407408,
+            "gainGoals": 16.680555555555557,
+            "rhoLate": 0.14618731238882618,
+            "rhoLateCount": 144,
+            "selectedLate": 0.5480324074074074,
+            "meanLate": 0.5023148148148148,
+            "gainLate": 0.04571759259259259,
+            "rhoActive": 0.12642656699028856,
+            "rhoActiveCount": 144,
+            "selectedActive": 0.42680844907407406,
+            "meanActive": 0.40260416666666665,
+            "gainActive": 0.024204282407407404,
+            "aboveMean": 0.75
+          }
+        }
+      },
+      "19": {
+        "source": 19,
+        "target": 19,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 4,
+        "seeds": [
+          741,
+          742,
+          743,
+          744,
+          745,
+          746
+        ],
+        "splits": 48,
+        "validationCases": 4,
+        "testCases": 6,
+        "validationStepsPerModel": {
+          "500": 2000,
+          "1000": 4000,
+          "2000": 8000,
+          "20000": 80000
+        },
+        "uniform": {
+          "goals": 24.708333333333332,
+          "late": 0.6666666666666666,
+          "active": 0.34791666666666665
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.24479166666666666,
+            "best": 229.94618055555554,
+            "rhoGoals": 0.0337189314364628,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 164.16666666666666,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 4.006944444444445,
+            "rhoLate": -0.09632579374301665,
+            "rhoLateCount": 188,
+            "selectedLate": 0.625,
+            "meanLate": 0.6458333333333334,
+            "gainLate": -0.020833333333333336,
+            "rhoActive": -0.04730365597613749,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.49661458333333336,
+            "meanActive": 0.5150173611111111,
+            "gainActive": -0.018402777777777775,
+            "aboveMean": 0.4947916666666667
+          },
+          "500": {
+            "tied": 0.036458333333333336,
+            "hit": 0.4053819444444444,
+            "best": 229.94618055555554,
+            "rhoGoals": 0.5539992319918214,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 197.41970486111111,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 37.259982638888886,
+            "rhoLate": 0.11292167987907278,
+            "rhoLateCount": 188,
+            "selectedLate": 0.6417824074074074,
+            "meanLate": 0.6458333333333334,
+            "gainLate": -0.004050925925925925,
+            "rhoActive": 0.3906779869737096,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.5562174479166667,
+            "meanActive": 0.5150173611111111,
+            "gainActive": 0.04120008680555556,
+            "aboveMean": 0.7942708333333334
+          },
+          "1000": {
+            "tied": 0.015625,
+            "hit": 0.3854166666666667,
+            "best": 229.94618055555554,
+            "rhoGoals": 0.5385286670969965,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 196.25260416666666,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 36.09288194444444,
+            "rhoLate": 0.1410029649688583,
+            "rhoLateCount": 188,
+            "selectedLate": 0.6549479166666666,
+            "meanLate": 0.6458333333333334,
+            "gainLate": 0.009114583333333336,
+            "rhoActive": 0.35780524937459124,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.55380859375,
+            "meanActive": 0.5150173611111111,
+            "gainActive": 0.038791232638888895,
+            "aboveMean": 0.8255208333333334
+          },
+          "2000": {
+            "tied": 0.03125,
+            "hit": 0.3541666666666667,
+            "best": 229.94618055555554,
+            "rhoGoals": 0.5070010306518253,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 191.74131944444446,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 31.58159722222222,
+            "rhoLate": 0.10966997661920153,
+            "rhoLateCount": 188,
+            "selectedLate": 0.6540798611111112,
+            "meanLate": 0.6458333333333334,
+            "gainLate": 0.00824652777777778,
+            "rhoActive": 0.33947270408849967,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.551171875,
+            "meanActive": 0.5150173611111111,
+            "gainActive": 0.03615451388888889,
+            "aboveMean": 0.765625
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.4270833333333333,
+            "best": 229.94618055555554,
+            "rhoGoals": 0.5783846078767829,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 204.22569444444446,
+            "meanGoals": 160.15972222222223,
+            "gainGoals": 44.06597222222222,
+            "rhoLate": 0.09326640845686363,
+            "rhoLateCount": 188,
+            "selectedLate": 0.6545138888888888,
+            "meanLate": 0.6458333333333334,
+            "gainLate": 0.00868055555555556,
+            "rhoActive": 0.38797898002951653,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.5601345486111111,
+            "meanActive": 0.5150173611111111,
+            "gainActive": 0.0451171875,
+            "aboveMean": 0.90625
+          }
+        }
+      },
+      "20": {
+        "source": 20,
+        "target": 20,
+        "sourceTargets": 1,
+        "testTargets": 1,
+        "profiles": 4,
+        "seeds": [
+          741,
+          742,
+          743,
+          744,
+          745,
+          746
+        ],
+        "splits": 48,
+        "validationCases": 4,
+        "testCases": 6,
+        "validationStepsPerModel": {
+          "500": 2000,
+          "1000": 4000,
+          "2000": 8000,
+          "20000": 80000
+        },
+        "uniform": {
+          "goals": 9.125,
+          "late": 0.625,
+          "active": 0.190625
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.08854166666666667,
+            "best": 118.63020833333333,
+            "rhoGoals": 0.284442348018474,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 70.82291666666667,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": -5.71875,
+            "rhoLate": 0.23439135122306065,
+            "rhoLateCount": 191,
+            "selectedLate": 0.6145833333333334,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.046875,
+            "rhoActive": 0.25962918445682126,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.396875,
+            "meanActive": 0.414453125,
+            "gainActive": -0.017578125,
+            "aboveMean": 0.4479166666666667
+          },
+          "500": {
+            "tied": 0.203125,
+            "hit": 0.2725694444444444,
+            "best": 118.63020833333333,
+            "rhoGoals": 0.362917012078685,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 91.10141782407408,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": 14.559751157407407,
+            "rhoLate": 0.11134017668063075,
+            "rhoLateCount": 191,
+            "selectedLate": 0.5833333333333334,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.015624999999999997,
+            "rhoActive": 0.2827280871903552,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.45377242476851853,
+            "meanActive": 0.414453125,
+            "gainActive": 0.039319299768518515,
+            "aboveMean": 0.7048611111111112
+          },
+          "1000": {
+            "tied": 0.08333333333333333,
+            "hit": 0.3072916666666667,
+            "best": 118.63020833333333,
+            "rhoGoals": 0.42544923160535836,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 91.76851851851852,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": 15.226851851851851,
+            "rhoLate": 0.1126371373702026,
+            "rhoLateCount": 191,
+            "selectedLate": 0.5562789351851852,
+            "meanLate": 0.5677083333333334,
+            "gainLate": -0.011429398148148152,
+            "rhoActive": 0.3489724927027209,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.4561812789351852,
+            "meanActive": 0.414453125,
+            "gainActive": 0.04172815393518518,
+            "aboveMean": 0.7387152777777778
+          },
+          "2000": {
+            "tied": 0.036458333333333336,
+            "hit": 0.22135416666666666,
+            "best": 118.63020833333333,
+            "rhoGoals": 0.4087296404602456,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 89.40972222222223,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": 12.868055555555555,
+            "rhoLate": 0.11905046081371139,
+            "rhoLateCount": 191,
+            "selectedLate": 0.5794270833333334,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.011718749999999995,
+            "rhoActive": 0.35159500854610687,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.4531792534722222,
+            "meanActive": 0.414453125,
+            "gainActive": 0.03872612847222222,
+            "aboveMean": 0.7369791666666666
+          },
+          "20000": {
+            "tied": 0.005208333333333333,
+            "hit": 0.3333333333333333,
+            "best": 118.63020833333333,
+            "rhoGoals": 0.5069777773591627,
+            "rhoGoalsCount": 192,
+            "selectedGoals": 94.74652777777777,
+            "meanGoals": 76.54166666666667,
+            "gainGoals": 18.20486111111111,
+            "rhoLate": 0.2628270373303295,
+            "rhoLateCount": 191,
+            "selectedLate": 0.60546875,
+            "meanLate": 0.5677083333333334,
+            "gainLate": 0.037760416666666664,
+            "rhoActive": 0.45409392671563414,
+            "rhoActiveCount": 192,
+            "selectedActive": 0.4793511284722222,
+            "meanActive": 0.414453125,
+            "gainActive": 0.06489800347222222,
+            "aboveMean": 0.7734375
+          }
+        }
+      }
+    },
+    "metrics": {
+      "train": {
+        "tied": 0,
+        "hit": 0.14692982456140352,
+        "best": 176.5093201754386,
+        "rhoGoals": 0.1090158994941742,
+        "rhoGoalsCount": 912,
+        "selectedGoals": 126.77850877192982,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 6.475877192982456,
+        "rhoLate": 0.0610751037312556,
+        "rhoLateCount": 907,
+        "selectedLate": 0.618421052631579,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.020467836257309937,
+        "rhoActive": 0.039488806106373266,
+        "rhoActiveCount": 912,
+        "selectedActive": 0.4531798245614035,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.003161549707602339,
+        "aboveMean": 0.5756578947368421
+      },
+      "500": {
+        "tied": 0.10416666666666667,
+        "hit": 0.31012426900584794,
+        "best": 176.5093201754386,
+        "rhoGoals": 0.3699240694426253,
+        "rhoGoalsCount": 912,
+        "selectedGoals": 141.3125,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 21.009868421052634,
+        "rhoLate": 0.06760488032554038,
+        "rhoLateCount": 907,
+        "selectedLate": 0.6056286549707602,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.007675438596491225,
+        "rhoActive": 0.2614167788822584,
+        "rhoActiveCount": 912,
+        "selectedActive": 0.48385035940545806,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.03383208455165692,
+        "aboveMean": 0.712171052631579
+      },
+      "1000": {
+        "tied": 0.04057017543859649,
+        "hit": 0.30701754385964913,
+        "best": 176.5093201754386,
+        "rhoGoals": 0.3852082791270677,
+        "rhoGoalsCount": 912,
+        "selectedGoals": 141.65972222222223,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 21.357090643274855,
+        "rhoLate": 0.06064321662645524,
+        "rhoLateCount": 907,
+        "selectedLate": 0.5992019980506823,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.0012487816764132523,
+        "rhoActive": 0.2627955038999788,
+        "rhoActiveCount": 912,
+        "selectedActive": 0.48177768640350876,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.0317594115497076,
+        "aboveMean": 0.7348318713450293
+      },
+      "2000": {
+        "tied": 0.03179824561403509,
+        "hit": 0.31359649122807015,
+        "best": 176.5093201754386,
+        "rhoGoals": 0.3876652484790356,
+        "rhoGoalsCount": 912,
+        "selectedGoals": 142.0688961988304,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 21.766264619883042,
+        "rhoLate": 0.09326000551015783,
+        "rhoLateCount": 907,
+        "selectedLate": 0.6130299707602339,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.01507675438596491,
+        "rhoActive": 0.2819932473790275,
+        "rhoActiveCount": 912,
+        "selectedActive": 0.48680327119883043,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.03678499634502924,
+        "aboveMean": 0.7330043859649122
+      },
+      "20000": {
+        "tied": 0.003289473684210526,
+        "hit": 0.3519736842105263,
+        "best": 176.5093201754386,
+        "rhoGoals": 0.44597992932693464,
+        "rhoGoalsCount": 912,
+        "selectedGoals": 145.97834429824562,
+        "meanGoals": 120.30263157894737,
+        "gainGoals": 25.675712719298247,
+        "rhoLate": 0.1610669021839081,
+        "rhoLateCount": 907,
+        "selectedLate": 0.6244517543859649,
+        "meanLate": 0.597953216374269,
+        "gainLate": 0.026498538011695907,
+        "rhoActive": 0.3395693012257404,
+        "rhoActiveCount": 912,
+        "selectedActive": 0.49565515350877193,
+        "meanActive": 0.4500182748538012,
+        "gainActive": 0.045636878654970764,
+        "aboveMean": 0.7735745614035088
+      }
+    }
+  },
+  "transfer": {
+    "019->022": {
+      "byMaps": {
+        "2": {
+          "source": 19,
+          "target": 22,
+          "sourceTargets": 3,
+          "testTargets": 3,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 16,
+          "validationCases": 6,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 3000,
+            "1000": 6000,
+            "2000": 12000,
+            "20000": 120000
+          },
+          "uniform": {
+            "goals": 27.583333333333332,
+            "late": 0.8333333333333334,
+            "active": 0.403125
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.15714285714285714,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 146.57291666666666,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": -4.828125000000007,
+              "rhoLate": -0.15298573010888744,
+              "rhoLateCount": 64,
+              "selectedLate": 0.5208333333333334,
+              "meanLate": 0.6215277777777778,
+              "gainLate": -0.10069444444444442,
+              "rhoActive": 0.08571428571428572,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.46875,
+              "meanActive": 0.5037760416666667,
+              "gainActive": -0.03502604166666666,
+              "aboveMean": 0.25
+            },
+            "500": {
+              "tied": 0.078125,
+              "hit": 0.3671875,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.6628383687943907,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 207.89973958333334,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 56.498697916666664,
+              "rhoLate": 0.39111905105560774,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6764322916666666,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.05490451388888891,
+              "rhoActive": 0.621083821481783,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5915852864583333,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.08780924479166667,
+              "aboveMean": 0.8359375
+            },
+            "1000": {
+              "tied": 0.03125,
+              "hit": 0.359375,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.6681276920360584,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 205.88346354166666,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 54.482421875,
+              "rhoLate": 0.45085754565627956,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6842447916666666,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.06271701388888891,
+              "rhoActive": 0.6248697434587113,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5914225260416667,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.087646484375,
+              "aboveMean": 0.8046875
+            },
+            "2000": {
+              "tied": 0.03125,
+              "hit": 0.4348958333333333,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.6296225446194891,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 205.08116319444446,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 53.68012152777778,
+              "rhoLate": 0.4658982682807325,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6928168402777778,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.07128906250000001,
+              "rhoActive": 0.5831548678898683,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5955240885416667,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.091748046875,
+              "aboveMean": 0.75
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.609375,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.6760166905961803,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 227.09049479166666,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 75.689453125,
+              "rhoLate": 0.530797928942339,
+              "rhoLateCount": 64,
+              "selectedLate": 0.7298177083333334,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.10828993055555557,
+              "rhoActive": 0.6264435665170842,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.6294759114583334,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.12569986979166667,
+              "aboveMean": 0.953125
+            }
+          }
+        },
+        "4": {
+          "source": 19,
+          "target": 22,
+          "sourceTargets": 3,
+          "testTargets": 3,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 36,
+          "validationCases": 12,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 6000,
+            "1000": 12000,
+            "2000": 24000,
+            "20000": 240000
+          },
+          "uniform": {
+            "goals": 27.583333333333332,
+            "late": 0.8333333333333334,
+            "active": 0.403125
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.15714285714285714,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 146.57291666666666,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": -4.828125000000007,
+              "rhoLate": -0.15298573010888744,
+              "rhoLateCount": 144,
+              "selectedLate": 0.5208333333333334,
+              "meanLate": 0.6215277777777778,
+              "gainLate": -0.10069444444444442,
+              "rhoActive": 0.08571428571428572,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.46875,
+              "meanActive": 0.5037760416666667,
+              "gainActive": -0.03502604166666666,
+              "aboveMean": 0.25
+            },
+            "500": {
+              "tied": 0.013888888888888888,
+              "hit": 0.4166666666666667,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.7482631258018029,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 215.79875578703704,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 64.39771412037037,
+              "rhoLate": 0.45808985963754534,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6692708333333334,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.04774305555555558,
+              "rhoActive": 0.700034356642684,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5975007233796297,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.09372468171296298,
+              "aboveMean": 0.9201388888888888
+            },
+            "1000": {
+              "tied": 0.020833333333333332,
+              "hit": 0.4097222222222222,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.7698021960276236,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 211.97222222222223,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 60.57118055555556,
+              "rhoLate": 0.4984553058621941,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6997974537037037,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.07826967592592594,
+              "rhoActive": 0.7019508465484139,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.6033094618055556,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.0995334201388889,
+              "aboveMean": 0.8506944444444444
+            },
+            "2000": {
+              "tied": 0,
+              "hit": 0.5416666666666666,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.7672648224424735,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 216.17939814814815,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 64.77835648148148,
+              "rhoLate": 0.5413185182140068,
+              "rhoLateCount": 144,
+              "selectedLate": 0.7115162037037037,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.08998842592592593,
+              "rhoActive": 0.6863182348680258,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.6133897569444444,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.10961371527777779,
+              "aboveMean": 0.8055555555555556
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.6736111111111112,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.800185388093864,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 230.76909722222223,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 79.36805555555556,
+              "rhoLate": 0.5965630172367972,
+              "rhoLateCount": 144,
+              "selectedLate": 0.7181712962962963,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.09664351851851853,
+              "rhoActive": 0.7158281276898343,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.6294126157407408,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.1256365740740741,
+              "aboveMean": 0.9861111111111112
+            }
+          }
+        },
+        "8": {
+          "source": 19,
+          "target": 22,
+          "sourceTargets": 3,
+          "testTargets": 3,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 1,
+          "validationCases": 24,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 12000,
+            "1000": 24000,
+            "2000": 48000,
+            "20000": 480000
+          },
+          "uniform": {
+            "goals": 27.583333333333332,
+            "late": 0.8333333333333334,
+            "active": 0.403125
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.15714285714285714,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 146.57291666666666,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": -4.828125000000007,
+              "rhoLate": -0.15298573010888744,
+              "rhoLateCount": 4,
+              "selectedLate": 0.5208333333333334,
+              "meanLate": 0.6215277777777778,
+              "gainLate": -0.10069444444444442,
+              "rhoActive": 0.08571428571428572,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.46875,
+              "meanActive": 0.5037760416666667,
+              "gainActive": -0.03502604166666666,
+              "aboveMean": 0.25
+            },
+            "500": {
+              "tied": 0,
+              "hit": 0.5,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.8142857142857143,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 225.80208333333334,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 74.40104166666666,
+              "rhoLate": 0.5551183944723784,
+              "rhoLateCount": 4,
+              "selectedLate": 0.6770833333333334,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.05555555555555558,
+              "rhoActive": 0.7714285714285714,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.6109375,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.10716145833333336,
+              "aboveMean": 1
+            },
+            "1000": {
+              "tied": 0,
+              "hit": 0.75,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.9,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 240.01041666666669,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 88.609375,
+              "rhoLate": 0.5962694058387285,
+              "rhoLateCount": 4,
+              "selectedLate": 0.7291666666666666,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.1076388888888889,
+              "rhoActive": 0.8,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.64296875,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.13919270833333336,
+              "aboveMean": 1
+            },
+            "2000": {
+              "tied": 0,
+              "hit": 0.75,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.8714285714285714,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 240.01041666666669,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 88.609375,
+              "rhoLate": 0.5819836915530142,
+              "rhoLateCount": 4,
+              "selectedLate": 0.7291666666666666,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.1076388888888889,
+              "rhoActive": 0.7428571428571429,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.64296875,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.13919270833333336,
+              "aboveMean": 1
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.5,
+              "best": 244.76041666666669,
+              "rhoGoals": 0.8428571428571429,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 225.80208333333334,
+              "meanGoals": 151.40104166666669,
+              "gainGoals": 74.40104166666666,
+              "rhoLate": 0.6343296223528543,
+              "rhoLateCount": 4,
+              "selectedLate": 0.6770833333333334,
+              "meanLate": 0.6215277777777778,
+              "gainLate": 0.05555555555555558,
+              "rhoActive": 0.7714285714285715,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.6109375,
+              "meanActive": 0.5037760416666667,
+              "gainActive": 0.10716145833333336,
+              "aboveMean": 1
+            }
+          },
+          "selectedSeeds": {
+            "train": {
+              "A": [
+                741
+              ],
+              "B": [
+                746
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                746
+              ]
+            },
+            "500": {
+              "A": [
+                745
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                745
+              ]
+            },
+            "1000": {
+              "A": [
+                745
+              ],
+              "B": [
+                744
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                745
+              ]
+            },
+            "2000": {
+              "A": [
+                745
+              ],
+              "B": [
+                744
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                745
+              ]
+            },
+            "20000": {
+              "A": [
+                745
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                745
+              ]
+            }
+          }
+        }
+      },
+      "without745and746": {
+        "source": 19,
+        "target": 22,
+        "sourceTargets": 3,
+        "testTargets": 3,
+        "profiles": 4,
+        "seeds": [
+          741,
+          742,
+          743,
+          744
+        ],
+        "splits": 1,
+        "validationCases": 24,
+        "testCases": 24,
+        "validationStepsPerModel": {
+          "500": 12000,
+          "1000": 24000,
+          "2000": 48000,
+          "20000": 480000
+        },
+        "uniform": {
+          "goals": 27.583333333333332,
+          "late": 0.8333333333333334,
+          "active": 0.403125
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.25,
+            "best": 193.92708333333334,
+            "rhoGoals": 0.05000000000000002,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 140.0625,
+            "meanGoals": 129.59895833333334,
+            "gainGoals": 10.463541666666668,
+            "rhoLate": -0.258113883008419,
+            "rhoLateCount": 4,
+            "selectedLate": 0.5833333333333334,
+            "meanLate": 0.5963541666666666,
+            "gainLate": -0.013020833333333315,
+            "rhoActive": 0.15000000000000002,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.5109375,
+            "meanActive": 0.4720052083333333,
+            "gainActive": 0.038932291666666674,
+            "aboveMean": 0.5
+          },
+          "500": {
+            "tied": 0,
+            "hit": 0.5,
+            "best": 193.92708333333334,
+            "rhoGoals": 0.6000000000000001,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 179.67708333333334,
+            "meanGoals": 129.59895833333334,
+            "gainGoals": 50.078125,
+            "rhoLate": 0.5290569415042095,
+            "rhoLateCount": 4,
+            "selectedLate": 0.6979166666666666,
+            "meanLate": 0.5963541666666666,
+            "gainLate": 0.1015625,
+            "rhoActive": 0.75,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.5604166666666667,
+            "meanActive": 0.4720052083333333,
+            "gainActive": 0.08841145833333332,
+            "aboveMean": 1
+          },
+          "1000": {
+            "tied": 0,
+            "hit": 1,
+            "best": 193.92708333333334,
+            "rhoGoals": 0.9,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 193.92708333333334,
+            "meanGoals": 129.59895833333334,
+            "gainGoals": 64.328125,
+            "rhoLate": 0.6290569415042095,
+            "rhoLateCount": 4,
+            "selectedLate": 0.7291666666666666,
+            "meanLate": 0.5963541666666666,
+            "gainLate": 0.1328125,
+            "rhoActive": 0.9,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.6018229166666667,
+            "meanActive": 0.4720052083333333,
+            "gainActive": 0.12981770833333334,
+            "aboveMean": 1
+          },
+          "2000": {
+            "tied": 0,
+            "hit": 0.75,
+            "best": 193.92708333333334,
+            "rhoGoals": 0.85,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 180.25,
+            "meanGoals": 129.59895833333334,
+            "gainGoals": 50.65104166666667,
+            "rhoLate": 0.6290569415042095,
+            "rhoLateCount": 4,
+            "selectedLate": 0.6666666666666666,
+            "meanLate": 0.5963541666666666,
+            "gainLate": 0.0703125,
+            "rhoActive": 0.75,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.56015625,
+            "meanActive": 0.4720052083333333,
+            "gainActive": 0.08815104166666667,
+            "aboveMean": 1
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.5,
+            "best": 193.92708333333334,
+            "rhoGoals": 0.75,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 179.67708333333334,
+            "meanGoals": 129.59895833333334,
+            "gainGoals": 50.078125,
+            "rhoLate": 0.758113883008419,
+            "rhoLateCount": 4,
+            "selectedLate": 0.6979166666666666,
+            "meanLate": 0.5963541666666666,
+            "gainLate": 0.1015625,
+            "rhoActive": 0.75,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.5604166666666667,
+            "meanActive": 0.4720052083333333,
+            "gainActive": 0.08841145833333332,
+            "aboveMean": 1
+          }
+        },
+        "selectedSeeds": {
+          "train": {
+            "A": [
+              741
+            ],
+            "B": [
+              743
+            ],
+            "C": [
+              742
+            ],
+            "D": [
+              741
+            ]
+          },
+          "500": {
+            "A": [
+              744
+            ],
+            "B": [
+              744
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              744
+            ]
+          },
+          "1000": {
+            "A": [
+              742
+            ],
+            "B": [
+              744
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              741
+            ]
+          },
+          "2000": {
+            "A": [
+              742
+            ],
+            "B": [
+              744
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              744
+            ]
+          },
+          "20000": {
+            "A": [
+              744
+            ],
+            "B": [
+              744
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              744
+            ]
+          }
+        }
+      }
+    },
+    "020->021": {
+      "byMaps": {
+        "2": {
+          "source": 20,
+          "target": 21,
+          "sourceTargets": 1,
+          "testTargets": 1,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 16,
+          "validationCases": 6,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 3000,
+            "1000": 6000,
+            "2000": 12000,
+            "20000": 120000
+          },
+          "uniform": {
+            "goals": 11.0,
+            "late": 0.4583333333333333,
+            "active": 0.21145833333333333
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.15714285714285714,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 67.85416666666666,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": -10.171875000000005,
+              "rhoLate": -0.18623020095698758,
+              "rhoLateCount": 64,
+              "selectedLate": 0.375,
+              "meanLate": 0.5243055555555556,
+              "gainLate": -0.14930555555555555,
+              "rhoActive": 0.09999999999999999,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.3453125,
+              "meanActive": 0.4023871527777778,
+              "gainActive": -0.05707465277777779,
+              "aboveMean": 0.5
+            },
+            "500": {
+              "tied": 0.140625,
+              "hit": 0.3203125,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.5795525071561558,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 98.333984375,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 20.307942708333332,
+              "rhoLate": 0.3351197854153102,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6175130208333334,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.09320746527777778,
+              "rhoActive": 0.6117412812021592,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.4781005859375,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.07571343315972222,
+              "aboveMean": 0.8359375
+            },
+            "1000": {
+              "tied": 0.0625,
+              "hit": 0.3671875,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.6135253597952327,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 101.337890625,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 23.31184895833333,
+              "rhoLate": 0.29776739108001044,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6106770833333334,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.08637152777777778,
+              "rhoActive": 0.6209431302531239,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.48515625,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.08276909722222223,
+              "aboveMean": 0.8125
+            },
+            "2000": {
+              "tied": 0.015625,
+              "hit": 0.34375,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.5670360259973144,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 97.97493489583333,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 19.948893229166664,
+              "rhoLate": 0.31874514900536516,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6149088541666666,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.0906032986111111,
+              "rhoActive": 0.5732990610976642,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.47854003906250003,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.07615288628472222,
+              "aboveMean": 0.828125
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.390625,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.5573318660979294,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 100.36067708333333,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 22.33463541666666,
+              "rhoLate": 0.30388358069044163,
+              "rhoLateCount": 64,
+              "selectedLate": 0.59375,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.06944444444444445,
+              "rhoActive": 0.5756419550766757,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.4818522135416667,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.07946506076388889,
+              "aboveMean": 0.859375
+            }
+          }
+        },
+        "4": {
+          "source": 20,
+          "target": 21,
+          "sourceTargets": 1,
+          "testTargets": 1,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 36,
+          "validationCases": 12,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 6000,
+            "1000": 12000,
+            "2000": 24000,
+            "20000": 240000
+          },
+          "uniform": {
+            "goals": 11.0,
+            "late": 0.4583333333333333,
+            "active": 0.21145833333333333
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.15714285714285714,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 67.85416666666666,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": -10.171875000000005,
+              "rhoLate": -0.18623020095698758,
+              "rhoLateCount": 144,
+              "selectedLate": 0.375,
+              "meanLate": 0.5243055555555556,
+              "gainLate": -0.14930555555555555,
+              "rhoActive": 0.09999999999999999,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.3453125,
+              "meanActive": 0.4023871527777778,
+              "gainActive": -0.05707465277777779,
+              "aboveMean": 0.5
+            },
+            "500": {
+              "tied": 0.04861111111111111,
+              "hit": 0.4548611111111111,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.6419970592667291,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 103.39612268518519,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 25.370081018518515,
+              "rhoLate": 0.3738327630475673,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6296296296296297,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.10532407407407408,
+              "rhoActive": 0.6794555907929946,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.4890407986111111,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.08665364583333333,
+              "aboveMean": 0.8888888888888888
+            },
+            "1000": {
+              "tied": 0.034722222222222224,
+              "hit": 0.46875,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.6606603565936551,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 104.38310185185185,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 26.357060185185183,
+              "rhoLate": 0.3426956277971274,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6265914351851852,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.10228587962962964,
+              "rhoActive": 0.6829289258393433,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.4937427662037037,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.09135561342592594,
+              "aboveMean": 0.875
+            },
+            "2000": {
+              "tied": 0.006944444444444444,
+              "hit": 0.4444444444444444,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.5692924207527019,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 101.62022569444444,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 23.594184027777775,
+              "rhoLate": 0.287782125279872,
+              "rhoLateCount": 144,
+              "selectedLate": 0.619068287037037,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.09476273148148148,
+              "rhoActive": 0.5825600013456531,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.48374204282407407,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.0813548900462963,
+              "aboveMean": 0.8194444444444444
+            },
+            "20000": {
+              "tied": 0.006944444444444444,
+              "hit": 0.5069444444444444,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.6099901554558339,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 105.27300347222221,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 27.24696180555555,
+              "rhoLate": 0.30466373966045496,
+              "rhoLateCount": 144,
+              "selectedLate": 0.59765625,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.07335069444444445,
+              "rhoActive": 0.623327256583984,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.49493272569444446,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.09254557291666668,
+              "aboveMean": 0.9201388888888888
+            }
+          }
+        },
+        "8": {
+          "source": 20,
+          "target": 21,
+          "sourceTargets": 1,
+          "testTargets": 1,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 1,
+          "validationCases": 24,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 12000,
+            "1000": 24000,
+            "2000": 48000,
+            "20000": 480000
+          },
+          "uniform": {
+            "goals": 11.0,
+            "late": 0.4583333333333333,
+            "active": 0.21145833333333333
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.15714285714285714,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 67.85416666666666,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": -10.171875000000005,
+              "rhoLate": -0.18623020095698758,
+              "rhoLateCount": 4,
+              "selectedLate": 0.375,
+              "meanLate": 0.5243055555555556,
+              "gainLate": -0.14930555555555555,
+              "rhoActive": 0.09999999999999999,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.3453125,
+              "meanActive": 0.4023871527777778,
+              "gainActive": -0.05707465277777779,
+              "aboveMean": 0.5
+            },
+            "500": {
+              "tied": 0,
+              "hit": 0.5,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.6428571428571429,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 107.34375,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 29.31770833333333,
+              "rhoLate": 0.42392190103423016,
+              "rhoLateCount": 4,
+              "selectedLate": 0.6458333333333334,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.12152777777777779,
+              "rhoActive": 0.7285714285714285,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.50078125,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.09839409722222221,
+              "aboveMean": 1
+            },
+            "1000": {
+              "tied": 0,
+              "hit": 0.5,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.6428571428571429,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 102.03125,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 24.00520833333333,
+              "rhoLate": 0.3073043704409323,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.10069444444444445,
+              "rhoActive": 0.6857142857142857,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.48359375000000004,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.08120659722222223,
+              "aboveMean": 0.75
+            },
+            "2000": {
+              "tied": 0,
+              "hit": 0.5,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.6142857142857143,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 102.03125,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 24.00520833333333,
+              "rhoLate": 0.2845820859020097,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.10069444444444445,
+              "rhoActive": 0.6285714285714286,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.48359375000000004,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.08120659722222223,
+              "aboveMean": 0.75
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.75,
+              "best": 113.97916666666666,
+              "rhoGoals": 0.6571428571428571,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 109.89583333333333,
+              "meanGoals": 78.02604166666667,
+              "gainGoals": 31.869791666666664,
+              "rhoLate": 0.2933456130558699,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.5243055555555556,
+              "gainLate": 0.10069444444444446,
+              "rhoActive": 0.6428571428571429,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.5065104166666667,
+              "meanActive": 0.4023871527777778,
+              "gainActive": 0.1041232638888889,
+              "aboveMean": 1
+            }
+          },
+          "selectedSeeds": {
+            "train": {
+              "A": [
+                746
+              ],
+              "B": [
+                743
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                741
+              ]
+            },
+            "500": {
+              "A": [
+                746
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                741
+              ],
+              "D": [
+                746
+              ]
+            },
+            "1000": {
+              "A": [
+                745
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                744
+              ],
+              "D": [
+                746
+              ]
+            },
+            "2000": {
+              "A": [
+                745
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                744
+              ],
+              "D": [
+                746
+              ]
+            },
+            "20000": {
+              "A": [
+                743
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                745
+              ],
+              "D": [
+                746
+              ]
+            }
+          }
+        }
+      },
+      "without745and746": {
+        "source": 20,
+        "target": 21,
+        "sourceTargets": 1,
+        "testTargets": 1,
+        "profiles": 4,
+        "seeds": [
+          741,
+          742,
+          743,
+          744
+        ],
+        "splits": 1,
+        "validationCases": 24,
+        "testCases": 24,
+        "validationStepsPerModel": {
+          "500": 12000,
+          "1000": 24000,
+          "2000": 48000,
+          "20000": 480000
+        },
+        "uniform": {
+          "goals": 11.0,
+          "late": 0.4583333333333333,
+          "active": 0.21145833333333333
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.25,
+            "best": 104.75,
+            "rhoGoals": 0.05000000000000002,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 63.197916666666664,
+            "meanGoals": 70.1484375,
+            "gainGoals": -6.950520833333334,
+            "rhoLate": -0.37631142541945195,
+            "rhoLateCount": 4,
+            "selectedLate": 0.4375,
+            "meanLate": 0.5,
+            "gainLate": -0.06250000000000001,
+            "rhoActive": 0.0,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.34296875,
+            "meanActive": 0.37571614583333335,
+            "gainActive": -0.032747395833333345,
+            "aboveMean": 0.25
+          },
+          "500": {
+            "tied": 0,
+            "hit": 0,
+            "best": 104.75,
+            "rhoGoals": 0.55,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 81.4375,
+            "meanGoals": 70.1484375,
+            "gainGoals": 11.289062500000004,
+            "rhoLate": 0.377337202031834,
+            "rhoLateCount": 4,
+            "selectedLate": 0.6354166666666666,
+            "meanLate": 0.5,
+            "gainLate": 0.13541666666666666,
+            "rhoActive": 0.7000000000000001,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.45703125,
+            "meanActive": 0.37571614583333335,
+            "gainActive": 0.08131510416666665,
+            "aboveMean": 0.75
+          },
+          "1000": {
+            "tied": 0,
+            "hit": 0.25,
+            "best": 104.75,
+            "rhoGoals": 0.6,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 86.71875,
+            "meanGoals": 70.1484375,
+            "gainGoals": 16.5703125,
+            "rhoLate": 0.16282917548737155,
+            "rhoLateCount": 4,
+            "selectedLate": 0.5520833333333333,
+            "meanLate": 0.5,
+            "gainLate": 0.052083333333333315,
+            "rhoActive": 0.7,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.4486979166666667,
+            "meanActive": 0.37571614583333335,
+            "gainActive": 0.07298177083333333,
+            "aboveMean": 0.75
+          },
+          "2000": {
+            "tied": 0,
+            "hit": 0.25,
+            "best": 104.75,
+            "rhoGoals": 0.65,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 86.71875,
+            "meanGoals": 70.1484375,
+            "gainGoals": 16.5703125,
+            "rhoLate": 0.16282917548737155,
+            "rhoLateCount": 4,
+            "selectedLate": 0.5520833333333333,
+            "meanLate": 0.5,
+            "gainLate": 0.052083333333333315,
+            "rhoActive": 0.65,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.4486979166666667,
+            "meanActive": 0.37571614583333335,
+            "gainActive": 0.07298177083333333,
+            "aboveMean": 0.75
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.75,
+            "best": 104.75,
+            "rhoGoals": 0.55,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 96.39583333333333,
+            "meanGoals": 70.1484375,
+            "gainGoals": 26.247395833333336,
+            "rhoLate": 0.314548914959747,
+            "rhoLateCount": 4,
+            "selectedLate": 0.5729166666666666,
+            "meanLate": 0.5,
+            "gainLate": 0.07291666666666667,
+            "rhoActive": 0.6000000000000001,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.47552083333333334,
+            "meanActive": 0.37571614583333335,
+            "gainActive": 0.09980468750000002,
+            "aboveMean": 0.75
+          }
+        },
+        "selectedSeeds": {
+          "train": {
+            "A": [
+              744
+            ],
+            "B": [
+              743
+            ],
+            "C": [
+              743
+            ],
+            "D": [
+              741
+            ]
+          },
+          "500": {
+            "A": [
+              744
+            ],
+            "B": [
+              741
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              743
+            ]
+          },
+          "1000": {
+            "A": [
+              741
+            ],
+            "B": [
+              741
+            ],
+            "C": [
+              744
+            ],
+            "D": [
+              741
+            ]
+          },
+          "2000": {
+            "A": [
+              741
+            ],
+            "B": [
+              741
+            ],
+            "C": [
+              744
+            ],
+            "D": [
+              741
+            ]
+          },
+          "20000": {
+            "A": [
+              743
+            ],
+            "B": [
+              742
+            ],
+            "C": [
+              744
+            ],
+            "D": [
+              741
+            ]
+          }
+        }
+      }
+    },
+    "019->021": {
+      "byMaps": {
+        "2": {
+          "source": 19,
+          "target": 21,
+          "sourceTargets": 3,
+          "testTargets": 1,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 16,
+          "validationCases": 6,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 3000,
+            "1000": 6000,
+            "2000": 12000,
+            "20000": 120000
+          },
+          "uniform": {
+            "goals": 11.0,
+            "late": 0.4583333333333333,
+            "active": 0.21145833333333333
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.11428571428571427,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 68.28125,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": -6.397569444444443,
+              "rhoLate": 0.177581922734219,
+              "rhoLateCount": 64,
+              "selectedLate": 0.4479166666666667,
+              "meanLate": 0.46354166666666663,
+              "gainLate": -0.015624999999999993,
+              "rhoActive": 0.028571428571428574,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.3611979166666667,
+              "meanActive": 0.3817274305555556,
+              "gainActive": -0.020529513888888892,
+              "aboveMean": 0.25
+            },
+            "500": {
+              "tied": 0.078125,
+              "hit": 0.3671875,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.7010973457222927,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 112.24251302083333,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 37.56369357638889,
+              "rhoLate": 0.5755783978924527,
+              "rhoLateCount": 64,
+              "selectedLate": 0.5869140625,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.12337239583333334,
+              "rhoActive": 0.6480928967849761,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5073567708333333,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.12562934027777778,
+              "aboveMean": 0.8828125
+            },
+            "1000": {
+              "tied": 0.03125,
+              "hit": 0.359375,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.6718425067113348,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 109.48567708333333,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 34.80685763888889,
+              "rhoLate": 0.582537014569585,
+              "rhoLateCount": 64,
+              "selectedLate": 0.5784505208333334,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.11490885416666667,
+              "rhoActive": 0.6409672422308395,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5043619791666667,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.12263454861111112,
+              "aboveMean": 0.8671875
+            },
+            "2000": {
+              "tied": 0.03125,
+              "hit": 0.4348958333333333,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.6071465816048618,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 106.06456163194444,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 31.385742187500004,
+              "rhoLate": 0.5421422286967881,
+              "rhoLateCount": 64,
+              "selectedLate": 0.5769314236111112,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.11338975694444445,
+              "rhoActive": 0.5915020289543371,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.49624023437500003,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.11451280381944444,
+              "aboveMean": 0.8125
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.609375,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.6599452620247518,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 121.25651041666667,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 46.57769097222223,
+              "rhoLate": 0.6183481513585181,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6360677083333334,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.17252604166666669,
+              "rhoActive": 0.6581595477390375,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.544140625,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.16241319444444444,
+              "aboveMean": 0.953125
+            }
+          }
+        },
+        "4": {
+          "source": 19,
+          "target": 21,
+          "sourceTargets": 3,
+          "testTargets": 1,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 36,
+          "validationCases": 12,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 6000,
+            "1000": 12000,
+            "2000": 24000,
+            "20000": 240000
+          },
+          "uniform": {
+            "goals": 11.0,
+            "late": 0.4583333333333333,
+            "active": 0.21145833333333333
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.11428571428571427,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 68.28125,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": -6.397569444444443,
+              "rhoLate": 0.177581922734219,
+              "rhoLateCount": 144,
+              "selectedLate": 0.4479166666666667,
+              "meanLate": 0.46354166666666663,
+              "gainLate": -0.015624999999999993,
+              "rhoActive": 0.028571428571428574,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.3611979166666667,
+              "meanActive": 0.3817274305555556,
+              "gainActive": -0.020529513888888892,
+              "aboveMean": 0.25
+            },
+            "500": {
+              "tied": 0.013888888888888888,
+              "hit": 0.4166666666666667,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.7902792395158396,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 118.89019097222221,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 44.21137152777778,
+              "rhoLate": 0.6524312883040654,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6040219907407407,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.14048032407407407,
+              "rhoActive": 0.7308733602026738,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5244683159722222,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.14274088541666666,
+              "aboveMean": 0.9548611111111112
+            },
+            "1000": {
+              "tied": 0.020833333333333332,
+              "hit": 0.4097222222222222,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.7744381053152812,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 112.89322916666667,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 38.21440972222223,
+              "rhoLate": 0.6789841817100478,
+              "rhoLateCount": 144,
+              "selectedLate": 0.5979456018518519,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.1344039351851852,
+              "rhoActive": 0.7430483453205421,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5160264756944445,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.13429904513888888,
+              "aboveMean": 0.8854166666666666
+            },
+            "2000": {
+              "tied": 0,
+              "hit": 0.5416666666666666,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.7485792685240803,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 111.3984375,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 36.71961805555556,
+              "rhoLate": 0.6765215342635738,
+              "rhoLateCount": 144,
+              "selectedLate": 0.5908564814814815,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.12731481481481483,
+              "rhoActive": 0.7299284748732867,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5158203125,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.13409288194444444,
+              "aboveMean": 0.8541666666666666
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.6736111111111112,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.780729356893553,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 125.45862268518519,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 50.77980324074075,
+              "rhoLate": 0.72075162711663,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6478587962962963,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.18431712962962965,
+              "rhoActive": 0.7604854682775245,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5543764467592592,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.1726490162037037,
+              "aboveMean": 0.9861111111111112
+            }
+          }
+        },
+        "8": {
+          "source": 19,
+          "target": 21,
+          "sourceTargets": 3,
+          "testTargets": 1,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 1,
+          "validationCases": 24,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 12000,
+            "1000": 24000,
+            "2000": 48000,
+            "20000": 480000
+          },
+          "uniform": {
+            "goals": 11.0,
+            "late": 0.4583333333333333,
+            "active": 0.21145833333333333
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.11428571428571427,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 68.28125,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": -6.397569444444443,
+              "rhoLate": 0.177581922734219,
+              "rhoLateCount": 4,
+              "selectedLate": 0.4479166666666667,
+              "meanLate": 0.46354166666666663,
+              "gainLate": -0.015624999999999993,
+              "rhoActive": 0.028571428571428574,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.3611979166666667,
+              "meanActive": 0.3817274305555556,
+              "gainActive": -0.020529513888888892,
+              "aboveMean": 0.25
+            },
+            "500": {
+              "tied": 0,
+              "hit": 0.5,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.8428571428571429,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 125.32291666666666,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 50.64409722222223,
+              "rhoLate": 0.7342496308157795,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.16145833333333334,
+              "rhoActive": 0.7857142857142857,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.5419270833333334,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.16019965277777778,
+              "aboveMean": 1
+            },
+            "1000": {
+              "tied": 0,
+              "hit": 0.75,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.8571428571428572,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 126.3125,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 51.63368055555556,
+              "rhoLate": 0.7635651394990539,
+              "rhoLateCount": 4,
+              "selectedLate": 0.6354166666666666,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.171875,
+              "rhoActive": 0.8142857142857143,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.55703125,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.17530381944444445,
+              "aboveMean": 1
+            },
+            "2000": {
+              "tied": 0,
+              "hit": 0.75,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.8571428571428572,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 126.3125,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 51.63368055555556,
+              "rhoLate": 0.7569719153547021,
+              "rhoLateCount": 4,
+              "selectedLate": 0.6354166666666666,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.171875,
+              "rhoActive": 0.8285714285714286,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.55703125,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.17530381944444445,
+              "aboveMean": 1
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.5,
+              "best": 128.26041666666666,
+              "rhoGoals": 0.8142857142857143,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 125.32291666666666,
+              "meanGoals": 74.67881944444444,
+              "gainGoals": 50.64409722222223,
+              "rhoLate": 0.7349035446170834,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.46354166666666663,
+              "gainLate": 0.16145833333333334,
+              "rhoActive": 0.7714285714285715,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.5419270833333334,
+              "meanActive": 0.3817274305555556,
+              "gainActive": 0.16019965277777778,
+              "aboveMean": 1
+            }
+          },
+          "selectedSeeds": {
+            "train": {
+              "A": [
+                741
+              ],
+              "B": [
+                746
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                746
+              ]
+            },
+            "500": {
+              "A": [
+                745
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                745
+              ]
+            },
+            "1000": {
+              "A": [
+                745
+              ],
+              "B": [
+                744
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                745
+              ]
+            },
+            "2000": {
+              "A": [
+                745
+              ],
+              "B": [
+                744
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                745
+              ]
+            },
+            "20000": {
+              "A": [
+                745
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                745
+              ]
+            }
+          }
+        }
+      },
+      "without745and746": {
+        "source": 19,
+        "target": 21,
+        "sourceTargets": 3,
+        "testTargets": 1,
+        "profiles": 4,
+        "seeds": [
+          741,
+          742,
+          743,
+          744
+        ],
+        "splits": 1,
+        "validationCases": 24,
+        "testCases": 24,
+        "validationStepsPerModel": {
+          "500": 12000,
+          "1000": 24000,
+          "2000": 48000,
+          "20000": 480000
+        },
+        "uniform": {
+          "goals": 11.0,
+          "late": 0.4583333333333333,
+          "active": 0.21145833333333333
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.25,
+            "best": 96.8125,
+            "rhoGoals": 0.25,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 57.6875,
+            "meanGoals": 59.9296875,
+            "gainGoals": -2.2421875000000018,
+            "rhoLate": 0.20545014375423054,
+            "rhoLateCount": 4,
+            "selectedLate": 0.46875,
+            "meanLate": 0.4010416666666667,
+            "gainLate": 0.06770833333333333,
+            "rhoActive": 0.25,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.3341145833333333,
+            "meanActive": 0.3325520833333333,
+            "gainActive": 0.0015625000000000014,
+            "aboveMean": 0.25
+          },
+          "500": {
+            "tied": 0,
+            "hit": 0.5,
+            "best": 96.8125,
+            "rhoGoals": 0.7000000000000001,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 89.32291666666666,
+            "meanGoals": 59.9296875,
+            "gainGoals": 29.393229166666664,
+            "rhoLate": 0.5699172818834085,
+            "rhoLateCount": 4,
+            "selectedLate": 0.47916666666666663,
+            "meanLate": 0.4010416666666667,
+            "gainLate": 0.07812499999999999,
+            "rhoActive": 0.7000000000000001,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.45442708333333337,
+            "meanActive": 0.3325520833333333,
+            "gainActive": 0.12187500000000001,
+            "aboveMean": 1
+          },
+          "1000": {
+            "tied": 0,
+            "hit": 1,
+            "best": 96.8125,
+            "rhoGoals": 0.8,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 96.8125,
+            "meanGoals": 59.9296875,
+            "gainGoals": 36.8828125,
+            "rhoLate": 0.6489742233876179,
+            "rhoLateCount": 4,
+            "selectedLate": 0.5833333333333334,
+            "meanLate": 0.4010416666666667,
+            "gainLate": 0.18229166666666666,
+            "rhoActive": 0.8,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.4799479166666667,
+            "meanActive": 0.3325520833333333,
+            "gainActive": 0.14739583333333334,
+            "aboveMean": 1
+          },
+          "2000": {
+            "tied": 0,
+            "hit": 0.75,
+            "best": 96.8125,
+            "rhoGoals": 0.8,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 93.36458333333333,
+            "meanGoals": 59.9296875,
+            "gainGoals": 33.43489583333333,
+            "rhoLate": 0.6607776222626074,
+            "rhoLateCount": 4,
+            "selectedLate": 0.47916666666666663,
+            "meanLate": 0.4010416666666667,
+            "gainLate": 0.07812499999999999,
+            "rhoActive": 0.8,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.4666666666666667,
+            "meanActive": 0.3325520833333333,
+            "gainActive": 0.13411458333333334,
+            "aboveMean": 1
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.5,
+            "best": 96.8125,
+            "rhoGoals": 0.65,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 89.32291666666666,
+            "meanGoals": 59.9296875,
+            "gainGoals": 29.393229166666664,
+            "rhoLate": 0.6107776222626075,
+            "rhoLateCount": 4,
+            "selectedLate": 0.47916666666666663,
+            "meanLate": 0.4010416666666667,
+            "gainLate": 0.07812499999999999,
+            "rhoActive": 0.65,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.45442708333333337,
+            "meanActive": 0.3325520833333333,
+            "gainActive": 0.12187500000000001,
+            "aboveMean": 1
+          }
+        },
+        "selectedSeeds": {
+          "train": {
+            "A": [
+              741
+            ],
+            "B": [
+              743
+            ],
+            "C": [
+              742
+            ],
+            "D": [
+              741
+            ]
+          },
+          "500": {
+            "A": [
+              744
+            ],
+            "B": [
+              744
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              744
+            ]
+          },
+          "1000": {
+            "A": [
+              742
+            ],
+            "B": [
+              744
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              741
+            ]
+          },
+          "2000": {
+            "A": [
+              742
+            ],
+            "B": [
+              744
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              744
+            ]
+          },
+          "20000": {
+            "A": [
+              744
+            ],
+            "B": [
+              744
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              744
+            ]
+          }
+        }
+      }
+    },
+    "020->022": {
+      "byMaps": {
+        "2": {
+          "source": 20,
+          "target": 22,
+          "sourceTargets": 1,
+          "testTargets": 3,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 16,
+          "validationCases": 6,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 3000,
+            "1000": 6000,
+            "2000": 12000,
+            "20000": 120000
+          },
+          "uniform": {
+            "goals": 27.583333333333332,
+            "late": 0.8333333333333334,
+            "active": 0.403125
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.34285714285714286,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 141.54166666666666,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 7.1753472222222285,
+              "rhoLate": 0.350221580450713,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6666666666666666,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.055555555555555566,
+              "rhoActive": 0.37142857142857144,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5033854166666667,
+              "meanActive": 0.48671875,
+              "gainActive": 0.016666666666666663,
+              "aboveMean": 0.5
+            },
+            "500": {
+              "tied": 0.140625,
+              "hit": 0.2578125,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.41526218736574705,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 155.58170572916666,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 21.215386284722225,
+              "rhoLate": -0.06560513475526208,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6416015625,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.03049045138888893,
+              "rhoActive": 0.4486482662412125,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5300618489583333,
+              "meanActive": 0.48671875,
+              "gainActive": 0.04334309895833334,
+              "aboveMean": 0.71875
+            },
+            "1000": {
+              "tied": 0.0625,
+              "hit": 0.2734375,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.4531667978226663,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 150.57682291666666,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 16.210503472222225,
+              "rhoLate": -0.010198174907173053,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6243489583333334,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.013237847222222265,
+              "rhoActive": 0.45266499369030333,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.515185546875,
+              "meanActive": 0.48671875,
+              "gainActive": 0.028466796875000006,
+              "aboveMean": 0.6015625
+            },
+            "2000": {
+              "tied": 0.015625,
+              "hit": 0.21875,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.41821237295722746,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 148.865234375,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 14.49891493055556,
+              "rhoLate": -0.005711885391240593,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6178385416666667,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.006727430555555598,
+              "rhoActive": 0.46389147334678965,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5140625,
+              "meanActive": 0.48671875,
+              "gainActive": 0.02734375,
+              "aboveMean": 0.609375
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.359375,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.47208356160559695,
+              "rhoGoalsCount": 64,
+              "selectedGoals": 155.52018229166666,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 21.15386284722223,
+              "rhoLate": 0.1358270860961009,
+              "rhoLateCount": 64,
+              "selectedLate": 0.6399739583333334,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.028862847222222262,
+              "rhoActive": 0.5086907044627398,
+              "rhoActiveCount": 64,
+              "selectedActive": 0.5237630208333334,
+              "meanActive": 0.48671875,
+              "gainActive": 0.03704427083333333,
+              "aboveMean": 0.671875
+            }
+          }
+        },
+        "4": {
+          "source": 20,
+          "target": 22,
+          "sourceTargets": 1,
+          "testTargets": 3,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 36,
+          "validationCases": 12,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 6000,
+            "1000": 12000,
+            "2000": 24000,
+            "20000": 240000
+          },
+          "uniform": {
+            "goals": 27.583333333333332,
+            "late": 0.8333333333333334,
+            "active": 0.403125
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.34285714285714286,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 141.54166666666666,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 7.1753472222222285,
+              "rhoLate": 0.350221580450713,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6666666666666666,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.055555555555555566,
+              "rhoActive": 0.37142857142857144,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5033854166666667,
+              "meanActive": 0.48671875,
+              "gainActive": 0.016666666666666663,
+              "aboveMean": 0.5
+            },
+            "500": {
+              "tied": 0.04861111111111111,
+              "hit": 0.2534722222222222,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.45196781100630234,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 157.2711226851852,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 22.904803240740744,
+              "rhoLate": -0.07157872998966958,
+              "rhoLateCount": 144,
+              "selectedLate": 0.627170138888889,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.016059027777777825,
+              "rhoActive": 0.4979100423126793,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5296260127314815,
+              "meanActive": 0.48671875,
+              "gainActive": 0.04290726273148148,
+              "aboveMean": 0.7395833333333334
+            },
+            "1000": {
+              "tied": 0.034722222222222224,
+              "hit": 0.2673611111111111,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.47943819149814876,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 151.07913773148147,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 16.712818287037038,
+              "rhoLate": -0.049805409881399094,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6140046296296297,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.002893518518518565,
+              "rhoActive": 0.4871096628900116,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5161241319444444,
+              "meanActive": 0.48671875,
+              "gainActive": 0.029405381944444448,
+              "aboveMean": 0.5763888888888888
+            },
+            "2000": {
+              "tied": 0.006944444444444444,
+              "hit": 0.2465277777777778,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.39658647246465556,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 149.02228009259258,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 14.655960648148152,
+              "rhoLate": -0.04532907801918757,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6150173611111112,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.003906250000000045,
+              "rhoActive": 0.46082150518925497,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5141963252314815,
+              "meanActive": 0.48671875,
+              "gainActive": 0.02747757523148148,
+              "aboveMean": 0.5277777777777778
+            },
+            "20000": {
+              "tied": 0.006944444444444444,
+              "hit": 0.5,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.4873537277029865,
+              "rhoGoalsCount": 144,
+              "selectedGoals": 159.75,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 25.38368055555556,
+              "rhoLate": 0.13312420859239216,
+              "rhoLateCount": 144,
+              "selectedLate": 0.6471354166666667,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.0360243055555556,
+              "rhoActive": 0.5415464645703528,
+              "rhoActiveCount": 144,
+              "selectedActive": 0.5306857638888889,
+              "meanActive": 0.48671875,
+              "gainActive": 0.04396701388888888,
+              "aboveMean": 0.6770833333333334
+            }
+          }
+        },
+        "8": {
+          "source": 20,
+          "target": 22,
+          "sourceTargets": 1,
+          "testTargets": 3,
+          "profiles": 4,
+          "seeds": [
+            741,
+            742,
+            743,
+            744,
+            745,
+            746
+          ],
+          "splits": 1,
+          "validationCases": 24,
+          "testCases": 24,
+          "validationStepsPerModel": {
+            "500": 12000,
+            "1000": 24000,
+            "2000": 48000,
+            "20000": 480000
+          },
+          "uniform": {
+            "goals": 27.583333333333332,
+            "late": 0.8333333333333334,
+            "active": 0.403125
+          },
+          "metrics": {
+            "train": {
+              "tied": 0,
+              "hit": 0,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.34285714285714286,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 141.54166666666666,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 7.1753472222222285,
+              "rhoLate": 0.350221580450713,
+              "rhoLateCount": 4,
+              "selectedLate": 0.6666666666666666,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.055555555555555566,
+              "rhoActive": 0.37142857142857144,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.5033854166666667,
+              "meanActive": 0.48671875,
+              "gainActive": 0.016666666666666663,
+              "aboveMean": 0.5
+            },
+            "500": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.48571428571428577,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 165.20833333333331,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 30.842013888888893,
+              "rhoLate": -0.05580139208122393,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.013888888888888937,
+              "rhoActive": 0.5428571428571428,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.53828125,
+              "meanActive": 0.48671875,
+              "gainActive": 0.0515625,
+              "aboveMean": 1
+            },
+            "1000": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.4857142857142857,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 151.08333333333331,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 16.717013888888893,
+              "rhoLate": -0.06602986701161696,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.013888888888888937,
+              "rhoActive": 0.4857142857142857,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.5302083333333334,
+              "meanActive": 0.48671875,
+              "gainActive": 0.04348958333333333,
+              "aboveMean": 0.5
+            },
+            "2000": {
+              "tied": 0,
+              "hit": 0.25,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.32857142857142857,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 151.08333333333331,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 16.717013888888893,
+              "rhoLate": -0.12739216307755538,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.013888888888888937,
+              "rhoActive": 0.41428571428571426,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.5302083333333334,
+              "meanActive": 0.48671875,
+              "gainActive": 0.04348958333333333,
+              "aboveMean": 0.5
+            },
+            "20000": {
+              "tied": 0,
+              "hit": 0.5,
+              "best": 177.38541666666666,
+              "rhoGoals": 0.4857142857142857,
+              "rhoGoalsCount": 4,
+              "selectedGoals": 161.6875,
+              "meanGoals": 134.36631944444443,
+              "gainGoals": 27.321180555555564,
+              "rhoLate": 0.05848994471475162,
+              "rhoLateCount": 4,
+              "selectedLate": 0.625,
+              "meanLate": 0.611111111111111,
+              "gainLate": 0.013888888888888937,
+              "rhoActive": 0.5142857142857143,
+              "rhoActiveCount": 4,
+              "selectedActive": 0.5263020833333333,
+              "meanActive": 0.48671875,
+              "gainActive": 0.03958333333333332,
+              "aboveMean": 0.75
+            }
+          },
+          "selectedSeeds": {
+            "train": {
+              "A": [
+                746
+              ],
+              "B": [
+                743
+              ],
+              "C": [
+                746
+              ],
+              "D": [
+                741
+              ]
+            },
+            "500": {
+              "A": [
+                746
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                741
+              ],
+              "D": [
+                746
+              ]
+            },
+            "1000": {
+              "A": [
+                745
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                744
+              ],
+              "D": [
+                746
+              ]
+            },
+            "2000": {
+              "A": [
+                745
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                744
+              ],
+              "D": [
+                746
+              ]
+            },
+            "20000": {
+              "A": [
+                743
+              ],
+              "B": [
+                745
+              ],
+              "C": [
+                745
+              ],
+              "D": [
+                746
+              ]
+            }
+          }
+        }
+      },
+      "without745and746": {
+        "source": 20,
+        "target": 22,
+        "sourceTargets": 1,
+        "testTargets": 3,
+        "profiles": 4,
+        "seeds": [
+          741,
+          742,
+          743,
+          744
+        ],
+        "splits": 1,
+        "validationCases": 24,
+        "testCases": 24,
+        "validationStepsPerModel": {
+          "500": 12000,
+          "1000": 24000,
+          "2000": 48000,
+          "20000": 480000
+        },
+        "uniform": {
+          "goals": 27.583333333333332,
+          "late": 0.8333333333333334,
+          "active": 0.403125
+        },
+        "metrics": {
+          "train": {
+            "tied": 0,
+            "hit": 0.5,
+            "best": 165.14583333333334,
+            "rhoGoals": 0.25,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 134.67708333333334,
+            "meanGoals": 124.171875,
+            "gainGoals": 10.505208333333332,
+            "rhoLate": 0.29459074466105406,
+            "rhoLateCount": 4,
+            "selectedLate": 0.6875,
+            "meanLate": 0.5989583333333334,
+            "gainLate": 0.08854166666666667,
+            "rhoActive": 0.4,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.5033854166666667,
+            "meanActive": 0.47239583333333335,
+            "gainActive": 0.03098958333333332,
+            "aboveMean": 0.5
+          },
+          "500": {
+            "tied": 0,
+            "hit": 0,
+            "best": 165.14583333333334,
+            "rhoGoals": 0.2,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 129.16666666666666,
+            "meanGoals": 124.171875,
+            "gainGoals": 4.994791666666668,
+            "rhoLate": -0.202704627669473,
+            "rhoLateCount": 4,
+            "selectedLate": 0.5833333333333334,
+            "meanLate": 0.5989583333333334,
+            "gainLate": -0.015624999999999986,
+            "rhoActive": 0.3,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.49296875,
+            "meanActive": 0.47239583333333335,
+            "gainActive": 0.020572916666666663,
+            "aboveMean": 0.5
+          },
+          "1000": {
+            "tied": 0,
+            "hit": 0.25,
+            "best": 165.14583333333334,
+            "rhoGoals": 0.25,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 139.51041666666666,
+            "meanGoals": 124.171875,
+            "gainGoals": 15.338541666666668,
+            "rhoLate": -0.05,
+            "rhoLateCount": 4,
+            "selectedLate": 0.625,
+            "meanLate": 0.5989583333333334,
+            "gainLate": 0.02604166666666667,
+            "rhoActive": 0.4,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.51328125,
+            "meanActive": 0.47239583333333335,
+            "gainActive": 0.040885416666666674,
+            "aboveMean": 0.5
+          },
+          "2000": {
+            "tied": 0,
+            "hit": 0.25,
+            "best": 165.14583333333334,
+            "rhoGoals": 0.30000000000000004,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 139.51041666666666,
+            "meanGoals": 124.171875,
+            "gainGoals": 15.338541666666668,
+            "rhoLate": 0.0,
+            "rhoLateCount": 4,
+            "selectedLate": 0.625,
+            "meanLate": 0.5989583333333334,
+            "gainLate": 0.02604166666666667,
+            "rhoActive": 0.45,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.51328125,
+            "meanActive": 0.47239583333333335,
+            "gainActive": 0.040885416666666674,
+            "aboveMean": 0.5
+          },
+          "20000": {
+            "tied": 0,
+            "hit": 0.75,
+            "best": 165.14583333333334,
+            "rhoGoals": 0.5,
+            "rhoGoalsCount": 4,
+            "selectedGoals": 158.11458333333334,
+            "meanGoals": 124.171875,
+            "gainGoals": 33.94270833333333,
+            "rhoLate": 0.31081851067789196,
+            "rhoLateCount": 4,
+            "selectedLate": 0.6666666666666667,
+            "meanLate": 0.5989583333333334,
+            "gainLate": 0.06770833333333336,
+            "rhoActive": 0.7,
+            "rhoActiveCount": 4,
+            "selectedActive": 0.5481770833333334,
+            "meanActive": 0.47239583333333335,
+            "gainActive": 0.07578125,
+            "aboveMean": 0.75
+          }
+        },
+        "selectedSeeds": {
+          "train": {
+            "A": [
+              744
+            ],
+            "B": [
+              743
+            ],
+            "C": [
+              743
+            ],
+            "D": [
+              741
+            ]
+          },
+          "500": {
+            "A": [
+              744
+            ],
+            "B": [
+              741
+            ],
+            "C": [
+              741
+            ],
+            "D": [
+              743
+            ]
+          },
+          "1000": {
+            "A": [
+              741
+            ],
+            "B": [
+              741
+            ],
+            "C": [
+              744
+            ],
+            "D": [
+              741
+            ]
+          },
+          "2000": {
+            "A": [
+              741
+            ],
+            "B": [
+              741
+            ],
+            "C": [
+              744
+            ],
+            "D": [
+              741
+            ]
+          },
+          "20000": {
+            "A": [
+              743
+            ],
+            "B": [
+              742
+            ],
+            "C": [
+              744
+            ],
+            "D": [
+              741
+            ]
+          }
+        }
+      }
+    }
+  }
+}
