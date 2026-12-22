@@ -1,0 +1,262 @@
+{
+  "groups": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    741,
+    742,
+    743,
+    744,
+    745,
+    746
+  ],
+  "orders": [
+    [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    [
+      "D",
+      "C",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "D",
+      "A",
+      "C"
+    ],
+    [
+      "C",
+      "A",
+      "D",
+      "B"
+    ],
+    [
+      "A",
+      "C",
+      "B",
+      "D"
+    ],
+    [
+      "D",
+      "B",
+      "C",
+      "A"
+    ]
+  ],
+  "samplingSeeds": {
+    "741": 190741,
+    "742": 190742,
+    "743": 190743,
+    "744": 190744,
+    "745": 190745,
+    "746": 190746
+  },
+  "replayDrawsPerStep": 32,
+  "defaults": {
+    "EpsilonDecaySteps": 65536,
+    "WarmupSteps": 1028,
+    "TrainEvery": 4,
+    "TargetUpdateInterval": 250
+  },
+  "profiles": {
+    "A": {
+      "HiddenLayers": [
+        64,
+        64
+      ],
+      "BatchSize": 32
+    },
+    "B": {
+      "HiddenLayers": [
+        40,
+        64
+      ],
+      "BatchSize": 32
+    },
+    "C": {
+      "HiddenLayers": [
+        64,
+        64
+      ],
+      "BatchSize": 16
+    },
+    "D": {
+      "HiddenLayers": [
+        40,
+        64
+      ],
+      "BatchSize": 16
+    }
+  },
+  "starts": [
+    819201,
+    819223,
+    819247
+  ],
+  "policySeed": 220019,
+  "maps": [
+    [
+      0,
+      19122001
+    ],
+    [
+      0,
+      19122002
+    ],
+    [
+      0,
+      19122004
+    ],
+    [
+      0,
+      19122005
+    ],
+    [
+      1,
+      19122025
+    ],
+    [
+      1,
+      19122026
+    ],
+    [
+      1,
+      19122027
+    ],
+    [
+      1,
+      19122028
+    ],
+    [
+      2,
+      19122054
+    ],
+    [
+      2,
+      19122057
+    ],
+    [
+      2,
+      19122060
+    ],
+    [
+      2,
+      19122061
+    ]
+  ],
+  "modes": [
+    "normalized:1.8",
+    "adaptive:1.15",
+    "uniform"
+  ],
+  "adaptive": {
+    "hotTemperature": 1.8,
+    "patience": 500
+  },
+  "pair": [
+    "A/normalized:1.8",
+    "B/normalized:1.8"
+  ],
+  "mapSelection": "c41d9a36545e1bc94920fe62ebd9450ca09a483144512f7671ce5896d58e6b73",
+  "format": "transfer-v1",
+  "round": 19,
+  "registeredUtc": "2026-12-22T00:52:18.964625+00:00",
+  "files": {
+    "next-context.md": "da723832b97190ce2464a0b5f026037b8050a0449946e39c2aac7dc0892ad09a",
+    "protocol.md": "b215075bc3a77d48f71d1f1303b84313789fc1dbf9ba33efb964236611e2490b",
+    "request.md": "633b56444cfdd7025db82be1ae0b4c690d9a079bb0167564321fa844bd793d0f"
+  },
+  "forecasts": 18,
+  "horizon": 20000,
+  "profileHashes": {
+    "A-seed741": "50865e03f1b5153371aa36f9bf50b4b6694a0446d1d13b4cb329d5c149e50dfa",
+    "A-seed742": "ac36f626341f00c26aa23d2019c12d83604a93dfa8c92095a756a7ed7e03cc78",
+    "A-seed743": "3539a85d31da787583d2631d0e63dce1e6ba10978fed414bb8dd88d3f96bcb3e",
+    "A-seed744": "32f5aaae63e7a7da490da2de154690449e284b39e5b17fc5a5b623b2a8b201da",
+    "A-seed745": "f789913b293cdc62365664a8330c9715b75150d47a0ce00012cc52da94e890c4",
+    "A-seed746": "d5258cde466db97ad265144f52e91285f78acbbb3884d2c66cfe9ca22b34fdbd",
+    "B-seed741": "06e9850132221b7f54dec8ef1adb6fd22bc2f7079c25c85caf2eebb464f25182",
+    "B-seed742": "980616b23913d7a7485ef2d8c75aa4cce498e90610b965104e42296abe6d2a21",
+    "B-seed743": "964b776ea7814d7f854754df2303a558fb75fde7c582056914bad344f28584ed",
+    "B-seed744": "55e313e184f71b546d1161674f94ffa31ab6d4e41c1f017b0e9ea559e953711a",
+    "B-seed745": "347aa519ebd3bab20d402a5c4b27be93e59827aaa790f90daf9c57fa9abddf6c",
+    "B-seed746": "2f96b2c9db7884d54111fb3c8e43f2c4ac753c013ecdef93a3ce69c9c53b3d2f",
+    "C-seed741": "f1e9e903575575672b58b62b93630cb70e2744abff214e75ddfafd061f04cd38",
+    "C-seed742": "c5590cfa59c47e6acc2fb5727dc1a00917c2c3ef093433038577f76c60fabbb2",
+    "C-seed743": "1c1a194e29d38614ed6b5ff9d3afc60c9ca9de7d3866ca1bbf9059aad02daa54",
+    "C-seed744": "74eccd110649f6e1d599693c06339b36a52267a4304a993bfca02820da59a6d1",
+    "C-seed745": "aee09e6b5319dd5ea4480f20fafe04920452407704e25b4e2cf6a22c008da03d",
+    "C-seed746": "3189b741d50abc30e6827ae1015b7d7127869d8b002357f956cb1b51051d8609",
+    "D-seed741": "6b27941fd3b019fa2a7be5256eeb21f24e64ed0d078389172b8e2450541c540d",
+    "D-seed742": "8a32b7a8929d83a9744815d5a0a130374b37b661c24f00ae30e5e3986fdf7fd2",
+    "D-seed743": "1eae66664201560ad5d571eff190bd08efa39f4da62d60fcdfb46d50595f24d1",
+    "D-seed744": "26e91658c833137d0acff10527f455e590777a384d40fb71f2c7e1b76426fdb8",
+    "D-seed745": "03b538441c11ab89facd6ca89a6b8208bd14d95ac0d5aad688141b63046373ae",
+    "D-seed746": "54537eb375e9414108880a026e6dd7b953d32fca9009f0ac1ade23c5d029b8cd"
+  },
+  "dll": "e626847adca1f3c5024ef7cb62f9395e43d0d57423772ace5ffbba38cc6c3d35",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249",
+  "weights": {
+    "A-seed741.gz": "d217847df2a000a3bf41cb01bd730256e1ac2190405776a5cdf058403159e5cd",
+    "B-seed741.gz": "ef0a01f3126889d358d14400be879b4df766fb7a5e20818221ff2704b73afe65",
+    "C-seed741.gz": "028b06b1289e55ccac3800578301ae6a3a70acec35d380c281e4a13ed4ef7080",
+    "D-seed741.gz": "a0d70cbe1c663ab945074526013bffdd8ffce79c191de6ea082a91416d69f179",
+    "D-seed742.gz": "9e8d130cbfe43ff4ce0310b6adfba16878cea3c3f41f17ece01a87d05f39888e",
+    "C-seed742.gz": "1506a03d65e4d18caa5c40f1256fb4942aa981e8f1f4c0123d9cc8aa058e18d0",
+    "B-seed742.gz": "060192e75ab3ddb7ff61d094dcf7834b26236623bccfec94997ee48edcbbc721",
+    "A-seed742.gz": "ba5467444fc42d36d2d3d92f204aa07aea79659054251bb5b924f35a86b34789",
+    "B-seed743.gz": "098782e270918d67dd9443b398dcbe970c4283e9e7d9b44c673cc64dd417fd66",
+    "D-seed743.gz": "36c16ddcccd918c9808dc06f74c88a9e84249fb9df8e42d24b587667d64edf74",
+    "A-seed743.gz": "06b4ac0e05e68a22cabe0446b808daa0c7615cb881b473065cd329672dcd2220",
+    "C-seed743.gz": "c55bcc70fa8b9ba9e04ed97935e479b911684c9bb8d3cf93996dd9c0a25bfd4f",
+    "C-seed744.gz": "dfeef704edd862f78e8489a355fea1f4000f75cf133b5bc79c60833ed8d91993",
+    "A-seed744.gz": "b5355d6661df4002371a5944b4b9fe7e8e806ea9b0395490dc5c601222394323",
+    "D-seed744.gz": "be204dc76c84e33322f70529c65143ad2922347507e84c15a66c03d91c56431e",
+    "B-seed744.gz": "3c87006353005c6c090da1619b2bb74b5b79142d6b0ee877202ac2097677c6f0",
+    "A-seed745.gz": "08c08593819cb128991a55089c9862f7738ba416c8124793b5b841f9bc7becb9",
+    "C-seed745.gz": "5579c538c9c764857b8b9a8bed3724788cfbdd789d6b93e1aa316f9820799018",
+    "B-seed745.gz": "d2c7ed1c050f2bbc35d9cafefda5b30fe9d67cff898e63661c4bd4c19c317fa2",
+    "D-seed745.gz": "3b9d07cb6923fb8a4cdfdfe3ba865fc9dc521a2866285458ad572e411ef7cdb6",
+    "D-seed746.gz": "47f432d32fcc8efcda36fd69f0c652abdc92e06390c11899de6210b1d302c610",
+    "B-seed746.gz": "e6db8935a18c1dc1c44906fda67e8b8dc9cbd21419922bcb8550c49c741de7bf",
+    "C-seed746.gz": "0a0a80189870e5a966cc7c65f91372edd8d45951c29b08e919bc656a1499d5e8",
+    "A-seed746.gz": "1dea0e38cfd02f93c45881f8c2e784a4b9f0357c158073e02ce29756bb28245a"
+  },
+  "designSha256": "16241b3cd8c57e8677c2a0f50f495411d7d5e6c0bae9fc3404f6c0995d91e3de",
+  "trainMs": {
+    "A-seed741": 22132.7041,
+    "B-seed741": 15563.533,
+    "C-seed741": 14799.8746,
+    "D-seed741": 9067.2933,
+    "D-seed742": 8878.507,
+    "C-seed742": 13606.7803,
+    "B-seed742": 15038.3878,
+    "A-seed742": 22908.4037,
+    "B-seed743": 16104.0899,
+    "D-seed743": 9120.2613,
+    "A-seed743": 22997.0624,
+    "C-seed743": 13914.0337,
+    "C-seed744": 13447.0565,
+    "A-seed744": 23077.407,
+    "D-seed744": 9944.4547,
+    "B-seed744": 15303.7887,
+    "A-seed745": 22811.5126,
+    "C-seed745": 13843.5419,
+    "B-seed745": 15437.8191,
+    "D-seed745": 9402.6991,
+    "D-seed746": 9725.4457,
+    "B-seed746": 15672.297,
+    "C-seed746": 14690.9789,
+    "A-seed746": 22780.7527
+  },
+  "trainingDatabase": "52badb8b6f8349486c8cfd0befd35acf778ad33a7ad21c7924fbfd41f8e1e3d1"
+}
