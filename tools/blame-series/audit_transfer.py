@@ -1,9 +1,9 @@
 """Независимая сверка открытой части раунда без Unity и личной базы."""
 import argparse
 import csv
-import json
+import hashlib
+import math
 from itertools import product
-from pathlib import Path
 
 from scientist_review import digest, read_json
 from transfer_round import check, summarize, validate_hot, DOCS
@@ -32,6 +32,9 @@ def read_cases(csv_path, cfg):
         groups, cfg["modes"], cfg["trainingSeeds"]) if mode != "uniform"] + [("uniform", 0)]
     expected = {(arm, seed, f, m, start)
                 for (arm, seed), (f, m), start in product(models, cfg["maps"], cfg["starts"])}
+    check(len(expected) == len(models) * len(cfg["starts"]) * len(cfg["maps"])
+          and len(set(cfg["trainingSeeds"])) == len(cfg["trainingSeeds"]) == 6 and cfg["horizon"] == 20000,
+          "Неоднозначные условия сравнения")
     with csv_path.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     for row in rows:
@@ -51,11 +54,13 @@ def read_cases(csv_path, cfg):
         check(cfg["weights"][f"{model[0]}-seed{model[1]}.gz"] == row["checkpointSha256"]
               and row["policySeed"] == (cfg["policySeed"] + row["start"]) % 2**32,
               "Нарушена привязка к весам или потоку выбора")
-        check(len(row["bins"]) == 40 and min(row["bins"]) >= 0 and sum(row["bins"]) == row["captures"]
+        check(len(row["bins"]) == 40 and 0 <= min(row["bins"]) <= max(row["bins"]) <= 1500
+              and sum(row["bins"]) == row["captures"]
               and sum(row["bins"][-10:]) == row["tailCaptures"] and 0 <= row["first128"] <= row["bins"][0]
               and row["first128"] + row["after128"] == row["captures"], "Нарушена арифметика окон")
         check(0 <= row["stationaryTail"] <= row["maxStationaryRun"] <= row["stationarySteps"] <= cfg["horizon"]
-              and len(bytes.fromhex(row["traceSha256"])) == 32 and row["traceSha256"] != "0"*64,
+              and len(row["traceSha256"]) == 64 and len(bytes.fromhex(row["traceSha256"])) == 32
+              and row["traceSha256"] != "0"*64,
               "Неверная запись траектории")
     check(not expected, "Пропущены условия проверки")
     return rows
@@ -67,7 +72,15 @@ def audit(number):
     status = read_json(folder / "status.json")
     check(reg["round"] == number and reg["format"] == "transfer-v1", "Другая серия или номер раунда")
     check(digest(folder / "registration.json") == status["registration"], "Регистрация изменилась")
+    check(status["phase"] == "completed" and set(status["outputs"]) == {"word", "ai_handoff", "channel_post"}
+          and reg["forecasts"] == number - 1, "Отчёт ещё не завершён")
+    verification = folder / "verification.json"
+    hashes = read_json(verification)
+    check(digest(verification) == status["verification"] and digest(folder / "Заезды.csv") == hashes["cases.csv"]
+          and digest(folder / "Итог.json") == hashes["conclusion.json"], "Изменились опубликованные данные")
     text = (DOCS / f"round-{number:03}-preregistration.md").read_text(encoding="utf-8")
+    check(hashlib.sha256(text.encode("utf-8")).hexdigest() == reg["files"]["protocol.md"],
+          "Первоначальный протокол изменился")
     check(status["forecast"] in text and status["support_criterion"] in text, "Не совпали прогноз и критерий")
     if number != 12:
         design = read_json(folder / "design.json")
@@ -98,7 +111,10 @@ def audit(number):
         check(len(train) == len(reg["weights"]) and len({r["model"] for r in train}) == len(train),
               "Повторы или пропуски обучения")
         for r in train:
-            check(r["checkpointSha256"] == reg["weights"][r["model"] + ".gz"]
+            check(r["model"].endswith("-seed" + str(r["seed"])) and r["seed"] in reg["trainingSeeds"]
+                  and math.isfinite(r["trainMs"]) and r["trainMs"] > 0 and r["parameterCount"] > 0
+                  and r["totalUpdates"] > 0 and r["completedEpisodeCaptures"] >= 0
+                  and r["checkpointSha256"] == reg["weights"][r["model"] + ".gz"]
                   and r["trainMs"] == reg["trainMs"][r["model"]] and r["steps"] == reg["steps"],
                   "Неверная запись обучения")
     for item in status["outputs"].values():
@@ -111,7 +127,8 @@ def audit(number):
     if number == 14:
         sensitivity = geometry_sensitivity(rows, reg, read_json(folder / "Геометрия.json"))
         check(sensitivity == read_json(folder / "Чувствительность.json"), "Повторная оценка не совпадает")
-        print("При исключении стартов с геометрическим риском", sensitivity)
+        print("Исключено сочетаний карты и старта", sensitivity["excluded"],
+              "дельта на остальных сложных", round(sensitivity["meanDifference"], 2))
     print(f"Раунд {number:03}. Проверено заездов {len(rows)}, выполнен критерий: {result['criterionMet']}")
 
 
