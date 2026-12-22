@@ -6,6 +6,24 @@ from train_transfer import design
 
 
 class PairedTrainingTest(unittest.TestCase):
+    def test_batch_plans_align_replay_and_target_updates(self):
+        from paired_training import schedule, verify_draws
+        cfg = dict(design(18), round=18)
+        self.assertEqual(len({tuple(block) for block in cfg["orders"]}), 6)
+        for g, count, reserve, first in [("A", 20224, 1974272, 1028), ("B", 20224, 2297856, 1028),
+                                         ("C", 10112, 2297856, 1032)]:
+            s = dict(GradientSteps=1, **cfg["defaults"], **cfg["profiles"][g])
+            actual = schedule(s, 81920)
+            self.assertEqual(actual["copies"], list(range(2024, 81025, 1000)))
+            self.assertEqual(actual["first"], first)
+            self.assertEqual(actual["updates"], count)
+            record = dict(totalUpdates=count, replayDrawsPerStep=32, extraReplayDraws=reserve)
+            verify_draws(cfg, s, record)
+            with self.assertRaises(ValueError):
+                verify_draws(cfg, s, dict(record, extraReplayDraws=reserve-1))
+            with self.assertRaises(ValueError):
+                verify_draws(cfg, dict(s, TargetUpdateInterval=300), record)
+
     def test_retention_uses_percentage_points_and_nonempty_pairs(self):
         a = dict(count=144, totals=[100] * 6, allGoals=800, goals=600, late=80, active=3000)
         b = dict(count=144, totals=[90] * 6, allGoals=720, goals=540, late=73, active=2712)

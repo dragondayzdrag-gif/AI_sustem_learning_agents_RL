@@ -68,6 +68,19 @@ def design(number):
                     modes=["normalized:1.8", "adaptive:1.15", "uniform"],
                     adaptive={"hotTemperature": 1.8, "patience": 500},
                     pair=["wide/normalized:1.8", "balanced/normalized:1.8"])
+    if number == 18:
+        seeds = list(range(641, 647))
+        return dict(groups=["A", "B", "C"], steps=81920, trainingSeeds=seeds,
+                    orders=[list(order) for order in ("ABC", "ACB", "BAC", "BCA", "CAB", "CBA")],
+                    samplingSeeds={str(seed): seed + 180000 for seed in seeds}, replayDrawsPerStep=32,
+                    defaults=dict(EpsilonDecaySteps=65536, WarmupSteps=1028),
+                    profiles={g: dict(BatchSize=batch, TrainEvery=period, TargetUpdateInterval=target)
+                              for g, batch, period, target in (("A", 32, 4, 250), ("B", 16, 4, 250), ("C", 32, 8, 125))},
+                    starts=[818201, 818223, 818247], policySeed=220018,
+                    maps=[[i // 4, 18122000 + d] for i, d in enumerate((2, 3, 4, 6, 25, 26, 27, 29, 51, 53, 56, 59))],
+                    modes=["normalized:1.8", "adaptive:1.15", "uniform"],
+                    adaptive={"hotTemperature": 1.8, "patience": 500},
+                    pair=["A/normalized:1.8", "B/normalized:1.8"])
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -160,11 +173,16 @@ def train(number, dotnet, dll):
             target = folder / "training" / model
             sampling = cfg.get("samplingSeeds", {}).get(str(seed))
             extra = ["--sampling-seed", str(sampling)] if sampling is not None else []
+            if "replayDrawsPerStep" in cfg:
+                extra += ["--replay-draws-per-step", str(cfg["replayDrawsPerStep"])]
             if not target.exists():
                 subprocess.run([dotnet, str(dll), "train", "--settings", str(profile), "--steps", str(cfg["steps"]),
                                 "--out", str(target), *extra], check=True, timeout=3600)
             s = read_json(target / "summary.json")
             check(s.get("samplingSeed") == sampling, "Неверное зерно выборки учебных примеров")
+            if "replayDrawsPerStep" in cfg:
+                from paired_training import verify_draws
+                verify_draws(cfg, read_json(profile), s)
             if number == 17:
                 first, second = cfg["profiles"][group]["HiddenLayers"]
                 expected = 39 * first + (first + 6) * second + 5

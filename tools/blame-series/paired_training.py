@@ -2,6 +2,26 @@
 import statistics
 
 
+def schedule(settings, steps):
+    period = settings["TrainEvery"]
+    target = settings["TargetUpdateInterval"]
+    first = ((settings["WarmupSteps"] + period - 1) // period) * period
+    updates = ((steps - first) // period + 1) * settings["GradientSteps"]
+    copies = [first + ((u - 1) // settings["GradientSteps"]) * period for u in range(target, updates + 1, target)]
+    return dict(first=first, updates=updates, examples=updates * settings["BatchSize"], copies=copies)
+
+
+def verify_draws(cfg, settings, summary):
+    """Расписание для прогретого n-шагового буфера с достаточным числом переходов."""
+    plan = schedule(settings, cfg["steps"])
+    draws = cfg["replayDrawsPerStep"]
+    if (summary["totalUpdates"] != plan["updates"] or summary["replayDrawsPerStep"] != draws
+            or summary["extraReplayDraws"] != cfg["steps"] * draws - plan["examples"]):
+        raise ValueError("Расход генератора или число обновлений расходятся с планом")
+    if cfg["round"] == 18 and plan["copies"] != list(range(2024, 81025, 1000)):
+        raise ValueError("Не совпали моменты копирования целевой сети")
+
+
 def group_stats(rows, cfg):
     seeds = cfg["trainingSeeds"]
     hard = [r for r in rows if r["family"] != 0]

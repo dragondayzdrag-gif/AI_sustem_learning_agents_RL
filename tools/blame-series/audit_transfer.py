@@ -111,6 +111,17 @@ def audit(number):
         check(len(train) == len(reg["weights"]) and len({r["model"] for r in train}) == len(train),
               "Повторы или пропуски обучения")
         for r in train:
+            group, suffix = r["model"].rsplit("-seed", 1)
+            if "samplingSeeds" in reg:
+                check(r["samplingSeed"] == reg["samplingSeeds"][suffix], "Неверное зерно выборки")
+            if reg["round"] == 17:
+                u, v = reg["profiles"][group]["HiddenLayers"]
+                check(r["parameterCount"] == 39 * u + (u + 6) * v + 5, "Неверное число параметров сети")
+            if "replayDrawsPerStep" in reg:
+                from paired_training import verify_draws
+                settings = dict(GradientSteps=1, **reg["defaults"])
+                settings.update(reg["profiles"][group])
+                verify_draws(reg, settings, r)
             check(r["model"].endswith("-seed" + str(r["seed"])) and r["seed"] in reg["trainingSeeds"]
                   and math.isfinite(r["trainMs"]) and r["trainMs"] > 0 and r["parameterCount"] > 0
                   and r["totalUpdates"] > 0 and r["completedEpisodeCaptures"] >= 0
