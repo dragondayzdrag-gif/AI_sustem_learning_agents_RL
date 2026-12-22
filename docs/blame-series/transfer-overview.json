@@ -611,5 +611,62 @@
     "hardDifference": -51.69444444444446,
     "hardLateChange": -8,
     "hardActiveChange": -0.08142361111111118
+  },
+  {
+    "number": 23,
+    "criterionMet": false,
+    "primaryDomain": "family>0",
+    "runs": 1764,
+    "steps": 35280000,
+    "newNetworks": 24,
+    "trainingSteps": 1966080,
+    "timeRatio": 1.0287133878232813,
+    "reference": {
+      "arm": "A/normalized:1.8",
+      "total": 216,
+      "mean": 178.28703703703704,
+      "hard": 144,
+      "hardMean": 126.46527777777777,
+      "hardMedian": 88.0,
+      "hardLate": 86,
+      "hardEmpty": 53,
+      "hardActive": 0.4232638888888889,
+      "trainMs": [
+        22182.6586,
+        23404.6533,
+        22079.028,
+        22222.2965,
+        22159.1135,
+        22559.8184
+      ]
+    },
+    "candidate": {
+      "arm": "D/normalized:1.8",
+      "total": 216,
+      "mean": 145.71296296296296,
+      "hard": 144,
+      "hardMean": 104.65972222222223,
+      "hardMedian": 73.5,
+      "hardLate": 76,
+      "hardEmpty": 66,
+      "hardActive": 0.39375,
+      "trainMs": [
+        22756.4361,
+        22722.4614,
+        23077.4988,
+        21899.0846,
+        23459.3414,
+        23271.8229
+      ]
+    },
+    "improvedSeeds": 2,
+    "difference": -21.805555555555554,
+    "interval95": [
+      -54.37500000000001,
+      5.750000000000007
+    ],
+    "hardDifference": -21.805555555555543,
+    "hardLateChange": -10,
+    "hardActiveChange": -0.029513888888888895
   }
 ]
