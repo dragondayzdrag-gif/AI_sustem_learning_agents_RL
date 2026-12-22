@@ -95,6 +95,10 @@ def audit(number):
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
               "Настройки отличаются от исходного дизайна")
         train = read_json(folder / "Обучение.json")
+        if "probe" in reg:
+            from short_probe import check_receipt, validate_screen
+            validate_screen(reg, folder, local=False)
+            check_receipt(reg)
         if "sourceGroups" in reg:
             from frozen_transfer import validate_sources
             check(train == validate_sources(reg, local=False), "Нарушена связь с исходными весами")

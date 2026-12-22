@@ -131,6 +131,17 @@ def design(number):
                    policySeed=220023, pair=["A/normalized:1.8", "D/normalized:1.8"],
                    contrasts=["AD", "AB", "CD", "AC", "BD"], interaction=["B-A", "D-C"])
         return cfg
+    if number in (25, 26):
+        cfg = design(19)
+        seeds = list(range(941, 947))
+        cfg["defaults"]["TargetCount"] = 3 if number == 25 else 1
+        del cfg["adaptive"]
+        screening = [[1 + i // 4, 25122500 + d] for i, d in enumerate((26, 29, 30, 31, 50, 51, 52, 53))]
+        cfg.update(trainingSeeds=seeds, samplingSeeds={str(s): 250000 + s for s in seeds},
+                   modes=["normalized:1.8", "uniform"], starts=[825201, 825223, 825247],
+                   maps=[[i // 4, 25122000 + d] for i, d in enumerate((1, 2, 4, 5, 26, 28, 29, 32, 51, 54, 55, 58))],
+                   policySeed=220025, probe=dict(maps=screening, starts=[925201, 925223, 925247], policySeed=320025))
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -171,6 +182,11 @@ def prepare(number, dll):
         check(selection_data["selected"] == cfg["maps"] and selection_data["starts"] == cfg["starts"],
               "Не подтверждён исходный набор карт и стартов")
         cfg["mapSelection"] = digest(selection)
+    if "probe" in cfg:
+        from short_probe import check_design
+        screening = folder / "screen-selection.json"
+        check_design(cfg, read_json(screening))
+        cfg["probeGeometry"] = digest(screening)
     source = SERIES / "round-011/profiles/n3-seed141.json"
     hashes = {}
     base = read_json(source)
@@ -281,9 +297,12 @@ def train(number, dotnet, dll):
         for name, profile, metrics, payload in db.execute("SELECT * FROM models"):
             check(json.loads(metrics) == stats[name] and json.loads(profile) == read_json(folder / "profiles" / (name + ".json"))
                   and payload == (folder / "weights" / (name + ".gz")).read_bytes(), "Повреждение снимка в БД")
-    save(folder / "registration/registration.json", dict(cfg, weights=weights,
-         designSha256=digest(folder / "registration/design.json"), trainMs={k: v["trainMs"] for k, v in stats.items()},
-         trainingDatabase=digest(db_path)))
+    final = dict(cfg, weights=weights, designSha256=digest(folder / "registration/design.json"),
+                 trainMs={k: v["trainMs"] for k, v in stats.items()}, trainingDatabase=digest(db_path))
+    if "probe" in cfg:
+        from short_probe import run_screen
+        final = run_screen(final, folder, dotnet, dll)
+    save(folder / "registration/registration.json", final)
 
 
 if __name__ == "__main__":

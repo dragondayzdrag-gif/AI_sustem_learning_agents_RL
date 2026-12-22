@@ -138,6 +138,10 @@ def audit_archive(number, series=SERIES):
     if number >= 18:
         verify_memory(series, memo, history[:number-1], number)
     check_training(series, folder, cfg)
+    if "probe" in cfg:
+        from short_probe import check_receipt, validate_screen
+        validate_screen(cfg, folder, local=True)
+        check_receipt(cfg)
     out = folder / "results"
     hashes = read_json(folder / "verification.json")
     check(all(digest(out / k) == hashes[k] for k in ("cases.csv", "conclusion.json", "runs.sqlite3")),

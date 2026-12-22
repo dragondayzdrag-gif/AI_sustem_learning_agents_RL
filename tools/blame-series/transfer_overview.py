@@ -20,6 +20,8 @@ NAMES = {
     22: "Перенос с одной цели на три",
     23: "Представление положения цели",
     24: "Входы при одной цели",
+    25: "Повтор при трёх целях и отбор",
+    26: "Повтор при одной цели и отбор",
 }
 
 
@@ -49,7 +51,12 @@ def study(n):
     ratio = None if frozen or "sourceGroups" in reg else statistics.median(
         b / a for a, b in zip(left["trainMs"], right["trainMs"], strict=True))
     count = 0 if n == 12 or "sourceRound" in reg or "sourceGroups" in reg else len(reg["weights"])
-    return dict(number=n, criterionMet=result["criterionMet"], primaryDomain=result.get("pairedDomain", "all"),
+    screen = {}
+    if "probe" in reg:
+        packets = read_json(folder / "Короткий отбор.json")["packets"]
+        probes = [r for pair in packets.values() for p in pair.values() for r in p["cases"]]
+        screen = dict(screenRuns=len(probes), screenSteps=sum(r["horizon"] for r in probes))
+    return dict(number=n, criterionMet=result["criterionMet"], primaryDomain=result.get("pairedDomain", "all"), **screen,
                 runs=len(rows), steps=len(rows) * reg["horizon"], newNetworks=count,
                 trainingSteps=count * reg.get("steps", 0), timeRatio=ratio, reference=left, candidate=right,
                 improvedSeeds=result["improvedSeeds"], difference=result["meanDifference"],
@@ -76,6 +83,11 @@ def markdown(studies):
              "## Основная проверка каждого раунда", "",
              "| Опыт | Карты | Разница целей за заезд | Интервал по 6 парам | Рост счёта | Время кандидата к контролю | Критерий |",
              "| --- | --- | ---: | ---: | ---: | ---: | --- |"]
+    if any("screenRuns" in s for s in studies):
+        extra = sum(s.get("screenRuns", 0) for s in studies)
+        ticks = sum(s.get("screenSteps", 0) for s in studies)
+        lines[4:4] = [f"Отдельно на отбор готовых сетей пришлось {fmt(extra, 0)} коротких заездов "
+                      f"и {fmt(ticks, 0)} ходов. В общий счёт итоговых испытаний выше они не входят.", ""]
     for s in studies:
         n = s["number"]
         lo, hi = s["interval95"]

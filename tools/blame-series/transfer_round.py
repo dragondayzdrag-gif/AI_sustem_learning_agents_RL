@@ -57,12 +57,13 @@ def evaluation_targets(cfg):
     return count
 
 
-def validate_case(row, horizon, targets=3):
+def validate_case(row, horizon, targets=3, *, short=False):
     blocks = row["windows"]
     fields = ("horizon", "captures", "first128", "after128", "tailWindow", "tailCaptures",
               "stationarySteps", "maxStationaryRun", "stationaryTail")
     check(all(type(row[k]) is int for k in fields), "Счётчики должны быть целыми")
-    check(horizon == row["horizon"] == 20000 and len(blocks) == 40, "Неполный заезд")
+    check((horizon in (500, 2000) if short else horizon == 20000)
+          and horizon == row["horizon"] == len(blocks) * 500, "Неполный заезд")
     total = stopped = max_local = max_possible = suffix = 0
     for i, block in enumerate(blocks):
         check(all(type(block[k]) is int for k in ("fromStep", "toStep", "captures", "score",
@@ -83,8 +84,8 @@ def validate_case(row, horizon, targets=3):
         check(block["score"] == total, "Неверная накопительная сумма")
     check(total == row["captures"] == row["first128"] + row["after128"]
           and 0 <= row["first128"] <= min(128 * targets, blocks[0]["captures"]), "Неверная разбивка захватов")
-    check(row["tailWindow"] == 5000 and row["tailCaptures"] == sum(x["captures"] for x in blocks[-10:]),
-          "Неверная последняя четверть")
+    check(row["tailWindow"] == min(5000, horizon) and row["tailCaptures"] == sum(x["captures"] for x in blocks[-10:]),
+          "Неверное последнее окно")
     check(0 <= row["stationaryTail"] <= row["maxStationaryRun"] <= row["stationarySteps"] == stopped,
           "Неверная длительность остановки")
     check(max_local <= row["maxStationaryRun"] <= max_possible and row["stationaryTail"] <= suffix,
@@ -186,7 +187,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in (12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24), "Для этого раунда не задан критерий")
+    check(number in range(12, 27), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -224,6 +225,14 @@ def summarize(rows, cfg):
     if number in (23, 24):
         from input_signal import contrasts
         result.update(contrasts(arms, cfg))
+    if number in (25, 26):
+        from short_probe import selection_outcomes
+        from paired_training import architecture_batch
+        result.update(architecture_batch(arms, cfg))
+        result["screen"] = selection_outcomes(arms, result["primary"], cfg)
+        if number == 26:
+            from repeat_cost import previous_comparison
+            result["joint"] = previous_comparison(cfg, result)
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
@@ -304,6 +313,10 @@ def run(dotnet, dll, number, workers):
     reg = folder / "registration"
     cfg = read_json(reg / "registration.json")
     check(number == cfg["round"] and cfg["format"] == "transfer-v1", "Неверная регистрация")
+    if "probe" in cfg:
+        from short_probe import check_receipt, validate_screen
+        validate_screen(cfg, folder, local=True)
+        check_receipt(cfg)
     trained = folder
     if "sourceRound" in cfg:
         source = cfg["sourceRound"]
