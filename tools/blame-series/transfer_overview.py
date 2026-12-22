@@ -1,0 +1,129 @@
+"""Сводка решений и качеств сети по каждой паре в открытом архиве «Эры Блейма»."""
+import argparse
+import statistics
+import json
+
+from audit_transfer import audit, read_cases
+from transfer_round import check, DOCS, read_json
+
+NAMES = {
+    12: "Выбор действий",
+    13: "Ширина второго слоя",
+    14: "Смена учебных карт",
+    15: "Температура после паузы",
+    16: "Выборка из памяти",
+    17: "Форма скрытых слоёв",
+    18: "Размер и частота пакетов",
+}
+
+
+def metrics(rows, arm, cfg):
+    chosen = [r for r in rows if r["arm"] == arm]
+    hard = [r for r in chosen if r["family"] != 0]
+    group = arm.split("/")[0]
+    times = cfg.get("trainMs", {})
+    steps = [times[f"{group}-seed{s}"] for s in cfg["trainingSeeds"]] if times else []
+    return dict(arm=arm, total=len(chosen), mean=statistics.mean(r["captures"] for r in chosen),
+                hard=len(hard), hardMean=statistics.mean(r["captures"] for r in hard),
+                hardMedian=statistics.median(r["captures"] for r in hard),
+                hardLate=sum(r["tailCaptures"] >= 2 for r in hard),
+                hardEmpty=sum(r["tailCaptures"] == 0 for r in hard),
+                hardActive=sum(sum(x > 0 for x in r["bins"]) for r in hard) / (40 * len(hard)),
+                trainMs=steps)
+
+
+def study(n):
+    folder = DOCS / f"review-{n:03}"
+    reg = read_json(folder / "registration.json")
+    result = read_json(folder / "Итог.json")
+    rows = read_cases(folder / "Заезды.csv", reg)
+    left, right = [metrics(rows, k, reg) for k in result["pair"]]
+    check(left["hard"] == right["hard"] and left["total"] == right["total"], "Непарные условия")
+    frozen = left["arm"].split("/")[0] == right["arm"].split("/")[0]
+    ratio = None if frozen else statistics.median(b / a for a, b in zip(left["trainMs"], right["trainMs"], strict=True))
+    count = len(reg["weights"]) if not reg.get("sourceRound") and n != 12 else 0
+    return dict(number=n, criterionMet=result["criterionMet"], primaryDomain=result.get("pairedDomain", "all"),
+                runs=len(rows), steps=len(rows) * reg["horizon"], newNetworks=count,
+                trainingSteps=count * reg.get("steps", 0), timeRatio=ratio, reference=left, candidate=right,
+                improvedSeeds=result["improvedSeeds"], difference=result["meanDifference"],
+                interval95=result["interval95"], hardDifference=right["hardMean"] - left["hardMean"],
+                hardLateChange=right["hardLate"] - left["hardLate"],
+                hardActiveChange=right["hardActive"] - left["hardActive"])
+
+
+def fmt(v, n=2):
+    return f"{v:,.{n}f}".replace(",", " ").replace(".", ",")
+
+
+def markdown(studies):
+    checked = sum(s["runs"] for s in studies)
+    steps = sum(s["steps"] for s in studies)
+    networks = sum(s["newNetworks"] for s in studies)
+    learned = sum(s["trainingSteps"] for s in studies)
+    lines = ["# Эра Блейма. Сравнение на новых картах", "",
+             f"Раунды 012–{studies[-1]['number']:03} охватывают **{fmt(checked, 0)} заездов** и "
+             f"{fmt(steps, 0)} шагов проверки. В них обучены с нуля {networks} сетей за "
+             f"{fmt(learned, 0)} переходов. Повторное применение замороженных весов в число обучений не входит.", "",
+             "В каждой строке сначала показан контроль, затем кандидат. Читайте их как парное сравнение. "
+             "Между раундами менялись карты, старты и условия отбора. Ранжировать методы по абсолютному счёту из разных строк нельзя.", "",
+             "## Основная проверка каждого раунда", "",
+             "| Опыт | Карты | Разница целей за заезд | Интервал по 6 парам | Рост счёта | Время кандидата к контролю | Критерий |",
+             "| --- | --- | ---: | ---: | ---: | ---: | --- |"]
+    for s in studies:
+        n = s["number"]
+        lo, hi = s["interval95"]
+        time = "Те же веса" if s["timeRatio"] is None else fmt(s["timeRatio"] * 100, 1) + " %"
+        title = NAMES.get(n, f"Опыт {n:03}")
+        lines.append(f"| [{n:03} · {title}](round-{n:03}.md) | "
+                     f"{'Все' if s['primaryDomain']=='all' else 'Сложные'} | {fmt(s['difference'])} | "
+                     f"{fmt(lo)} … {fmt(hi)} | {s['improvedSeeds']}/6 | {time} | "
+                     f"{'Выполнен' if s['criterionMet'] else 'Не выполнен'} |")
+    lines += ["", "Критерий включает все условия, записанные до запуска. Время — медиана шести парных отношений. "
+              "В 013 для решения использовано отношение медиан по исходному протоколу. "
+              "Интервалы описывают разброс от инициализаций при фиксированных картах и стартах.", "",
+              "## Что происходило на картах с перегородками и частыми препятствиями", "",
+              "| Раунд | Среднее число целей | Поздний сбор | Пустая последняя четверть | Окна с целью | Заездов на вариант |",
+              "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for s in studies:
+        a, b = s["reference"], s["candidate"]
+        lines.append(f"| {s['number']:03} | {fmt(a['hardMean'])} → {fmt(b['hardMean'])} | "
+                     f"{a['hardLate']} → {b['hardLate']} | {a['hardEmpty']} → {b['hardEmpty']} | "
+                     f"{fmt(100*a['hardActive'], 1)} → {fmt(100*b['hardActive'], 1)} % | {a['hard']} |")
+    lines += ["", "Заезд длится 20 000 шагов. Для позднего сбора нужны хотя бы две цели в последние 5 000 шагов. "
+              "Пустая последняя четверть означает ноль целей за те же 5 000 шагов. Доля окон с захватом считается "
+              "по сорока неперекрывающимся отрезкам длиной 500. Эти признаки помогают отличить высокий счёт в начале "
+              "от регулярного сбора до конца.", "", "## Какие варианты сравнивались", "",
+              "| Раунд | Контроль | Кандидат | Заранее заданные условия |", "| --- | --- | --- | --- |"]
+    for s in studies:
+        n = s["number"]
+        lines.append(f"| {n:03} | " + "`" + s["reference"]["arm"] + "`" + " | " +
+                     "`" + s["candidate"]["arm"] + "`" + f" | [Протокол](round-{n:03}-preregistration.md) |")
+    lines += ["", "[Сводка в JSON](transfer-overview.json) · [Итоги с первоисточниками](literature.md) · "
+              "[Команды воспроизведения](../../tools/blame-series/transfer/README.md)", ""]
+    return "\n".join(lines)
+
+
+def generate(through, write=False):
+    check(through >= 12, "Сводка начинается с раунда 012")
+    studies = []
+    for n in range(12, through + 1):
+        audit(n)
+        studies.append(study(n))
+    files = {"transfer-overview.md": markdown(studies),
+             "transfer-overview.json": json.dumps(studies, ensure_ascii=False, indent=2, allow_nan=False) + "\n"}
+    for name, value in files.items():
+        path = DOCS / name
+        if write:
+            path.write_text(value, encoding="utf-8", newline="\n")
+        check(path.read_text(encoding="utf-8") == value, f"Сводка {name} устарела")
+    print("Сверены решения, число сетей, шагов обучения и заездов", len(studies))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("through", type=int, nargs="?")
+    parser.add_argument("--write", action="store_true")
+    args = parser.parse_args()
+    last = max(r["number"] for r in read_json(DOCS / "research-evidence.json")["rounds"])
+    check(args.through is None or args.through == last, "Сводка должна доходить до последнего проверенного раунда")
+    generate(last, args.write)
