@@ -82,6 +82,19 @@ def design(number):
                     modes=["normalized:1.8", "adaptive:1.15", "uniform"],
                     adaptive={"hotTemperature": 1.8, "patience": 500},
                     pair=["A/normalized:1.8", "B/normalized:1.8"])
+    if number == 19:
+        seeds = list(range(741, 747))
+        return dict(groups=list("ABCD"), steps=81920, trainingSeeds=seeds,
+                    orders=[list(order) for order in ("ABCD", "DCBA", "BDAC", "CADB", "ACBD", "DBCA")],
+                    samplingSeeds={str(seed): seed + 190000 for seed in seeds}, replayDrawsPerStep=32,
+                    defaults=dict(EpsilonDecaySteps=65536, WarmupSteps=1028, TrainEvery=4, TargetUpdateInterval=250),
+                    profiles={g: dict(HiddenLayers=[40 if g in "BD" else 64, 64], BatchSize=32 if g in "AB" else 16)
+                              for g in "ABCD"},
+                    starts=[819201, 819223, 819247], policySeed=220019,
+                    maps=[[i // 4, 19122000 + d] for i, d in enumerate((1, 2, 4, 5, 25, 26, 27, 28, 54, 57, 60, 61))],
+                    modes=["normalized:1.8", "adaptive:1.15", "uniform"],
+                    adaptive={"hotTemperature": 1.8, "patience": 500},
+                    pair=["A/normalized:1.8", "B/normalized:1.8"])
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -184,7 +197,7 @@ def train(number, dotnet, dll):
             if "replayDrawsPerStep" in cfg:
                 from paired_training import verify_draws
                 verify_draws(cfg, read_json(profile), s)
-            if number == 17:
+            if "HiddenLayers" in cfg["profiles"][group]:
                 first, second = cfg["profiles"][group]["HiddenLayers"]
                 expected = 39 * first + (first + 6) * second + 5
                 check(s["parameterCount"] == expected, "Архитектура не совпадает с зарегистрированной")

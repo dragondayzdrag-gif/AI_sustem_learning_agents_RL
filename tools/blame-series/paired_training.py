@@ -18,7 +18,7 @@ def verify_draws(cfg, settings, summary):
     if (summary["totalUpdates"] != plan["updates"] or summary["replayDrawsPerStep"] != draws
             or summary["extraReplayDraws"] != cfg["steps"] * draws - plan["examples"]):
         raise ValueError("Расход генератора или число обновлений расходятся с планом")
-    if cfg["round"] == 18 and plan["copies"] != list(range(2024, 81025, 1000)):
+    if cfg["round"] in (18, 19) and plan["copies"] != list(range(2024, 81025, 1000)):
         raise ValueError("Не совпали моменты копирования целевой сети")
 
 
@@ -71,13 +71,25 @@ def cheaper_models(arms, cfg, max_ratio):
         def average(arm, family):
             return statistics.mean(r["captures"] for r in arms[arm] if r["family"] == family)
         better = all(average(g + mode, f) > average("uniform", f) for f in (0, 1, 2))
+        limit = max_ratio[g] if isinstance(max_ratio, dict) else max_ratio
         decisions[g] = dict(**speed, **quality, beatsUniformOnAllFamilies=better,
-                            criterionMet=quality["retained"] and speed["medianTimeRatio"] <= max_ratio and better,
+                            criterionMet=quality["retained"] and speed["medianTimeRatio"] <= limit and better,
                             excludingMap=omit_each_map(arms[control + mode], arms[g + mode]))
     return dict(pairedDomain="family>0", primary=stats, comparisons=decisions,
                 criterionMet=decisions[primary]["criterionMet"],
                 hardGoals=[stats[g]["goals"] for g in (control, primary)],
                 hardLate=[stats[g]["late"] for g in (control, primary)])
+
+
+def architecture_batch(arms, cfg):
+    """Два уровня ширины и два размера пакета, основной контраст B против A."""
+    result = cheaper_models(arms, cfg, {"B": .80, "C": .75, "D": .50})
+    a, b, c, d = (result["primary"][g]["means"] for g in "ABCD")
+    interaction = [(w - z) - (y - x) for x, y, z, w in zip(a, b, c, d, strict=True)]
+    small = dict(cfg, groups=["C", "D"], pair=["C/normalized:1.8", "D/normalized:1.8"])
+    result.update(interactionBySeed=interaction, interaction=statistics.mean(interaction),
+                  smallBatchArchitecture=cheaper_models(arms, small, .80)["comparisons"]["D"])
+    return result
 
 
 def omit_each_map(left, right):

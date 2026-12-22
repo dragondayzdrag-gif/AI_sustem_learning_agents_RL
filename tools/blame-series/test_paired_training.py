@@ -6,6 +6,34 @@ from train_transfer import design
 
 
 class PairedTrainingTest(unittest.TestCase):
+    def test_replication_uses_distinct_cost_ceilings_and_matching_controls(self):
+        from itertools import combinations
+        from paired_training import architecture_batch, schedule
+        cfg = design(19)
+        for g, label in zip("ABCD", ((64, 32), (40, 32), (64, 16), (40, 16)), strict=True):
+            settings = dict(GradientSteps=1, **cfg["defaults"], **cfg["profiles"][g])
+            self.assertEqual((settings["HiddenLayers"][0], settings["BatchSize"]), label)
+            self.assertEqual(schedule(settings, cfg["steps"])["copies"], list(range(2024, 81025, 1000)))
+        for a, b in combinations("ABCD", 2):
+            self.assertEqual(sum(order.index(a) < order.index(b) for order in cfg["orders"]), 3)
+        times = dict(A=100, B=80, C=75, D=50)
+        cfg["trainMs"] = {f"{g}-seed{s}": t for g, t in times.items() for s in cfg["trainingSeeds"]}
+        scores = dict(A=100, B=90, C=120, D=100)
+        arms = {g + "/normalized:1.8": [dict(trainSeed=seed, family=f, mapSeed=m, captures=score,
+                                           tailCaptures=3, bins=[1] * 40)
+                                      for f, m in cfg["maps"] for seed in cfg["trainingSeeds"]]
+                for g, score in scores.items()}
+        arms["uniform"] = [dict(family=f, captures=5) for f in range(3)]
+        result = architecture_batch(arms, cfg)
+        self.assertEqual(result["interactionBySeed"], [-10] * 6)
+        self.assertTrue(all(c["criterionMet"] for c in result["comparisons"].values()))
+        self.assertFalse(result["smallBatchArchitecture"]["criterionMet"])
+        for s in cfg["trainingSeeds"]:
+            cfg["trainMs"][f"D-seed{s}"] = 51
+        result = architecture_batch(arms, cfg)
+        self.assertFalse(result["comparisons"]["D"]["criterionMet"])
+        self.assertTrue(result["criterionMet"])
+
     def test_batch_plans_align_replay_and_target_updates(self):
         from paired_training import schedule, verify_draws
         cfg = dict(design(18), round=18)

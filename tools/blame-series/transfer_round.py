@@ -171,7 +171,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in (12, 13, 14, 15, 16, 17, 18), "Для этого раунда не задан критерий")
+    check(number in (12, 13, 14, 15, 16, 17, 18, 19), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -200,6 +200,9 @@ def summarize(rows, cfg):
             paired = [s - r for s, r in zip(short, rare, strict=True)]
             result.update(equalSampleDifferences=paired, equalSampleMean=statistics.mean(paired),
                           equalSampleWins=sum(d > 0 for d in paired))
+    if number == 19:
+        from paired_training import architecture_batch
+        result.update(architecture_batch(arms, cfg))
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
