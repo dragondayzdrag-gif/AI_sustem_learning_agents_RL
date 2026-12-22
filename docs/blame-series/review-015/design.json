@@ -1,0 +1,107 @@
+{
+  "groups": [
+    "wide"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    241,
+    242,
+    243,
+    244,
+    245,
+    246
+  ],
+  "sourceRound": 13,
+  "starts": [
+    815201,
+    815223,
+    815247
+  ],
+  "maps": [
+    [
+      0,
+      15122002
+    ],
+    [
+      0,
+      15122003
+    ],
+    [
+      0,
+      15122004
+    ],
+    [
+      0,
+      15122005
+    ],
+    [
+      1,
+      15122028
+    ],
+    [
+      1,
+      15122030
+    ],
+    [
+      1,
+      15122031
+    ],
+    [
+      1,
+      15122032
+    ],
+    [
+      2,
+      15122050
+    ],
+    [
+      2,
+      15122051
+    ],
+    [
+      2,
+      15122052
+    ],
+    [
+      2,
+      15122054
+    ]
+  ],
+  "policySeed": 220015,
+  "modes": [
+    "normalized:1.15",
+    "normalized:1.8",
+    "adaptive:1.15",
+    "uniform"
+  ],
+  "adaptive": {
+    "hotTemperature": 1.8,
+    "patience": 500
+  },
+  "pair": [
+    "wide/normalized:1.15",
+    "wide/adaptive:1.15"
+  ],
+  "mapSelection": "28e70877e501ae5e555fb801790a64e24aa3c5a406268ee3548cf82955cc672b",
+  "sourceRegistration": "4b61fa4dd946d615e7284d4a5a9e51e9b985ea54918a9de95bd1c6920cc806ec",
+  "format": "transfer-v1",
+  "round": 15,
+  "registeredUtc": "2026-12-21T23:58:43.591231+00:00",
+  "files": {
+    "next-context.md": "e6d902e35e6284b7404ced107a266fb0feddf30feb7929d255d2a2253f768ff7",
+    "protocol.md": "f723d24fd55b01e683cad4aab9f219ad2df2c82696204b10eeff8c0f4ddbd562",
+    "request.md": "085e0389705fe3d812dbaa6ae4ebede44f3e0185e1b8a6c4a0e5a1efdc432163"
+  },
+  "forecasts": 14,
+  "horizon": 20000,
+  "profileHashes": {
+    "wide-seed241": "169f548ef213d010597bf803d9d188b6482ce68b8ba4956be6f66c64043d0814",
+    "wide-seed242": "82054825f7cc51c997af4687855676ece9fc2d79f7871f799bf463001208ed3a",
+    "wide-seed243": "bc5db4f46847a5b988ed63025f87ee7c76c41d21a30a4a68d436ecf15d94fa9c",
+    "wide-seed244": "c7bad20c77642393764e1e5579ebbc9d5c3383b54d24ec751d42b5dca9d6d1a6",
+    "wide-seed245": "13976451c8e2c0bbfc1ac15c1c48b195619131118dcdfa6712aec65ba5330884",
+    "wide-seed246": "ce5a259ab91f102e66cc23b0c9b1132f23c28decbdb174cd2fc1d98ef2e7106e"
+  },
+  "dll": "329d02ec24c6850339513c9835cebbb07039bf1d8500e73253101dffac139b8f",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249"
+}

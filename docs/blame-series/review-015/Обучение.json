@@ -1,0 +1,74 @@
+[
+  {
+    "model": "wide-seed241",
+    "seed": 241,
+    "steps": 81920,
+    "totalUpdates": 20225,
+    "totalEpisodes": 80,
+    "parameterCount": 6981,
+    "trainMs": 23886.5264,
+    "completedEpisodeCaptures": 1992,
+    "weightsSha256": "efdd25a0ccb7d7fdee8bb5417cb7fdfa896df48fe50446b7e8645881655193c6",
+    "checkpointSha256": "2cdd44ee632f8b7cdc7859a857dbb6f193c45b868add4bf0e6e5e54b0c927e72"
+  },
+  {
+    "model": "wide-seed242",
+    "seed": 242,
+    "steps": 81920,
+    "totalUpdates": 20225,
+    "totalEpisodes": 80,
+    "parameterCount": 6981,
+    "trainMs": 26545.1117,
+    "completedEpisodeCaptures": 2099,
+    "weightsSha256": "eb94d93003adb36f7c07bbb2dd182f2cbea69a5c3fae4eef4ef720f1018dfad0",
+    "checkpointSha256": "d9245959822193e4420564d97d90922b22178b3c4ed9e573761921716e198f3f"
+  },
+  {
+    "model": "wide-seed243",
+    "seed": 243,
+    "steps": 81920,
+    "totalUpdates": 20225,
+    "totalEpisodes": 80,
+    "parameterCount": 6981,
+    "trainMs": 26267.3597,
+    "completedEpisodeCaptures": 1990,
+    "weightsSha256": "3176f3418fa104699e930eadb9ce1596625fe2f48ba1740cd81eb3c09a30fcc7",
+    "checkpointSha256": "9ef33ed62253b38654d26cf29347e0a9b392ed99522db734ba91d0eea3efcea8"
+  },
+  {
+    "model": "wide-seed244",
+    "seed": 244,
+    "steps": 81920,
+    "totalUpdates": 20225,
+    "totalEpisodes": 80,
+    "parameterCount": 6981,
+    "trainMs": 23398.1583,
+    "completedEpisodeCaptures": 2191,
+    "weightsSha256": "f27053ee3b89f9325917c77d1b8cb3c372d729916868683f901dd1d38d0c95f3",
+    "checkpointSha256": "2b2b77c2659a1b96e8c7acae85b7b5547ff1c42584a380e7bc7a57b03164d51b"
+  },
+  {
+    "model": "wide-seed245",
+    "seed": 245,
+    "steps": 81920,
+    "totalUpdates": 20225,
+    "totalEpisodes": 80,
+    "parameterCount": 6981,
+    "trainMs": 23129.1638,
+    "completedEpisodeCaptures": 2129,
+    "weightsSha256": "3aec10c4619edc44a599f870af26e5bdf8375c824726fa87b8ab55da4d4a60bd",
+    "checkpointSha256": "503acb398f3a844673c0ec19826edc8465ac1227c317bff79ceab15b070f7644"
+  },
+  {
+    "model": "wide-seed246",
+    "seed": 246,
+    "steps": 81920,
+    "totalUpdates": 20225,
+    "totalEpisodes": 80,
+    "parameterCount": 6981,
+    "trainMs": 22732.987,
+    "completedEpisodeCaptures": 2108,
+    "weightsSha256": "be00ebac6e6fdeb92aff45c0cd89ed017bb7fb2be99133fe1b0217aa45c4c758",
+    "checkpointSha256": "7902b7ea22ece1a85b098d8e3c78e232d5f49a782aa99796f0a7196196a6d6e3"
+  }
+]

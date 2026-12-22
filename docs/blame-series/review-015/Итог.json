@@ -1,0 +1,113 @@
+{
+  "round": 15,
+  "metrics": {
+    "uniform": {
+      "shows": 36,
+      "goals": 1231,
+      "after128": 1200,
+      "last5000": 314,
+      "two_late": 36,
+      "active500": 675,
+      "stationary": 45475,
+      "median_longest_stop": 7.0,
+      "by_family": [
+        37.916666666666664,
+        35.666666666666664,
+        29
+      ]
+    },
+    "wide/adaptive:1.15": {
+      "shows": 216,
+      "goals": 57612,
+      "after128": 56839,
+      "last5000": 12523,
+      "two_late": 150,
+      "active500": 4952,
+      "stationary": 642501,
+      "median_longest_stop": 14.0,
+      "by_family": [
+        412.5416666666667,
+        294.0138888888889,
+        93.61111111111111
+      ]
+    },
+    "wide/normalized:1.15": {
+      "shows": 216,
+      "goals": 47127,
+      "after128": 46354,
+      "last5000": 9380,
+      "two_late": 118,
+      "active500": 3909,
+      "stationary": 804428,
+      "median_longest_stop": 14.0,
+      "by_family": [
+        358.6388888888889,
+        236.41666666666666,
+        59.486111111111114
+      ]
+    },
+    "wide/normalized:1.8": {
+      "shows": 216,
+      "goals": 50356,
+      "after128": 49721,
+      "last5000": 11280,
+      "two_late": 148,
+      "active500": 5404,
+      "stationary": 583038,
+      "median_longest_stop": 10.0,
+      "by_family": [
+        345.5138888888889,
+        252.15277777777777,
+        101.72222222222223
+      ]
+    }
+  },
+  "pair": [
+    "wide/normalized:1.15",
+    "wide/adaptive:1.15"
+  ],
+  "pairedDifferences": [
+    25.958333333333343,
+    48.29166666666666,
+    58.45833333333333,
+    70.04166666666667,
+    20.166666666666657,
+    52.25000000000003
+  ],
+  "meanDifference": 45.861111111111114,
+  "interval95": [
+    31.826388888888896,
+    59.59027777777778
+  ],
+  "improvedSeeds": 6,
+  "beatsUniformOnAllFamilies": true,
+  "criterionMet": true,
+  "pairedDomain": "family>0",
+  "lateImprovedSeeds": 6,
+  "hardGoals": [
+    21305,
+    27909,
+    25479
+  ],
+  "hardLate": [
+    62,
+    84,
+    80
+  ],
+  "hardActive": [
+    1987,
+    2693,
+    3005
+  ],
+  "hardOrder": [
+    "wide/normalized:1.15",
+    "wide/adaptive:1.15",
+    "wide/normalized:1.8"
+  ],
+  "hotTotals": {
+    "hotSteps": 1514350,
+    "hotSwitches": 677,
+    "hotCaptures": 586
+  },
+  "betterThanHot": true
+}
