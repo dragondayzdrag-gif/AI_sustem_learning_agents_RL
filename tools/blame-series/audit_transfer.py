@@ -95,7 +95,10 @@ def audit(number):
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
               "Настройки отличаются от исходного дизайна")
         train = read_json(folder / "Обучение.json")
-        if "probe" in reg:
+        if "stages" in reg:
+            from stage_selection import validate_selection
+            validate_selection(reg, folder, local=False)
+        elif "probe" in reg:
             from short_probe import check_receipt, validate_screen
             validate_screen(reg, folder, local=False)
             check_receipt(reg)

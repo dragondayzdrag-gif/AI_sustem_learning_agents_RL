@@ -187,10 +187,14 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in range(12, 27), "Для этого раунда не задан критерий")
+    check(number in range(12, 29), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
+    if number in (27, 28):
+        from stage_selection import selected_rows
+        for r in selected_rows(rows, cfg):
+            arms[r["arm"]].append(r)
     metrics = {arm: aggregate(group) for arm, group in sorted(arms.items())}
     base, candidate = cfg.get("pair", ["n3/epsilon:0.05", "n3/normalized:0.65"])
     a, b = metrics[base], metrics[candidate]
@@ -233,6 +237,9 @@ def summarize(rows, cfg):
         if number == 26:
             from repeat_cost import previous_comparison
             result["joint"] = previous_comparison(cfg, result)
+    if number in (27, 28):
+        from stage_selection import compare_schedules
+        result.update(compare_schedules(arms, cfg))
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
@@ -313,7 +320,10 @@ def run(dotnet, dll, number, workers):
     reg = folder / "registration"
     cfg = read_json(reg / "registration.json")
     check(number == cfg["round"] and cfg["format"] == "transfer-v1", "Неверная регистрация")
-    if "probe" in cfg:
+    if "stages" in cfg:
+        from stage_selection import validate_selection
+        validate_selection(cfg, folder, local=True)
+    elif "probe" in cfg:
         from short_probe import check_receipt, validate_screen
         validate_screen(cfg, folder, local=True)
         check_receipt(cfg)

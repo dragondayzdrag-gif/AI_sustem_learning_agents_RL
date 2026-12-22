@@ -22,15 +22,24 @@ NAMES = {
     24: "Входы при одной цели",
     25: "Повтор при трёх целях и отбор",
     26: "Повтор при одной цели и отбор",
+    27: "Отсев при трёх целях",
+    28: "Отсев при одной цели",
 }
 
 
 def metrics(rows, arm, cfg):
-    chosen = [r for r in rows if r["arm"] == arm]
+    if "stages" in cfg:
+        from stage_selection import selected_rows
+        chosen = [r for r in selected_rows(rows, cfg) if r["arm"] == arm]
+    else:
+        chosen = [r for r in rows if r["arm"] == arm]
     hard = [r for r in chosen if r["family"] != 0]
     group = arm.split("/")[0]
     times = cfg.get("trainMs", {})
-    steps = [times[f"{group}-seed{s}"] for s in cfg["trainingSeeds"]] if times else []
+    if "stages" in cfg:
+        steps = [cfg["schedules"][str(s)][group]["trainMs"] for s in cfg["trainingSeeds"]]
+    else:
+        steps = [times[f"{group}-seed{s}"] for s in cfg["trainingSeeds"]] if times else []
     return dict(arm=arm, total=len(chosen), mean=statistics.mean(r["captures"] for r in chosen),
                 hard=len(hard), hardMean=statistics.mean(r["captures"] for r in hard),
                 hardMedian=statistics.median(r["captures"] for r in hard),
@@ -52,7 +61,13 @@ def study(n):
         b / a for a, b in zip(left["trainMs"], right["trainMs"], strict=True))
     count = 0 if n == 12 or "sourceRound" in reg or "sourceGroups" in reg else len(reg["weights"])
     screen = {}
-    if "probe" in reg:
+    if "stages" in reg:
+        ratio = result["comparisons"]["early"]["medianTimeRatio"]
+        probes = [r for t in reg["stages"]
+                  for p in read_json(folder / f"stages/{t}/screen/selection.json").values() for r in p["cases"]]
+        screen = dict(screenRuns=len(probes), screenSteps=sum(r["horizon"] for r in probes),
+                      repeatedNetworks=count, repeatedSteps=count * reg["steps"])
+    elif "probe" in reg:
         packets = read_json(folder / "Короткий отбор.json")["packets"]
         probes = [r for pair in packets.values() for p in pair.values() for r in p["cases"]]
         screen = dict(screenRuns=len(probes), screenSteps=sum(r["horizon"] for r in probes))
@@ -86,8 +101,14 @@ def markdown(studies):
     if any("screenRuns" in s for s in studies):
         extra = sum(s.get("screenRuns", 0) for s in studies)
         ticks = sum(s.get("screenSteps", 0) for s in studies)
-        lines[4:4] = [f"Отдельно на отбор готовых сетей пришлось {fmt(extra, 0)} коротких заездов "
+        lines[4:4] = [f"Отдельно на отбор кандидатов пришлось {fmt(extra, 0)} коротких заездов "
                       f"и {fmt(ticks, 0)} ходов. В общий счёт итоговых испытаний выше они не входят.", ""]
+    repeats = sum(s.get("repeatedNetworks", 0) for s in studies)
+    if repeats:
+        duplicate = sum(s.get("repeatedSteps", 0) for s in studies)
+        lines[6:6] = [f"Дополнительно воспроизвели {repeats} сетей непрерывным обучением с нуля, "
+                      f"ещё {fmt(duplicate, 0)} переходов. В 027–028 время стратегии включает запуск, сохранение, "
+                      "продолжение и отбор. В остальных строках с обучением приведено время учебного цикла.", ""]
     for s in studies:
         n = s["number"]
         lo, hi = s["interval95"]

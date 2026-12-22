@@ -142,6 +142,16 @@ def design(number):
                    maps=[[i // 4, 25122000 + d] for i, d in enumerate((1, 2, 4, 5, 26, 28, 29, 32, 51, 54, 55, 58))],
                    policySeed=220025, probe=dict(maps=screening, starts=[925201, 925223, 925247], policySeed=320025))
         return cfg
+    if number in (27, 28):
+        cfg = design(number - 2)
+        seeds = list(range(1041, 1047))
+        screening = [[1 + i // 4, 27122500 + d] for i, d in enumerate((25, 26, 27, 28, 51, 52, 54, 56))]
+        cfg.update(trainingSeeds=seeds, samplingSeeds={str(s): 270000 + s for s in seeds},
+                   stages=[20480, 40960, 81920], starts=[827201, 827223, 827247],
+                   maps=[[i // 4, 27122000 + d] for i, d in enumerate((1, 2, 3, 4, 25, 27, 28, 30, 50, 52, 53, 55))],
+                   policySeed=220027, probe=dict(maps=screening, starts=[927201, 927223, 927247], policySeed=320027),
+                   pair=["full/normalized:1.8", "early/normalized:1.8"])
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -222,6 +232,9 @@ def prepare(number, dll):
 
 def train(number, dotnet, dll):
     cfg, folder = prepare(number, dll)
+    if "stages" in cfg and "probe" in cfg:
+        from stage_selection import import_training
+        cfg = import_training(cfg, folder, dotnet, dll)
     if "sourceGroups" in cfg:
         from frozen_transfer import source_data
         fields, _ = source_data(cfg, local=True)
@@ -256,6 +269,7 @@ def train(number, dotnet, dll):
             if "replayDrawsPerStep" in cfg:
                 extra += ["--replay-draws-per-step", str(cfg["replayDrawsPerStep"])]
             if not target.exists():
+                check("stages" not in cfg, "Нет подтверждённого итога всех ступеней")
                 subprocess.run([dotnet, str(dll), "train", "--settings", str(profile), "--steps", str(cfg["steps"]),
                                 "--out", str(target), *extra], check=True, timeout=3600)
             s = read_json(target / "summary.json")
@@ -299,7 +313,13 @@ def train(number, dotnet, dll):
                   and payload == (folder / "weights" / (name + ".gz")).read_bytes(), "Повреждение снимка в БД")
     final = dict(cfg, weights=weights, designSha256=digest(folder / "registration/design.json"),
                  trainMs={k: v["trainMs"] for k, v in stats.items()}, trainingDatabase=digest(db_path))
-    if "probe" in cfg:
+    if "stages" in cfg and "probe" in cfg:
+        from stage_selection import validate_selection
+        validate_selection(final, folder, local=True)
+    elif "stages" in cfg:
+        from stage_training import validate_stages
+        validate_stages(final, folder, local=True)
+    elif "probe" in cfg:
         from short_probe import run_screen
         final = run_screen(final, folder, dotnet, dll)
     save(folder / "registration/registration.json", final)

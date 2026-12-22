@@ -29,6 +29,8 @@ POINTS = {
     24: [("A", 80, 83), ("B", 65, 75), ("C", 84, 84), ("D", 107, 94)],
     25: [("A", 155, 90), ("B", 130, 95), ("C", 128, 88), ("D", 125, 97)],
     26: [("A", 84, 85), ("B", 86, 87), ("C", 80, 86), ("D", 64, 81)],
+    27: [("full", 165, 92), ("early", 148, 88), ("delayed", 154, 90)],
+    28: [("full", 95, 78), ("early", 83, 75), ("delayed", 90, 77)],
 }
 
 
@@ -38,6 +40,9 @@ def for_round(number):
     text = (DOCS / f"round-{number:03}-preregistration.md").read_text(encoding="utf-8")
     forecast, _ = registered_sections(text, read_json(folder / "status.json"), number)
     rows = read_cases(folder / "Заезды.csv", reg)
+    if "stages" in reg:
+        from stage_selection import selected_rows
+        rows = list(selected_rows(rows, reg))
     results = []
     for arm, expected, late in POINTS[number]:
         if "/" not in arm:

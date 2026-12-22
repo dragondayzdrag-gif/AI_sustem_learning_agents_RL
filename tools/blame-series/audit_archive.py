@@ -138,7 +138,10 @@ def audit_archive(number, series=SERIES):
     if number >= 18:
         verify_memory(series, memo, history[:number-1], number)
     check_training(series, folder, cfg)
-    if "probe" in cfg:
+    if "stages" in cfg:
+        from stage_selection import validate_selection
+        validate_selection(cfg, folder, local=True)
+    elif "probe" in cfg:
         from short_probe import check_receipt, validate_screen
         validate_screen(cfg, folder, local=True)
         check_receipt(cfg)
