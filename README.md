@@ -2,6 +2,8 @@
 
 ## Эра Блейма и перенос навыков
 
+[Одна сеть или две](docs/blame-series/task-cost.md) — сравнение стоимости при одинаковых требованиях к обеим задачам.
+
 [Раунд 022](docs/blame-series/round-022.md) завершил двустороннюю проверку переноса. Ни одна из четырёх схем не выполнила условия в обе стороны. [Отчёт Word](<docs/blame-series/review-022/Эра Блейма — с одной цели на три 022.docx>).
 
 [Разбор 001–020](docs/blame-series/scientist-review-020/review.md) · [Отчёт Word](<docs/blame-series/scientist-review-020/Эра Блейма — накопительный разбор 001–020.docx>) · [Прогнозы и факты](docs/blame-series/scientist-review-020/forecasts.md).
