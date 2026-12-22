@@ -7,6 +7,7 @@ from contextlib import contextmanager, closing
 from itertools import product
 
 from audit_transfer import read_cases
+from protocol_memory import verify_memory
 from scientist_review import digest, read_json
 from transfer_round import check, summarize, validate_case, SERIES, DOCS
 
@@ -120,6 +121,8 @@ def audit_archive(number, series=SERIES):
     history = read_json(DOCS / "research-evidence.json")["rounds"]
     check(len(history) >= number - 1 and all(r["forecast"].encode() in memo for r in history[:number-1]),
           "В контексте отсутствует прогноз из предыдущего раунда")
+    if number >= 18:
+        verify_memory(series, memo, history[:number-1], number)
     check_training(series, folder, cfg)
     out = folder / "results"
     hashes = read_json(folder / "verification.json")

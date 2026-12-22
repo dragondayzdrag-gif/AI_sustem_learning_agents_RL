@@ -5,6 +5,7 @@ import hashlib
 import math
 from itertools import product
 
+from protocol_memory import registered_sections
 from scientist_review import digest, read_json
 from transfer_round import check, summarize, validate_hot, DOCS
 from check_geometry import diagnose
@@ -81,7 +82,7 @@ def audit(number):
     text = (DOCS / f"round-{number:03}-preregistration.md").read_text(encoding="utf-8")
     check(hashlib.sha256(text.encode("utf-8")).hexdigest() == reg["files"]["protocol.md"],
           "Первоначальный протокол изменился")
-    check(status["forecast"] in text and status["support_criterion"] in text, "Не совпали прогноз и критерий")
+    registered_sections(text, status, number)
     if number != 12:
         design = read_json(folder / "design.json")
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
@@ -119,7 +120,7 @@ def audit(number):
                 check(r["parameterCount"] == 39 * u + (u + 6) * v + 5, "Неверное число параметров сети")
             if "replayDrawsPerStep" in reg:
                 from paired_training import verify_draws
-                settings = dict(GradientSteps=1, **reg["defaults"])
+                settings = {"GradientSteps": 1, **reg["defaults"]}
                 settings.update(reg["profiles"][group])
                 verify_draws(reg, settings, r)
             check(r["model"].endswith("-seed" + str(r["seed"])) and r["seed"] in reg["trainingSeeds"]

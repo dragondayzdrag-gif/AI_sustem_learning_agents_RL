@@ -10,6 +10,7 @@ import zipfile
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from protocol_memory import registered_sections
 from scientist_review import completed_overnight, digest, verified_reviews
 
 
@@ -177,9 +178,7 @@ def transfer_entry(folder, papers):
     if report != read_json(results / "conclusion.json"):
         raise ValueError(f"{folder.name}: вывод не подтверждён данными по заездам")
     text = (reg / "protocol.md").read_text(encoding="utf-8")
-    forecast, criterion = receipt["forecast"], receipt["support_criterion"]
-    if not forecast or not criterion or forecast not in text or criterion not in text:
-        raise ValueError(f"{folder.name}: отсутствует исходный прогноз или критерий")
+    forecast, criterion = registered_sections(text, receipt, number)
     sources = []
     for item in receipt["papers"]:
         key = item["url"]

@@ -8,6 +8,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+from protocol_memory import sections, verify_memory
 from scientist_review import completed_rounds, digest, read_json, verified_reviews
 from transfer_round import check, publish_new, save, SERIES, DOCS
 
@@ -101,9 +102,9 @@ def prepare(number, dll):
     check(completed_rounds(SERIES) == list(range(1, number)), "Нужно проверить предыдущие раунды")
     evidence = read_json(DOCS / "research-evidence.json")["rounds"]
     memo = (SERIES / "knowledge/next-context.md").read_bytes()
-    check(len(evidence) == number - 1 and all(r["forecast"].encode() in memo for r in evidence),
-          "Пропущен прогноз из предыдущего раунда")
+    verify_memory(SERIES, memo, evidence, number)
     protocol = (DOCS / f"round-{number:03}-preregistration.md").read_bytes()
+    sections(protocol.decode("utf-8"))
     files = {"next-context.md": memo, "protocol.md": protocol, "request.md": memo + b"\n" + protocol}
     for name, data in files.items():
         path = reg / name

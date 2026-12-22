@@ -1,0 +1,127 @@
+[
+  {
+    "experiment": 134,
+    "run": 134,
+    "seed": 42,
+    "layers": [
+      128,
+      64
+    ],
+    "train": {
+      "episodes": 80,
+      "captures": 45668,
+      "capturesBy500k": [
+        9516,
+        10182,
+        12537,
+        13433
+      ]
+    },
+    "eval": {
+      "episodes": 1000,
+      "captures": 1183,
+      "capturesBy500k": [
+        232,
+        345,
+        336,
+        270
+      ]
+    }
+  },
+  {
+    "experiment": 142,
+    "run": 141,
+    "seed": 42,
+    "layers": [
+      128,
+      64,
+      32,
+      16,
+      8
+    ],
+    "train": {
+      "episodes": 80,
+      "captures": 32717,
+      "capturesBy500k": [
+        7645,
+        8261,
+        8412,
+        8399
+      ]
+    },
+    "eval": {
+      "episodes": 1000,
+      "captures": 921,
+      "capturesBy500k": [
+        230,
+        239,
+        219,
+        233
+      ]
+    }
+  },
+  {
+    "experiment": 143,
+    "run": 142,
+    "seed": 42,
+    "layers": [
+      128,
+      32,
+      16,
+      32,
+      64
+    ],
+    "train": {
+      "episodes": 80,
+      "captures": 33606,
+      "capturesBy500k": [
+        8599,
+        8504,
+        8714,
+        7789
+      ]
+    },
+    "eval": {
+      "episodes": 1000,
+      "captures": 886,
+      "capturesBy500k": [
+        207,
+        212,
+        228,
+        239
+      ]
+    }
+  },
+  {
+    "experiment": 144,
+    "run": 143,
+    "seed": 42,
+    "layers": [
+      128,
+      32,
+      4,
+      32,
+      64
+    ],
+    "train": {
+      "episodes": 80,
+      "captures": 33260,
+      "capturesBy500k": [
+        8437,
+        7820,
+        8734,
+        8269
+      ]
+    },
+    "eval": {
+      "episodes": 1000,
+      "captures": 874,
+      "capturesBy500k": [
+        220,
+        221,
+        210,
+        223
+      ]
+    }
+  }
+]
