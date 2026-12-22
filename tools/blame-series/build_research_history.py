@@ -426,6 +426,9 @@ def main():
             sections.extend(item["path"] for item in review["outputs"].values())
             sections.append("")
         context += "\n".join(sections)
+    if any(entry["through"] == 20 for entry in reviews):
+        from forecast_errors import reference_table
+        context += "\n" + reference_table() + "\n"
     target = args.series / "knowledge"
     sha = hashlib.sha256(context.encode("utf-8")).hexdigest()
     publish(target / "snapshots" / (sha + ".md"), context)

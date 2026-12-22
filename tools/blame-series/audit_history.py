@@ -207,6 +207,19 @@ def overnight(series):
                     totals[key + "_last5000"] += sum(step > 15000 for step in steps)
     totals["distinctTraces"] = len(seen)
     check(totals["checkpoints"] == 552 and totals["traces"] == 156, "Неполный архив 011")
+    # Отдельная проверка архивной сети 004 не входит в число показов сетей 011.
+    replay = root / "verification/round004-seed145"
+    case, = read_json(replay / "result.json")
+    trace = gzip.decompress((replay / case["traceFile"]).read_bytes())
+    check(digest(replay / "checkpoint.gz") == case["checkpointSha256"]
+          and hashlib.sha256(trace).hexdigest() == case["traceSha256"], "Неверная запись воспроизведения 004")
+    steps = list(struct.iter_unpack("<iffiii", trace))
+    captures = [r[0] for i, r in enumerate(steps) if r[-1] > (steps[i-1][-1] if i else 0)]
+    tail = [r[1:3] for r in steps[158:]]
+    check(len(steps) == 20000 and all(r[0] == i for i, r in enumerate(steps, 1))
+          and captures == case["captureSteps"] and captures[-1] == 137 and len(set(tail)) == 4
+          and tail[4:] == tail[:-4] and steps[157][1:3] != tail[3], "Период 004 не совпал")
+    totals["separate004PeriodSteps"] = len(tail)
     return totals
 
 

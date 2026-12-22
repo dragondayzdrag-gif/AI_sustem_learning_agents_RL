@@ -62,6 +62,26 @@ def evaluate(through):
                 latePP=describe(results, "errorLatePP"))
 
 
+def reference_table(through=20):
+    """Фиксированная сверка второй десятки. Цели и поздние успехи не взаимозаменяемы."""
+    report = evaluate(through)
+    lines = ["## Сверка точечных прогнозов с измерениями", "",
+             "Каждая строка — один режим. Одни и те же сети и карты могут участвовать в нескольких строках. "
+             "Критерии принятия решений приведены выше. Отдельно оценивать величину ошибки и прохождение порога.", "",
+             "| Раунд | Режим | Карты | Прогноз целей | Факт | Прогноз поздних | Факт поздних | Заезды |",
+             "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+    for row in report["rows"]:
+        area = "сложные" if row["domain"] == "hard" else "все"
+        late = row["forecastLate"] if row["forecastLate"] is not None else "—"
+        actual = f"{row['actualMean']:.2f}".replace(".", ",")
+        lines.append(f"| {row['number']:03} | {row['arm']} | {area} | {row['forecastMean']} | {actual} | "
+                     f"{late} | {row['actualLate']} | {row['cases']} |")
+    lines += ["", "Поздний успех — не менее двух целей за последние 5 000 из 20 000 ходов. "
+              "Прочерк означает отсутствие численного прогноза. У каждой строки собственный знаменатель. "
+              "Счёт и число поздних успехов проверять отдельно, даже если итоговое решение уже известно."]
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("through", type=int, choices=sorted(POINTS))
