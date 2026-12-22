@@ -1,0 +1,63 @@
+{
+  "profiles": 103,
+  "prioritized": 103,
+  "replaySettings": [
+    [
+      0.6,
+      0.4
+    ]
+  ],
+  "checks": [
+    {
+      "experiment": "E112",
+      "run": "R114",
+      "seed": 42,
+      "shaping": true,
+      "evalEpisodes": 200,
+      "goals": 99,
+      "by100k": [
+        21,
+        37,
+        26,
+        15
+      ],
+      "meanReturn": 9.57358558595,
+      "evalFirst80k": 14,
+      "trainFirst80k": 144,
+      "eval390k": {
+        "step": 390000,
+        "episodes": 5,
+        "meanScore": 0.0,
+        "meanReturn": 6.6211769,
+        "successRate": 0.0
+      },
+      "sha256": "a6d53b21357297aeefe75d4758e7e6d45bfd4ea3e4f352b58c36cbd783ceda13"
+    },
+    {
+      "experiment": "E113",
+      "run": "R115",
+      "seed": 42,
+      "shaping": false,
+      "evalEpisodes": 200,
+      "goals": 129,
+      "by100k": [
+        27,
+        49,
+        29,
+        24
+      ],
+      "meanReturn": -24.933425475,
+      "evalFirst80k": 19,
+      "trainFirst80k": 90,
+      "eval390k": {
+        "step": 390000,
+        "episodes": 5,
+        "meanScore": 0.4,
+        "meanReturn": -24.957912,
+        "successRate": 0.4
+      },
+      "sha256": "039002fdcadf27d19ddc3c4a641a6552fe7019acac5a3fef8626132f71115331"
+    }
+  ],
+  "indexSha256": "83c1e5d2eec2d015699a4c1cadfe741da228fba3556a282bf32e979e66f0c222"
+}

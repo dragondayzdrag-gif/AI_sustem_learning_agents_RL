@@ -1401,6 +1401,194 @@
       "request_sha256": "085e0389705fe3d812dbaa6ae4ebede44f3e0185e1b8a6c4a0e5a1efdc432163",
       "registration_sha256": "b11434d36aa93403ac065f94cacd924e865b8d36587a2f9ff72c8a05359f146c",
       "source": "round-015/registration"
+    },
+    {
+      "number": 16,
+      "method": "Факторный опыт 2 × 2. Сравнить равномерную и приоритетную выборку при включённой и отключённой добавке за сближение. 24 обучения, 12 новых карт, основной режим T = 1,8.",
+      "checked": true,
+      "transfer": true,
+      "forecast": "На восьми сложных картах при постоянной T = 1,8 ожидаю средний счёт A 160, B 155, C 70, D 65. Ожидаю сохранения хотя бы 90 % результата A у B в четырёх парах и экономии 8 % времени. Прогноз поздних успехов A 80, B 78, C 55 и D 50 из 144. При смене температуры после 500 ходов без цели ожидаю более высокий средний счёт, чем при постоянной T = 1,8, хотя бы в трёх группах из четырёх.",
+      "support_criterion": "Основная пара при постоянной T = 1,8 — B против A. Поддержим переход на равномерную выборку примеров, если медиана шести отношений времени B/A не выше 0,95, средний счёт на всех картах и отдельно на сложных не ниже 90 % A, на сложных хотя бы четыре пары сохраняют 90 % при положительном счёте A, доли поздних успехов и 500-шаговых окон с целью на сложных снижаются не более чем на 5 процентных пунктов каждая. Средний счёт B должен строго превосходить равномерное движение в каждом семействе. Поздний успех требует минимум две цели на шагах 15 001–20 000. Основные разности и интервал по шести парам относятся к сложным картам. Все пороги практические.",
+      "selected": [],
+      "registered_sources": [
+        "https://arxiv.org/abs/1511.05952",
+        "https://arxiv.org/abs/2407.09702",
+        "https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf"
+      ],
+      "metrics": {
+        "A/adaptive:1.15": {
+          "shows": 216,
+          "goals": 38743,
+          "after128": 37632,
+          "last5000": 7931,
+          "two_late": 130,
+          "active500": 3810,
+          "stationary": 584385,
+          "median_longest_stop": 14.0,
+          "by_family": [
+            240.125,
+            207.625,
+            90.34722222222223
+          ]
+        },
+        "A/normalized:1.8": {
+          "shows": 216,
+          "goals": 35354,
+          "after128": 34504,
+          "last5000": 7549,
+          "two_late": 140,
+          "active500": 4274,
+          "stationary": 532671,
+          "median_longest_stop": 10.0,
+          "by_family": [
+            209.15277777777777,
+            190.84722222222223,
+            91.02777777777777
+          ]
+        },
+        "B/adaptive:1.15": {
+          "shows": 216,
+          "goals": 39751,
+          "after128": 38631,
+          "last5000": 8589,
+          "two_late": 144,
+          "active500": 4102,
+          "stationary": 759412,
+          "median_longest_stop": 17.0,
+          "by_family": [
+            224.47222222222223,
+            217.63888888888889,
+            109.98611111111111
+          ]
+        },
+        "B/normalized:1.8": {
+          "shows": 216,
+          "goals": 39048,
+          "after128": 38195,
+          "last5000": 8331,
+          "two_late": 145,
+          "active500": 4778,
+          "stationary": 659877,
+          "median_longest_stop": 12.0,
+          "by_family": [
+            227.55555555555554,
+            203.75,
+            111.02777777777777
+          ]
+        },
+        "C/adaptive:1.15": {
+          "shows": 216,
+          "goals": 25811,
+          "after128": 24885,
+          "last5000": 4385,
+          "two_late": 122,
+          "active500": 3361,
+          "stationary": 476389,
+          "median_longest_stop": 12.0,
+          "by_family": [
+            163.44444444444446,
+            147.95833333333334,
+            47.083333333333336
+          ]
+        },
+        "C/normalized:1.8": {
+          "shows": 216,
+          "goals": 24948,
+          "after128": 24205,
+          "last5000": 4599,
+          "two_late": 131,
+          "active500": 3785,
+          "stationary": 416925,
+          "median_longest_stop": 10.0,
+          "by_family": [
+            150.29166666666666,
+            145.95833333333334,
+            50.25
+          ]
+        },
+        "D/adaptive:1.15": {
+          "shows": 216,
+          "goals": 31380,
+          "after128": 30418,
+          "last5000": 6449,
+          "two_late": 131,
+          "active500": 4033,
+          "stationary": 409965,
+          "median_longest_stop": 12.0,
+          "by_family": [
+            210.06944444444446,
+            176.18055555555554,
+            49.583333333333336
+          ]
+        },
+        "D/normalized:1.8": {
+          "shows": 216,
+          "goals": 29713,
+          "after128": 28939,
+          "last5000": 6012,
+          "two_late": 141,
+          "active500": 4468,
+          "stationary": 365918,
+          "median_longest_stop": 9.0,
+          "by_family": [
+            197.31944444444446,
+            164.33333333333334,
+            51.02777777777778
+          ]
+        },
+        "uniform": {
+          "shows": 36,
+          "goals": 1129,
+          "after128": 1109,
+          "last5000": 220,
+          "two_late": 35,
+          "active500": 593,
+          "stationary": 41406,
+          "median_longest_stop": 6.5,
+          "by_family": [
+            37,
+            31.083333333333332,
+            26
+          ]
+        }
+      },
+      "comparison": [
+        "A/normalized:1.8",
+        "B/normalized:1.8"
+      ],
+      "improved_seeds": 5,
+      "mean_difference": 16.45138888888889,
+      "interval": [
+        -11.569444444444448,
+        41.111111111111114
+      ],
+      "paired_domain": "family>0",
+      "criterion_met": false,
+      "forecast_check": "У B средний счёт на сложных картах достиг 157,39 против 140,94 у A. Сохранение минимум 90 % в пяти парах из шести. Экономия по медиане парных отношений составила 0,44 % вместо ожидаемых 8 % и требуемых 5 %. Отказ от награды за сближение снизил средний счёт на 42,83 и 49,71 цели. Прогноз преимущества адаптации по счёту в трёх группах из четырёх подтвердился.",
+      "limitations": "Разброс по шести парам, только раннее обучение и карты с полной достижимостью. При переключении температуры доля активных окон уменьшилась во всех группах. Ручная пара отличается функцией награды, количеством целей и архитектурой.",
+      "outputs": {
+        "word": {
+          "path": "docs/blame-series/review-016/Эра Блейма — память и награда 016.docx",
+          "sha256": "dc962f2ac916522f1eb746c5fe130a5eaf7ffad5a056e9acd2ea38868b983902"
+        },
+        "ai_handoff": {
+          "path": "docs/blame-series/review-016/Контекст для другого ИИ.txt",
+          "sha256": "2639e1f3a6d095d205d630e45ea6678f74b88dea6c20f4e2bd7a8580145734d0"
+        },
+        "channel_post": {
+          "path": "docs/blame-series/review-016/Пост для канала.txt",
+          "sha256": "6f690e975448760ebe9cc78b427d9b84cec506e591aaaf69b65cda6dd01c7a60"
+        }
+      },
+      "result_sha256": {
+        "cases.csv": "17925d08d58f57dfbf1ecbb041428c6b4eefae6c36172b0ff53e76453be32710",
+        "conclusion.json": "f96ce8e9491a92591866f9fc01d04372c2e0052c4a24df48c931a708a3243819",
+        "runs.sqlite3": "138846ffc3e0f3517a06c62ff90202f156357e74ce67258ef22f6dfc0fdcd72b"
+      },
+      "history_sha256": "d0c8f6e7f1ad05f911918eb71834a3fcb077e44a62925835d490c101bd721124",
+      "request_sha256": "1a373043a3fc48c1293a31989ca156598cbc4232ddfaeba7e91640011b40217b",
+      "registration_sha256": "49d213033dfb663cd043d2c836468ac7eaf4a1d1369afbc1a72bdf61e2e2c4ac",
+      "source": "round-016/registration"
     }
   ],
   "papers": {
@@ -3066,6 +3254,57 @@
           "citation": "Quantifying Generalization in Reinforcement Learning",
           "locator": "Раздел 3.2",
           "validated_claim": "Перенос между уровнями"
+        }
+      ]
+    },
+    "https://arxiv.org/abs/1511.05952": {
+      "title": "Prioritized Experience Replay",
+      "authors": "Tom Schaul, John Quan, Ioannis Antonoglou, David Silver",
+      "url": "https://arxiv.org/abs/1511.05952",
+      "topic": "Выборка из памяти по ошибке и коррекция весов",
+      "relevance": "Прямое сравнение равномерной и приоритетной выборки при одном числе переходов и обновлений.",
+      "appearances": [
+        {
+          "round": 16,
+          "selected": false,
+          "origin": "предрегистрация",
+          "citation": "Prioritized Experience Replay",
+          "locator": "Разделы 3.3–3.4 и приложение B.2.1",
+          "validated_claim": "Выборка из памяти по ошибке и коррекция весов"
+        }
+      ]
+    },
+    "https://arxiv.org/abs/2407.09702": {
+      "title": "Investigating the Interplay of Prioritized Replay and Generalization",
+      "authors": "Parham Mohammad Panahi, Andrew Patterson, Martha White, Adam White",
+      "url": "https://arxiv.org/abs/2407.09702",
+      "topic": "Границы эффекта приоритетов в нейросетевом обучении",
+      "relevance": "Контроль равномерной выборкой при фиксированной глубине. Применимость проверяется на собственной среде.",
+      "appearances": [
+        {
+          "round": 16,
+          "selected": false,
+          "origin": "предрегистрация",
+          "citation": "Investigating the Interplay of Prioritized Replay and Generalization",
+          "locator": "Раздел 4.5, рисунок 11",
+          "validated_claim": "Границы эффекта приоритетов в нейросетевом обучении"
+        }
+      ]
+    },
+    "https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf": {
+      "title": "Policy Invariance Under Reward Transformations: Theory and Application to Reward Shaping",
+      "authors": "Andrew Y. Ng, Daishi Harada, Stuart Russell",
+      "url": "https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf",
+      "topic": "Форма потенциальной добавки к награде",
+      "relevance": "Нельзя автоматически переносить гарантию неизменности политики на разность расстояний без дисконтирования следующего потенциала.",
+      "appearances": [
+        {
+          "round": 16,
+          "selected": false,
+          "origin": "предрегистрация",
+          "citation": "Policy Invariance Under Reward Transformations: Theory and Application to Reward Shaping",
+          "locator": "Теорема 1, формула 2",
+          "validated_claim": "Форма потенциальной добавки к награде"
         }
       ]
     }
