@@ -23,6 +23,15 @@ def archive_db(path):
 
 
 def check_training(series, folder, cfg):
+    if "sourceGroups" in cfg:
+        from frozen_transfer import validate_sources
+        validate_sources(cfg, local=True)
+        for n in cfg["sourceRegistrations"]:
+            origin = series / f"round-{int(n):03}"
+            check_training(series, origin, read_json(origin / "registration/registration.json"))
+        for alias, sha in cfg["profileHashes"].items():
+            check(digest(folder / "profiles" / (alias + ".json")) == sha, "Подмена архивного профиля")
+        return
     if cfg["round"] == 12:
         source = series / "round-011/rungs/0006146048"
         for name, sha in cfg["weights"].items():

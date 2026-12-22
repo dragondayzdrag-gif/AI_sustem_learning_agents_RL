@@ -116,6 +116,8 @@ def evaluate(task):
                "--out", str(destination)]
     if arg:
         command.extend(["--epsilon" if policy == "epsilon" else "--temperature", arg])
+    if "evaluationTargets" in cfg:
+        command.extend(["--target-count", str(evaluation_targets(cfg))])
     if policy == "adaptive":
         command.extend(["--hot-temperature", str(cfg["adaptive"]["hotTemperature"]),
                         "--patience", str(cfg["adaptive"]["patience"])])
@@ -139,6 +141,9 @@ def evaluate(task):
     cases = read_json(destination)
     check([r["start"] for r in cases] == starts, "Набор стартов не совпадает с заданием")
     for row in cases:
+        if "evaluationTargets" in cfg:
+            check(type(row.get("targetCount")) is int and row["targetCount"] == evaluation_targets(cfg),
+                  "Оценка выполнена с другим числом целей")
         check((row["family"], row["mapSeed"], row["policy"]) == (family, map_seed, policy)
               and row["basePolicySeed"] == cfg["policySeed"]
               and row["policySeed"] == (cfg["policySeed"] + row["start"]) % 2**32,
@@ -178,7 +183,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in (12, 13, 14, 15, 16, 17, 18, 19, 20), "Для этого раунда не задан критерий")
+    check(number in (12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -210,6 +215,9 @@ def summarize(rows, cfg):
     if number in (19, 20):
         from paired_training import architecture_batch
         result.update(architecture_batch(arms, cfg))
+    if number in (21, 22):
+        from frozen_transfer import compare_training_tasks
+        result.update(compare_training_tasks(arms, cfg))
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
@@ -302,8 +310,14 @@ def run(dotnet, dll, number, workers):
     if number != 12:
         design = read_json(reg / "design.json")
         check(digest(reg / "design.json") == cfg["designSha256"] and all(cfg[k] == v for k, v in design.items())
-              and cfg["dll"] == digest(dll) and cfg["trainingDatabase"] == digest(trained / "training.sqlite3"),
+              and cfg["dll"] == digest(dll),
               "Регистрация не совпадает с исходным дизайном, сборкой или обучением")
+        if "sourceGroups" in cfg:
+            from frozen_transfer import checkpoint, model_sources, validate_sources
+            validate_sources(cfg, local=True)
+            origins = model_sources(cfg)
+        else:
+            check(cfg["trainingDatabase"] == digest(trained / "training.sqlite3"), "Изменилась база обучения")
     for name in ("next-context.md", "protocol.md", "request.md"):
         check(digest(reg / name) == cfg["files"][name], "Изменён вход исследования")
     check((reg / "request.md").read_bytes() == (reg / "next-context.md").read_bytes() + b"\n" +
@@ -331,8 +345,8 @@ def run(dotnet, dll, number, workers):
     for group in groups:
         for seed in cfg["trainingSeeds"]:
             model = f"{group}-seed{seed}"
-            cp = weights / (model + ".gz")
-            check(digest(cp) == cfg["weights"][cp.name], "Контрольная сумма весов изменилась")
+            cp = checkpoint(*origins[model]) if "sourceGroups" in cfg else weights / (model + ".gz")
+            check(digest(cp) == cfg["weights"][model + ".gz"], "Контрольная сумма весов изменилась")
             for mode in cfg["modes"]:
                 if mode == "uniform" and (group != groups[0] or seed != cfg["trainingSeeds"][0]):
                     continue
@@ -360,6 +374,8 @@ def run(dotnet, dll, number, workers):
                 if "adaptive" in cfg:
                     row.update({k: case.get(k, 0) for k in ("hotSteps", "hotSwitches", "hotCaptures")})
                     validate_hot(row, cfg, mode.startswith("adaptive:"))
+                if "evaluationTargets" in cfg:
+                    row["targetCount"] = case["targetCount"]
                 rows.append(dict(arm="uniform" if mode == "uniform" else group + "/" + mode,
                                  trainSeed=0 if mode == "uniform" else int(seed),
                                  **row, bins=[w["captures"] for w in case["windows"]]))

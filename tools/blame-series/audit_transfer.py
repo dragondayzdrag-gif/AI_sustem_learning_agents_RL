@@ -44,6 +44,9 @@ def read_cases(csv_path, cfg):
                       "after128", "tailCaptures", "stationarySteps", "maxStationaryRun", "stationaryTail"):
             row[field] = int(row[field])
         row["bins"] = list(map(int, row["bins"].split()))
+        if "evaluationTargets" in cfg:
+            row["targetCount"] = int(row["targetCount"])
+            check(row["targetCount"] == targets, "Иное число целей в заезде")
         if "adaptive" in cfg:
             for field in ("hotSteps", "hotSwitches", "hotCaptures"):
                 row[field] = int(row[field])
@@ -89,6 +92,9 @@ def audit(number):
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
               "Настройки отличаются от исходного дизайна")
         train = read_json(folder / "Обучение.json")
+        if "sourceGroups" in reg:
+            from frozen_transfer import validate_sources
+            check(train == validate_sources(reg, local=False), "Нарушена связь с исходными весами")
         if "sourceRound" in reg:
             origin = DOCS / f"review-{reg['sourceRound']:03}"
             prior = read_json(origin / "registration.json")

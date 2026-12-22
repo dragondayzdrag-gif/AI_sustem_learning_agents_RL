@@ -16,6 +16,8 @@ NAMES = {
     18: "Размер и частота пакетов",
     19: "Совместимость формы и пакета",
     20: "Повтор при одной цели",
+    21: "Перенос с трёх целей на одну",
+    22: "Перенос с одной цели на три",
 }
 
 
@@ -42,8 +44,9 @@ def study(n):
     left, right = [metrics(rows, k, reg) for k in result["pair"]]
     check(left["hard"] == right["hard"] and left["total"] == right["total"], "Непарные условия")
     frozen = left["arm"].split("/")[0] == right["arm"].split("/")[0]
-    ratio = None if frozen else statistics.median(b / a for a, b in zip(left["trainMs"], right["trainMs"], strict=True))
-    count = len(reg["weights"]) if not reg.get("sourceRound") and n != 12 else 0
+    ratio = None if frozen or "sourceGroups" in reg else statistics.median(
+        b / a for a, b in zip(left["trainMs"], right["trainMs"], strict=True))
+    count = 0 if n == 12 or "sourceRound" in reg or "sourceGroups" in reg else len(reg["weights"])
     return dict(number=n, criterionMet=result["criterionMet"], primaryDomain=result.get("pairedDomain", "all"),
                 runs=len(rows), steps=len(rows) * reg["horizon"], newNetworks=count,
                 trainingSteps=count * reg.get("steps", 0), timeRatio=ratio, reference=left, candidate=right,
@@ -63,8 +66,8 @@ def markdown(studies):
     networks = sum(s["newNetworks"] for s in studies)
     learned = sum(s["trainingSteps"] for s in studies)
     lines = ["# Эра Блейма. Сравнение на новых картах", "",
-             f"Раунды 012–{studies[-1]['number']:03} охватывают **{fmt(checked, 0)} заездов** и "
-             f"{fmt(steps, 0)} шагов проверки. Число сетей, обученных с нуля, — {networks}. "
+             f"В раундах 012–{studies[-1]['number']:03} число заездов составило **{fmt(checked, 0)}**. "
+             f"Шагов проверки — {fmt(steps, 0)}. Число сетей, обученных с нуля, — {networks}. "
              f"Суммарный бюджет обучения — {fmt(learned, 0)} переходов. Повторное применение замороженных весов в число обучений не входит.", "",
              "В каждой строке сначала показан контроль, затем кандидат. Читайте их как парное сравнение. "
              "Между раундами менялись карты, старты и условия отбора. Ранжировать методы по абсолютному счёту из разных строк нельзя.", "",
@@ -74,7 +77,7 @@ def markdown(studies):
     for s in studies:
         n = s["number"]
         lo, hi = s["interval95"]
-        time = "Те же веса" if s["timeRatio"] is None else fmt(s["timeRatio"] * 100, 1) + " %"
+        time = ("Без дообучения" if n in (21, 22) else "Те же веса") if s["timeRatio"] is None else fmt(s["timeRatio"] * 100, 1) + " %"
         title = NAMES.get(n, f"Опыт {n:03}")
         lines.append(f"| [{n:03} · {title}](round-{n:03}.md) | "
                      f"{'Все' if s['primaryDomain']=='all' else 'Сложные'} | {fmt(s['difference'])} | "

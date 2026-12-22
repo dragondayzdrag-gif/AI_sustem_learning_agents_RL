@@ -103,6 +103,18 @@ def design(number):
         cfg.update(starts=[820201, 820223, 820247], policySeed=220020,
                    maps=[[i // 4, 20122000 + d] for i, d in enumerate((1, 2, 3, 4, 25, 26, 30, 31, 50, 51, 54, 55))])
         return cfg
+    if number in (21, 22):
+        cfg = design(19)
+        del cfg["orders"], cfg["adaptive"]
+        links = {prefix + g: [n, g] for prefix, n in (("one", 20), ("three", 19)) for g in "ABCD"}
+        profiles = {alias: dict(cfg["profiles"][g], TargetCount=1 if n == 20 else 3)
+                    for alias, (n, g) in links.items()}
+        pair = ["oneA/normalized:1.8", "threeA/normalized:1.8"]
+        cfg.update(sourceGroups=links, groups=list(links), profiles=profiles, evaluationTargets=1 if number == 21 else 3,
+                   starts=[821201, 821223, 821247], policySeed=220021, modes=["normalized:1.8", "uniform"],
+                   maps=[[i // 4, 21122000 + d] for i, d in enumerate((1, 2, 4, 5, 25, 26, 29, 30, 49, 52, 53, 55))],
+                   pair=pair if number == 21 else pair[::-1])
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -146,13 +158,17 @@ def prepare(number, dll):
     source = SERIES / "round-011/profiles/n3-seed141.json"
     hashes = {}
     base = read_json(source)
+    if "sourceGroups" in cfg:
+        from frozen_transfer import prepare_sources
+        cfg["round"] = number
+        hashes = prepare_sources(cfg, folder)
     if "sourceRound" in cfg:
         prior = SERIES / f"round-{cfg['sourceRound']:03}"
         origin = read_json(prior / "registration/registration.json")
         cfg["sourceRegistration"] = digest(prior / "registration/registration.json")
         check(cfg["sourceRegistration"] == read_json(prior / "status.json")["registration"]
               and origin["steps"] == cfg["steps"], "Исходное обучение не подтверждено")
-    for group in cfg["groups"]:
+    for group in ([] if "sourceGroups" in cfg else cfg["groups"]):
         for seed in cfg["trainingSeeds"]:
             model = f"{group}-seed{seed}"
             path = folder / "profiles" / (model + ".json")
@@ -174,6 +190,13 @@ def prepare(number, dll):
 
 def train(number, dotnet, dll):
     cfg, folder = prepare(number, dll)
+    if "sourceGroups" in cfg:
+        from frozen_transfer import source_data
+        fields, _ = source_data(cfg, local=True)
+        save(folder / "registration/registration.json", dict(cfg, **fields,
+             designSha256=digest(folder / "registration/design.json")))
+        print("Проверены источники готовых весов, обучений 0, сетей", len(fields["weights"]))
+        return
     if "sourceRound" in cfg:
         prior = SERIES / f"round-{cfg['sourceRound']:03}"
         origin = read_json(prior / "registration/registration.json")
