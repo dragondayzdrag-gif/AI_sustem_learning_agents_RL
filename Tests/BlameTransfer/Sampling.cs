@@ -52,24 +52,50 @@ internal static partial class TransferTests
         return StateOf(rng);
     }
 
-    private static TrainingResult Train(ExperimentSettings settings, int steps, int? seed = null, string parent = null)
+    private static string WriteProfile(ExperimentSettings settings)
     {
         string file = $"profile-{runs + 1}.json";
         using (var writer = new StreamWriter(new FileStream(file, FileMode.CreateNew))) writer.Write(settings.ToJson());
+        return file;
+    }
+
+    private static TrainingResult Train(ExperimentSettings settings, int steps, int? seed = null, string parent = null,
+                                        int? draws = null)
+    {
+        string file = WriteProfile(settings);
         string[] sampling = seed.HasValue ? ["--sampling-seed", seed.ToString()] : [];
         string[] resume = parent == null ? [] : ["--checkpoint", parent];
-        string directory = RunCommand("train", 0, ["--settings", file, "--steps", steps.ToString(), .. sampling, .. resume]);
+        string[] budget = draws.HasValue ? ["--replay-draws-per-step", draws.ToString()] : [];
+        string directory = RunCommand("train", 0, ["--settings", file, "--steps", steps.ToString(),
+            .. sampling, .. resume, .. budget]);
         var summary = JsonNode.Parse(File.ReadAllBytes(Path.Combine(directory, "summary.json"))).AsObject();
         string checkpoint = Path.Combine(directory, "checkpoint.gz");
         byte[] bytes = File.ReadAllBytes(checkpoint);
         using var engine = TrainingEngine.Restore(bytes);
         Check(summary.ContainsKey("samplingSeed") == seed.HasValue && (int?)summary["samplingSeed"] == seed,
             $"Неверное поле samplingSeed в сценарии {runs}.");
+        // Во всех проверяемых профилях к концу прогрева уже накоплен полный пакет.
+        int updates = Math.Max(0, steps / settings.TrainEvery - (settings.WarmupSteps - 1) / settings.TrainEvery)
+            * settings.GradientSteps;
         Check((string)summary["checkpointSha256"] == Hash(bytes) && (int)summary["seed"] == settings.Seed &&
             engine.Settings.ToJson() == settings.ToJson() && engine.Steps == steps &&
-            engine.Online.Updates == (steps < 16 ? 0 : (steps - 16) / 4 + 1), $"Неверное состояние в сценарии {runs}.");
+            engine.Online.Updates == updates && (long)summary["totalUpdates"] == updates,
+            $"Неверное состояние в сценарии {runs}.");
         ulong state = StateOf(Generator(engine));
-        if (seed.HasValue)
+        Check(summary.ContainsKey("replayDrawsPerStep") == draws.HasValue &&
+            summary.ContainsKey("extraReplayDraws") == draws.HasValue, $"Неверные поля резерва в сценарии {runs}.");
+        if (draws.HasValue)
+        {
+            using var previous = parent == null ? null : TrainingEngine.Restore(File.ReadAllBytes(parent));
+            long first = previous?.Steps ?? 0, batches = updates - (previous?.Online.Updates ?? 0);
+            long extra = (steps - first) * draws.Value - batches * settings.BatchSize;
+            Check((long)summary["initialSteps"] == first && (long)summary["updates"] == batches &&
+                (int)summary["replayDrawsPerStep"] == draws && (long)summary["extraReplayDraws"] == extra,
+                $"Неверный расход резерва за сегмент в сценарии {runs}.");
+            if (parent == null)
+                Check(state == ReservedState(settings, steps, seed, draws.Value), $"Разошёлся резерв RNG в сценарии {runs}.");
+        }
+        else if (seed.HasValue)
             Check(state == ExpectedState(settings, steps, seed.Value), $"Разошёлся поток RNG в сценарии {runs}.");
         return new TrainingResult(file, checkpoint, state);
     }

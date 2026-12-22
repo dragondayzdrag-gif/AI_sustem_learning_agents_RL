@@ -23,7 +23,7 @@ internal static class Training
     private static extern ref RandomSource TrainingRandom(TrainingEngine engine);
 
     public static void Run(string settingsPath, long steps, string checkpointPath, string outputDirectory,
-        int? samplingSeed = null)
+        int? samplingSeed = null, int? replayDrawsPerStep = null)
     {
         if (samplingSeed.HasValue && checkpointPath != null)
             throw new InvalidDataException("Параметр --sampling-seed допустим только при обучении с нуля.");
@@ -34,9 +34,17 @@ internal static class Training
         var settings = ReadSettings(settingsPath);
         if (steps <= 0 || steps > settings.TotalSteps)
             throw new InvalidDataException("Конечный шаг должен быть положительным и не превышать TotalSteps.");
+        if (replayDrawsPerStep is int draws)
+        {
+            if (settings.Device != TrainingDevice.CPU || settings.Noisy ||
+                settings.Policy is not (ActionPolicy.EpsilonGreedy or ActionPolicy.LinearRandom or ActionPolicy.FixedRandom))
+                throw new InvalidDataException("Для --replay-draws-per-step нужны CPU, Noisy=false и политика EpsilonGreedy, LinearRandom или FixedRandom.");
+            if (draws < (long)settings.BatchSize * settings.GradientSteps || draws > 1024)
+                throw new InvalidDataException("Требуется BatchSize × GradientSteps ≤ --replay-draws-per-step ≤ 1024.");
+        }
 
         // После возврата из Train исходный replay можно освободить до загрузки проверочной копии.
-        var (checkpoint, summary, expected) = Train(settings, steps, checkpointPath, samplingSeed);
+        var (checkpoint, summary, expected) = Train(settings, steps, checkpointPath, samplingSeed, replayDrawsPerStep);
         using (var restored = TrainingEngine.Restore(checkpoint))
         {
             if (Capture(restored) != expected)
@@ -61,7 +69,7 @@ internal static class Training
     }
 
     private static (byte[] Checkpoint, byte[] Summary, State Expected) Train(
-        ExperimentSettings settings, long steps, string checkpointPath, int? samplingSeed)
+        ExperimentSettings settings, long steps, string checkpointPath, int? samplingSeed, int? replayDrawsPerStep)
     {
         string settingsJson = settings.ToJson();
         string inputCheckpointSha256 = null;
@@ -80,6 +88,8 @@ internal static class Training
         }
         if (engine.Settings.ToJson() != settingsJson)
             throw new InvalidDataException("Настройки не совпадают с профилем входной контрольной точки.");
+        if (checkpointPath != null)
+            CheckReplayResume(checkpointPath, inputCheckpointSha256, replayDrawsPerStep);
 
         long initialSteps = engine.Steps, initialUpdates = engine.Online.Updates, initialEpisodes = engine.Episodes;
         if (initialSteps < 0 || initialUpdates < 0 || initialEpisodes < 0 || initialEpisodes > initialSteps ||
@@ -100,10 +110,23 @@ internal static class Training
             completedEpisodeCaptures += episode.Score;
             completedEpisodeReturnSum += episode.Return;
         };
+        long extraReplayDraws = 0;
+        var random = replayDrawsPerStep.HasValue ? TrainingRandom(engine) : null;
         var timer = Stopwatch.StartNew();
         while (engine.Steps < steps)
         {
+            long before = engine.Online.Updates;
             engine.Step();
+            if (replayDrawsPerStep is int draws)
+            {
+                // Обе ветви Replay.Sample расходуют одно число на пример. До прогрева дополняем весь резерв.
+                long updates = checked(engine.Online.Updates - before);
+                long extra = checked(draws - updates * settings.BatchSize);
+                if (updates < 0 || extra < 0)
+                    throw new InvalidDataException("Расход генератора replay вышел за пределы резерва шага.");
+                for (long i = 0; i < extra; i++) random.NextUInt();
+                extraReplayDraws += extra;
+            }
             CheckLoss(engine);
         }
         timer.Stop();
@@ -123,14 +146,63 @@ internal static class Training
             trainMs = timer.Elapsed.TotalMilliseconds
         };
         byte[] summary;
-        if (samplingSeed.HasValue)
+        if (samplingSeed.HasValue || replayDrawsPerStep.HasValue)
         {
             var extended = JsonSerializer.SerializeToNode(metadata).AsObject();
-            extended["samplingSeed"] = samplingSeed.Value;
+            if (samplingSeed.HasValue) extended["samplingSeed"] = samplingSeed.Value;
+            if (replayDrawsPerStep.HasValue)
+            {
+                extended["replayDrawsPerStep"] = replayDrawsPerStep.Value;
+                extended["extraReplayDraws"] = extraReplayDraws;
+            }
             summary = JsonSerializer.SerializeToUtf8Bytes(extended);
         }
         else summary = JsonSerializer.SerializeToUtf8Bytes(metadata);
         return (checkpoint, summary, expected);
+    }
+
+    private static void CheckReplayResume(string checkpointPath, string hash, int? requested)
+    {
+        string path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(checkpointPath)), "summary.json");
+        JsonDocument summary;
+        try
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidDataException("Нельзя читать сводку контрольной точки через ссылку.");
+            using var stream = File.OpenRead(path);
+            summary = JsonDocument.Parse(stream);
+        }
+        catch (FileNotFoundException)
+        {
+            if (!requested.HasValue) return;
+            throw new InvalidDataException("Для продолжения с --replay-draws-per-step нужна исходная сводка summary.json.");
+        }
+
+        using (summary)
+        {
+            var root = summary.RootElement;
+            // Сначала проверяем все вхождения SHA. Последний дубликат не должен скрыть совпадение первого.
+            bool matches = root.ValueKind == JsonValueKind.Object && root.EnumerateObject().Any(field =>
+                field.NameEquals("checkpointSha256") && field.Value.ValueKind == JsonValueKind.String &&
+                string.Equals(field.Value.GetString(), hash, StringComparison.OrdinalIgnoreCase));
+            if (!matches)
+            {
+                bool hasReplayMetadata = root.ValueKind == JsonValueKind.Object &&
+                    (root.TryGetProperty("replayDrawsPerStep", out _) || root.TryGetProperty("extraReplayDraws", out _));
+                if (!requested.HasValue && !hasReplayMetadata) return;
+                throw new InvalidDataException("Сводка не подтверждает SHA-256 входной контрольной точки.");
+            }
+
+            var names = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var field in root.EnumerateObject())
+                if (!names.Add(field.Name))
+                    throw new InvalidDataException("В сводке контрольной точки повторяется имя поля.");
+            bool recorded = root.TryGetProperty("replayDrawsPerStep", out var value);
+            if (!recorded && !requested.HasValue && !root.TryGetProperty("extraReplayDraws", out _)) return;
+            if (!recorded || !requested.HasValue || value.ValueKind != JsonValueKind.Number ||
+                !value.TryGetInt32(out int saved) || saved != requested.Value)
+                throw new InvalidDataException("Для продолжения требуется тот же режим и значение --replay-draws-per-step.");
+        }
     }
 
     private static TrainingEngine LoadCheckpoint(string path, out string hash)

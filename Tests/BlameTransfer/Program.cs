@@ -282,6 +282,7 @@ internal static partial class TransferTests
         Run(1, valid);
         VerifyAdaptive(common, checkpoint, q, flat);
         VerifySampling(common, checkpoint);
+        VerifyReplayDraws(common, checkpoint);
         Check(!Directory.EnumerateFileSystemEntries(".", "*.tmp").Any(), "После отказа остались временные файлы.");
         Console.WriteLine($"BlameTransfer — успешно проверено сценариев: {runs}.");
     }

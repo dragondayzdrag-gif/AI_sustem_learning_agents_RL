@@ -13,10 +13,15 @@ internal sealed record EvaluationOptions(
 internal static class Program
 {
     private const string Usage = """
-        BlameTransfer train --settings <профиль.json> --steps <абсолютный шаг> [--checkpoint <вход.gz> | --sampling-seed <Int32>] --out <новый каталог>
+        BlameTransfer train --settings <профиль.json> --steps <абсолютный шаг> --out <новый каталог>
+          [--checkpoint <вход.gz> | --sampling-seed <Int32>] [--replay-draws-per-step <N>]
           --sampling-seed задаёт зерно после инициализации сетей только при обучении с нуля.
-          Исследование и выборка из replay используют общий генератор. Разница в расходе случайных чисел
-          при изменении размера пакета не компенсируется. При продолжении восстанавливается сохранённое состояние генератора.
+          Исследование и выборка из replay используют общий генератор. По умолчанию разница в расходе
+          случайных чисел при изменении размера пакета не компенсируется.
+          --replay-draws-per-step резервирует для replay ровно N чисел на каждый переход, включая прогрев.
+          Требуются CPU, Noisy=false, EpsilonGreedy, LinearRandom или FixedRandom и BatchSize × GradientSteps ≤ N ≤ 1024.
+          При продолжении восстанавливается сохранённый генератор. Для продолжения с резервом повторите то же N
+          и сохраните рядом с checkpoint его summary.json. Без сводки доступно только обычное продолжение без резерва.
         BlameTransfer eval --checkpoint <вход.gz> --family <номер> --seed <карта> (--start <старт> | --starts <1,2,3>)
           --policy <greedy|uniform|epsilon|softmax|normalized|adaptive> --policy-seed <целое> --steps <длина> --out <новый файл.json>
           Для epsilon укажите --epsilon <0…1>, для softmax, normalized и adaptive укажите --temperature <число больше нуля>.
@@ -60,11 +65,15 @@ internal static class Program
                 int? samplingSeed = options.Remove("--sampling-seed", out var seed) ? Integer(seed, "--sampling-seed") : null;
                 if (checkpoint != null && samplingSeed.HasValue)
                     throw new UsageException("Нельзя сочетать --sampling-seed с --checkpoint. При продолжении используется сохранённый генератор.");
+                int? replayDrawsPerStep = options.Remove("--replay-draws-per-step", out var draws)
+                    ? Integer(draws, "--replay-draws-per-step") : null;
+                if (replayDrawsPerStep is < 1 or > 1024)
+                    throw new UsageException("--replay-draws-per-step должен быть от 1 до 1024.");
                 if (!long.TryParse(Take(options, "--steps"), NumberStyles.None, CultureInfo.InvariantCulture,
                                    out long steps) || steps <= 0)
                     throw new UsageException("Абсолютный шаг должен быть положительным целым числом.");
                 RequireNoExtraOptions(options);
-                Training.Run(settings, steps, checkpoint, output, samplingSeed);
+                Training.Run(settings, steps, checkpoint, output, samplingSeed, replayDrawsPerStep);
             }
             else
             {
