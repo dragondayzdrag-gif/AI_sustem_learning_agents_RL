@@ -10,7 +10,7 @@ internal readonly record struct EvaluationMap(int Family, int Seed);
 internal sealed record EvaluationOptions(
     string CheckpointPath, EvaluationMap[] Maps, int[] Starts, string Policy,
     int BasePolicySeed, double? Epsilon, double? Temperature, int Steps, string OutputPath,
-    double? HotTemperature, int? Patience, int? TargetCount = null);
+    double? HotTemperature, int? Patience, int? TargetCount = null, int? RecoveryPause = null);
 
 internal static class Program
 {
@@ -33,6 +33,8 @@ internal static class Program
           Для epsilon укажите --epsilon <0…1>, для softmax, normalized и adaptive укажите --temperature <число больше нуля>.
           Для adaptive также укажите --hot-temperature <выше базовой> и --patience <целое число ходов без захвата от 1>.
           После этого числа ходов температура повышается со следующего хода и возвращается к базовой после захвата.
+          [--recovery-pause <1…2000000>] отмечает первую паузу из N ходов без захвата и первый захват после неё.
+          Доступно для normalized, uniform и adaptive. Для adaptive укажите N, равное --patience.
           --family -1 оставляет исходную карту. Длина оценки от 1 до 2 000 000 ходов.
           Зерно политики равно сумме --policy-seed и старта по модулю 2^32.
           При оценке из состояния обучения загружаются только настройки и веса. Сверьте checkpointSha256 с источником.
@@ -182,8 +184,18 @@ internal static class Program
             default:
                 throw new UsageException("Неизвестная политика выбора действия.");
         }
+        int? recoveryPause = options.Remove("--recovery-pause", out var pause) ? Integer(pause, "--recovery-pause") : null;
+        if (recoveryPause.HasValue)
+        {
+            if (recoveryPause is < 1 or > 2_000_000)
+                throw new UsageException("Укажите --recovery-pause от 1 до 2 000 000.");
+            if (policy is not ("normalized" or "adaptive" or "uniform"))
+                throw new UsageException("--recovery-pause доступен только для normalized, adaptive и uniform.");
+            if (policy == "adaptive" && recoveryPause != patience)
+                throw new UsageException("Для adaptive значение --recovery-pause должно совпадать с --patience.");
+        }
         return new EvaluationOptions(checkpoint, maps, starts, policy, baseSeed, epsilon, temperature,
-                                     steps, output, hotTemperature, patience, targetCount);
+                                     steps, output, hotTemperature, patience, targetCount, recoveryPause);
     }
 
     private static string CheckedPath(string value)

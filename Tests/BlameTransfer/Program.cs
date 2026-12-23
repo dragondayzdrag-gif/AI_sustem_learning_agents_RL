@@ -26,11 +26,12 @@ internal static partial class TransferTests
     };
 
     // У сети нулевые веса. Только четыре смещения выхода задают известные Q для любого наблюдения.
-    private static string Fixture(string file, float[] q, bool terminal = false, int targets = 8)
+    private static string Fixture(string file, float[] q, bool terminal = false, int targets = 8, int repeat = 3)
     {
         var settings = Profile();
         settings.EndOnCapture = terminal;
         settings.TargetCount = targets;
+        settings.EvaluationActionRepeat = repeat;
         using var engine = new TrainingEngine(settings, net =>
         {
             foreach (var block in net.ParameterBlocks) Array.Clear(block.Value);
@@ -112,7 +113,8 @@ internal static partial class TransferTests
     private sealed record Adaptive(double HotTemperature, int Patience, int Targets);
 
     private static void Compare(JsonNode row, int start, int horizon, string policy, double? arg,
-                                float[] q, string checkpointSha256, Adaptive adaptive = null, int? targetCount = null)
+                                float[] q, string checkpointSha256, Adaptive adaptive = null, int? targetCount = null,
+                                int? recoveryPause = null, int repeat = 3)
     {
         int seed = unchecked(BaseSeed + start);
         var rng = new RandomSource(seed);
@@ -120,6 +122,7 @@ internal static partial class TransferTests
         var heated = adaptive == null ? null : Sampler(q, "normalized", adaptive.HotTemperature, rng);
         var settings = Profile();
         settings.TargetCount = targetCount ?? adaptive?.Targets ?? settings.TargetCount;
+        settings.EvaluationActionRepeat = repeat;
         // У CLI учебный лимит равен семи. В эталоне используем обычный Step с заведомо большим лимитом.
         settings.EpisodeSteps = horizon + 1;
         var env = new TankEnvironment(settings, start);
@@ -175,6 +178,9 @@ internal static partial class TransferTests
         }
         if (targetCount.HasValue) expected["targetCount"] = targetCount.Value;
         else Check(!row.AsObject().ContainsKey("targetCount"), "Без флага появилось поле targetCount.");
+        if (recoveryPause.HasValue)
+            AddRecoveryExpected(expected, captures, trace.ToArray(), recoveryPause.Value, repeat);
+        else Check(!RecoveryKeys.Any(row.AsObject().ContainsKey), "Без флага появились поля паузы.");
         foreach (var (key, value) in expected.AsObject())
             Check(row.AsObject().ContainsKey(key) && JsonNode.DeepEquals(value, row[key]),
                 $"{policy}, старт {start}, длина {horizon}, расхождение в поле {key}.");
@@ -297,6 +303,7 @@ internal static partial class TransferTests
         VerifyTargetCount(common, checkpoint, q);
         VerifyInputEncoding(common);
         VerifyMaps(checkpoint);
+        VerifyRecovery(common, checkpoint, q);
         Check(!Directory.EnumerateFileSystemEntries(".", "*.tmp").Any(), "После отказа остались временные файлы.");
         Console.WriteLine($"BlameTransfer — успешно проверено сценариев: {runs}.");
     }

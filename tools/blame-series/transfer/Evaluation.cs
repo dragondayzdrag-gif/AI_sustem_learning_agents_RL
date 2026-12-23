@@ -87,6 +87,8 @@ internal static class Evaluation
         int action = 0, direction = environment.Snapshot().Direction;
         bool adaptive = options.Policy == "adaptive", hot = false;
         int lastCaptureStep = 0, hotSteps = 0, hotSwitches = 0, hotCaptures = 0;
+        int pauseStep = 0, recoveryStep = 0;
+        string prefixSha256 = null;
         var windows = new List<Window>((horizon + WindowSize - 1) / WindowSize);
         using var trace = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Span<byte> block = stackalloc byte[WindowSize * RecordBytes];
@@ -106,7 +108,13 @@ internal static class Evaluation
                 var result = environment.StepDemonstration(action);
                 if (result.Done || environment.Steps != step)
                     throw new InvalidDataException("Во время непрерывной оценки произошёл сброс или завершение эпизода.");
-                if (result.Captures > 0) lastCaptureStep = step;
+                if (result.Captures > 0)
+                {
+                    lastCaptureStep = step;
+                    if (pauseStep != 0 && recoveryStep == 0) recoveryStep = step;
+                }
+                else if (options.RecoveryPause is int pause && pauseStep == 0 && step - lastCaptureStep >= pause)
+                    pauseStep = step;
                 if (hot)
                 {
                     hotSteps++;
@@ -134,7 +142,16 @@ internal static class Evaluation
                 BinaryPrimitives.WriteInt32LittleEndian(record[16..], action);
                 BinaryPrimitives.WriteInt32LittleEndian(record[20..], environment.Score);
             }
-            trace.AppendData(block[..((to - from + 1) * RecordBytes)]);
+            var bytes = block[..((to - from + 1) * RecordBytes)];
+            if (pauseStep >= from && pauseStep <= to)
+            {
+                // Снимок хеша включает ход паузы. Продолжаем ту же трассу с первого байта следующего хода.
+                int length = (pauseStep - from + 1) * RecordBytes;
+                trace.AppendData(bytes[..length]);
+                prefixSha256 = Convert.ToHexString(trace.GetCurrentHash()).ToLowerInvariant();
+                bytes = bytes[length..];
+            }
+            trace.AppendData(bytes);
             stationarySteps += stopped;
             windows.Add(new Window(from, to, environment.Score - initialScore, environment.Score, stopped, longest));
         }
@@ -148,7 +165,8 @@ internal static class Evaluation
             captures = environment.Score, first128, after128 = environment.Score - first128,
             tailWindow, tailCaptures, stationarySteps, maxStationaryRun, stationaryTail, windows
         };
-        if (!adaptive && !options.TargetCount.HasValue && inputEncoding == null) return summary;
+        if (!adaptive && !options.TargetCount.HasValue && !options.RecoveryPause.HasValue && inputEncoding == null)
+            return summary;
         var extended = JsonSerializer.SerializeToNode(summary).AsObject();
         if (inputEncoding != null) extended["inputEncoding"] = inputEncoding;
         if (adaptive)
@@ -160,6 +178,14 @@ internal static class Evaluation
             extended["hotCaptures"] = hotCaptures;
         }
         if (options.TargetCount.HasValue) extended["targetCount"] = environment.Targets.Count;
+        if (options.RecoveryPause is int recoveryPause)
+        {
+            extended["recoveryPause"] = recoveryPause;
+            extended["pauseStep"] = pauseStep;
+            extended["prefixSha256"] = prefixSha256 ?? summary.traceSha256;
+            extended["recoveryStep"] = recoveryStep;
+            extended["actionRepeat"] = playback.EvaluationActionRepeat;
+        }
         return extended;
     }
 
