@@ -2,9 +2,9 @@
 
 ## Эра Блейма и перенос навыков
 
-[Разбор 001–030](docs/blame-series/scientist-review-030/review.md) · [Отчёт Word](<docs/blame-series/scientist-review-030/Эра Блейма — накопительный разбор 001–030.docx>) · [Прогнозы и факты 021–030](docs/blame-series/scientist-review-030/forecasts.md).
+[Раунд 031](docs/blame-series/round-031.md) при трёх целях показал экономию 15,02 % времени при увеличении пакета с 16 до 32. Порог времени чувствителен к составу повторов. [Отчёт Word](<docs/blame-series/review-031/Эра Блейма — порядок пакетов при трёх целях 031.docx>).
 
-[Раунд 030](docs/blame-series/round-030.md) подтвердил эффект переключения при одной цели. У основной группы прибавка успешных продолжений после паузы составила 20,34 процентного пункта. [Отчёт Word](<docs/blame-series/review-030/Эра Блейма — возобновление сбора при одной цели 030.docx>).
+[Разбор 001–030](docs/blame-series/scientist-review-030/review.md) · [Отчёт Word](<docs/blame-series/scientist-review-030/Эра Блейма — накопительный разбор 001–030.docx>) · [Прогнозы и факты 021–030](docs/blame-series/scientist-review-030/forecasts.md).
 
 [Скорость полного обучения](docs/blame-series/gradient-speed.md). В 16 парах процесс занял 64,60 % прежнего времени по медиане отношений. Все снимки совпали побайтно.
 
