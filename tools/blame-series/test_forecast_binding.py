@@ -49,3 +49,20 @@ class ForecastBindingTest(unittest.TestCase):
             table_forecasts(good, dict(cfg, starts=cfg["starts"][:2]))
         with self.assertRaises(ValueError):
             table_forecasts(good, dict(cfg, pair=[b, a]))
+
+    def test_stray_rows_and_repeated_conditions(self):
+        for n in range(31, 39):
+            cfg = design(n)
+            text = source(n)
+            values = table_forecasts(text, cfg)
+            tag = values[0][0]
+            row = f"| {tag} | 0 | 144 |"
+            for attempt in (row + "\n\n" + text, text + "\n\n" + row, text + "\n\n  " + row,
+                            text + "\n\n" + row.strip("|"), text + "\n\n" + row.replace(tag, "X")):
+                with self.subTest(n=n), self.assertRaises(ValueError):
+                    table_forecasts(attempt, cfg)
+            for k, size in (("trainingSeeds", 6), ("starts", 3), ("maps", 8)):
+                repeated = [cfg[k][-1]] * size
+                with self.subTest(n=n, field=k), self.assertRaises(ValueError):
+                    table_forecasts(text, dict(cfg, **{k: repeated}))
+            self.assertEqual(values, table_forecasts(text + "\n\nДополнительное объяснение.", cfg))

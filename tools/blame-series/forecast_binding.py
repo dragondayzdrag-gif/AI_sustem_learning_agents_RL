@@ -61,13 +61,20 @@ def table_forecasts(text, cfg):
         check(int(late) <= 144, "Поздних успехов больше, чем заездов")
         rows.append((mode, int(score), int(late)))
         pos += 1
+    # После пустой строки прежний разбор переставал замечать даже повтор того же режима.
+    # Остальной текст прогноза может содержать обоснование, но не второй набор строк таблицы.
+    outside = lines[:offset] + lines[pos:]
+    check(not any(line.strip().startswith("|") or line.count("|") >= 2 for line in outside),
+          "Строки численного прогноза должны быть в одной непрерывной таблице")
     names = [name for name, *_ in rows]
     requested = list(cfg.get("forecastArms", cfg["pair"]))
     check(len(names) == len(set(names)) and names == requested and set(cfg["pair"]) <= set(names),
           "Состав или порядок прогнозов отличается от плана")
-    check(len(cfg["trainingSeeds"]) == 6 and len(cfg["starts"]) == 3
-          and sum(f > 0 for f, m in cfg["maps"]) == 8,
-          "Таблица рассчитана на 144 заезда на сложных картах")
+    seeds, starts = cfg["trainingSeeds"], cfg["starts"]
+    maps = [m for f, m in cfg["maps"] if f > 0]
+    check(len(seeds) == len(set(seeds)) == 6 and len(starts) == len(set(starts)) == 3
+          and len(maps) == len(set(maps)) == 8 and all(type(v) is int for v in [*seeds, *starts, *maps]),
+          "Таблица рассчитана на 144 разных сочетания номера обучения, старта и сложной карты")
     return rows
 
 
