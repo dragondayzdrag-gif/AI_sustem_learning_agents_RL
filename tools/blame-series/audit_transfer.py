@@ -51,6 +51,9 @@ def read_cases(csv_path, cfg):
             for field in ("hotSteps", "hotSwitches", "hotCaptures"):
                 row[field] = int(row[field])
             validate_hot(row, cfg, "/adaptive:" in row["arm"])
+        if "recoveryPause" in cfg:
+            from recovery import read_recovery
+            read_recovery(row)
         key = (row["arm"], row["trainSeed"], row["family"], row["mapSeed"], row["start"])
         check(key in expected, "Лишнее или повторное условие проверки")
         expected.remove(key)
@@ -97,7 +100,9 @@ def audit(number):
         train = read_json(folder / "Обучение.json")
         if "stages" in reg:
             from stage_selection import validate_selection
-            validate_selection(reg, folder, local=False)
+            from stage_training import check_public_training
+            reports = validate_selection(reg, folder, local=False)
+            check_public_training(reg, reports, train)
         elif "probe" in reg:
             from short_probe import check_receipt, validate_screen
             validate_screen(reg, folder, local=False)

@@ -155,6 +155,7 @@ def _entry(cfg, model, header, previous, text, wall):
     summary = _parse(text)
     prior = previous["models"][model]["summary"] if previous else None
     _check_summary(cfg, model, header["steps"], prior, summary)
+    check(wall + 0.001 >= summary["trainMs"], "Время обучения превышает время процесса " + model)
     return dict(profileSha256=cfg["profileHashes"][model], summarySha256=_sha(text),
                 wallMs=wall, summary=summary, summaryJson=text)
 
@@ -245,6 +246,18 @@ def _merged(cfg, reports, model):
     for field in _SUMS:
         summary[field] = sum(part[field] for part in parts)
     return summary
+
+
+def check_public_training(cfg, reports, rows):
+    """Восстанавливаем каждую открытую строку из уже проверенных отчётов ступеней."""
+    fields = ("seed", "steps", "totalUpdates", "totalEpisodes", "parameterCount", "trainMs",
+              "completedEpisodeCaptures", "weightsSha256", "checkpointSha256", "samplingSeed",
+              "replayDrawsPerStep", "extraReplayDraws")
+    expected = []
+    for model in sorted(cfg["profileHashes"]):
+        merged = _merged(cfg, reports, model)
+        expected.append(dict(model=model, **{k: merged[k] for k in fields}))
+    check(rows == expected, "Общая таблица обучения расходится со ступенями")
 
 
 def _verify_merged(target, summary):

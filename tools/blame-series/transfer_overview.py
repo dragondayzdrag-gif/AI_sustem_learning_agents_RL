@@ -24,6 +24,8 @@ NAMES = {
     26: "Повтор при одной цели и отбор",
     27: "Отсев при трёх целях",
     28: "Отсев при одной цели",
+    29: "Возобновление сбора при трёх целях",
+    30: "Возобновление сбора при одной цели",
 }
 
 
@@ -71,6 +73,10 @@ def study(n):
         packets = read_json(folder / "Короткий отбор.json")["packets"]
         probes = [r for pair in packets.values() for p in pair.values() for r in p["cases"]]
         screen = dict(screenRuns=len(probes), screenSteps=sum(r["horizon"] for r in probes))
+    if "recovery" in result:
+        r = result["recovery"]["A"]
+        screen.update(recoveryDifference=r["meanDifference"], recoveryInterval95=r["interval95"],
+                      recoveryImprovedSeeds=r["improvedSeeds"])
     return dict(number=n, criterionMet=result["criterionMet"], primaryDomain=result.get("pairedDomain", "all"), **screen,
                 runs=len(rows), steps=len(rows) * reg["horizon"], newNetworks=count,
                 trainingSteps=count * reg.get("steps", 0), timeRatio=ratio, reference=left, candidate=right,
@@ -138,6 +144,18 @@ def markdown(studies):
         n = s["number"]
         lines.append(f"| {n:03} | " + "`" + s["reference"]["arm"] + "`" + " | " +
                      "`" + s["candidate"]["arm"] + "`" + f" | [Протокол](round-{n:03}-preregistration.md) |")
+    recovery = [s for s in studies if "recoveryDifference" in s]
+    if recovery:
+        lines += ["", "## Возобновление сбора", "",
+                  "В верхней таблице указана разность полного счёта. В решении по 029–030 главный показатель — "
+                  "изменение вероятности захвата за тысячу ходов после первой общей паузы на сложных картах. "
+                  "Здесь показана группа A. Каждое обучение имеет равный вес.", "",
+                  "| Раунд | Разность, п. п. | Интервал 95 %, п. п. | Улучшений |", "| --- | ---: | ---: | ---: |"]
+        for s in recovery:
+            delta, bounds = s["recoveryDifference"], s["recoveryInterval95"]
+            estimate = fmt(100 * delta) if delta is not None else "Нет оценки"
+            interval = " … ".join(fmt(100 * x) for x in bounds) if bounds else "Нет оценки"
+            lines.append(f"| {s['number']:03} | {estimate} | {interval} | {s['recoveryImprovedSeeds']}/6 |")
     lines += ["", "[Сводка в JSON](transfer-overview.json) · [Итоги с первоисточниками](literature.md) · "
               "[Команды воспроизведения](../../tools/blame-series/transfer/README.md)", ""]
     return "\n".join(lines)

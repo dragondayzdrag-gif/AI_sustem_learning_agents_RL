@@ -94,6 +94,9 @@ def check_cases(folder, cfg, rows):
         policy, _, arg = mode.partition(":")
         for r in cases:
             validate_case(r, cfg["horizon"], evaluation_targets(cfg))
+            if "recoveryPause" in cfg:
+                from recovery import validate_recovery
+                validate_recovery(r, cfg)
             arm, seed = ("uniform", 0) if mode == "uniform" else (g + "/" + mode, s)
             row = keyed.pop((arm, seed, f, m, r["start"]))
             check(r["policy"] == policy and r["basePolicySeed"] == cfg["policySeed"]

@@ -152,6 +152,19 @@ def design(number):
                    policySeed=220027, probe=dict(maps=screening, starts=[927201, 927223, 927247], policySeed=320027),
                    pair=["full/normalized:1.8", "early/normalized:1.8"])
         return cfg
+    if number in (29, 30):
+        source = number - 4
+        cfg = design(source)
+        del cfg["probe"], cfg["orders"]
+        groups = ["A", "B"]
+        cfg.update(sourceRound=source, groups=groups, profiles={g: cfg["profiles"][g] for g in groups},
+                   starts=[829201, 829223, 829247], policySeed=220029,
+                   maps=[[i // 4, 29122000 + d] for i, d in enumerate((1, 2, 3, 4, 26, 27, 30, 31, 51, 56, 58, 64))],
+                   evaluationTargets=cfg["defaults"]["TargetCount"], recoveryPause=1000,
+                   adaptive=dict(hotTemperature=6, patience=1000),
+                   modes=["normalized:1.8", "adaptive:1.8", "normalized:6", "uniform"],
+                   pair=["A/normalized:1.8", "A/adaptive:1.8"])
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 

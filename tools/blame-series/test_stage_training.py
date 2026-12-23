@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 import train_transfer
 from audit_archive import check_training
-from stage_training import materialize, train_to, validate_stages
+from stage_training import check_public_training, materialize, train_to, validate_stages
 
 
 def sha(data):
@@ -322,7 +322,8 @@ class StageTrainingTest(unittest.TestCase):
         valid = json.loads(file.read_bytes())
         for key, value in (("initialSteps", 0), ("inputCheckpointSha256", "0" * 64), ("samplingSeed", 941),
                            ("checkpointSha256", "0" * 64), ("totalEpisodes", 9), ("updates", 0),
-                           ("extraReplayDraws", 1), ("replayDrawsPerStep", 16), ("trainMs", -1)):
+                           ("extraReplayDraws", 1), ("replayDrawsPerStep", 16), ("trainMs", -1),
+                           ("trainMs", 1000000)):
             report = deepcopy(valid)
             row = report["models"][self.order[0]]
             row["summary"][key] = value
@@ -409,6 +410,23 @@ class StageTrainingTest(unittest.TestCase):
         check_training(self.series, self.folder, registration)
         self.assertEqual(snapshot(self.folder / "stages"), before)
         self.process.assert_not_called()
+
+    def test_public_training_must_match_all_parts(self):
+        self.configure(28)
+        self.register(*self.stages)
+        materialize(self.cfg, self.folder)
+        reports = validate_stages(self.cfg, self.folder, local=False)
+        rows = []
+        for model in sorted(self.order):
+            part = json.loads((self.folder / "training" / model / "summary.json").read_bytes())
+            keys = ("seed", "steps", "totalUpdates", "totalEpisodes", "parameterCount", "trainMs",
+                    "completedEpisodeCaptures", "weightsSha256", "checkpointSha256", "samplingSeed",
+                    "replayDrawsPerStep", "extraReplayDraws")
+            rows.append(dict(model=model, **{k: part[k] for k in keys}))
+        check_public_training(self.cfg, reports, rows)
+        rows[0]["completedEpisodeCaptures"] += 1
+        with self.assertRaisesRegex(ValueError, "расходится со ступенями"):
+            check_public_training(self.cfg, reports, rows)
 
     def test_existing_foreign_data_cannot_be_replaced(self):
         self.register(*self.stages)

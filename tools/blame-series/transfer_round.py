@@ -119,6 +119,8 @@ def evaluate(task):
         command.extend(["--epsilon" if policy == "epsilon" else "--temperature", arg])
     if "evaluationTargets" in cfg:
         command.extend(["--target-count", str(evaluation_targets(cfg))])
+    if "recoveryPause" in cfg:
+        command.extend(["--recovery-pause", str(cfg["recoveryPause"])])
     if policy == "adaptive":
         command.extend(["--hot-temperature", str(cfg["adaptive"]["hotTemperature"]),
                         "--patience", str(cfg["adaptive"]["patience"])])
@@ -158,6 +160,9 @@ def evaluate(task):
         check(row["checkpointSha256"].lower() == cfg["weights"][model + ".gz"]
               and row["checkpointStep"] == cfg.get("steps", 6146048), "Другие веса")
         validate_case(row, cfg["horizon"], evaluation_targets(cfg))
+        if "recoveryPause" in cfg:
+            from recovery import validate_recovery
+            validate_recovery(row, cfg)
         if policy == "adaptive":
             check(row["patience"] == cfg["adaptive"]["patience"]
                   and math.isclose(row["hotTemperature"], cfg["adaptive"]["hotTemperature"], abs_tol=1e-7),
@@ -187,7 +192,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in range(12, 29), "Для этого раунда не задан критерий")
+    check(number in range(12, 31), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -240,6 +245,10 @@ def summarize(rows, cfg):
     if number in (27, 28):
         from stage_selection import compare_schedules
         result.update(compare_schedules(arms, cfg))
+    if number in (29, 30):
+        from recovery import recovery_outcomes
+        result.update(recovery_outcomes(arms, cfg))
+        result["pairedDomain"] = "family>0"
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
@@ -403,6 +412,9 @@ def run(dotnet, dll, number, workers):
                 if "adaptive" in cfg:
                     row.update({k: case.get(k, 0) for k in ("hotSteps", "hotSwitches", "hotCaptures")})
                     validate_hot(row, cfg, mode.startswith("adaptive:"))
+                if "recoveryPause" in cfg:
+                    from recovery import recovery_fields
+                    row.update(recovery_fields(case))
                 if "evaluationTargets" in cfg:
                     row["targetCount"] = case["targetCount"]
                 if "inputEncodings" in cfg:
