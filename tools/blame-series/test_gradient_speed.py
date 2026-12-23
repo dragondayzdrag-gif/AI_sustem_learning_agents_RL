@@ -8,6 +8,13 @@ from transfer_round import DOCS, read_json
 
 
 class GradientSpeedTest(unittest.TestCase):
+    def test_only_archived_pair_for_end_to_end_times(self):
+        from benchmark_gradient import BEFORE_REPLAY, ADAM_OPTIMIZED, DENSE_OPTIMIZED
+        self.assertEqual(identify(dict(reference=BEFORE_REPLAY, candidate=ADAM_OPTIMIZED)), "combined")
+        for old, new in [(ADAM_OPTIMIZED, BEFORE_REPLAY), (BEFORE_REPLAY, DENSE_OPTIMIZED)]:
+            with self.assertRaises(ValueError):
+                identify(dict(reference=old, candidate=new))
+
     def test_hashes_and_times_for_full_runs(self):
         older = read_json(DOCS / "gradient-speed.json")
         newer = read_json(DOCS / "gradient-skip.json")

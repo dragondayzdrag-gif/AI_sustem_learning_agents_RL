@@ -18,9 +18,12 @@ DENSE_REFERENCE = "40f2510953778efe9f9f92a8b81b1c2a891ee56aedcb9afa8049073b90878
 DENSE_OPTIMIZED = "69454b7f89f455d7ba2e7bfe0bc4aaf07e27ad4142ca239a416628a532346bb4"
 ADAM_REFERENCE = "9b76d0a1f126558715d5d805e5f4905a7d9f7fb225af6d1f2617edb878937240"
 ADAM_OPTIMIZED = "071431657ae255e1a9bcff188bbd7f535dd66b5125b265502cd834e1eaa05e67"
+BEFORE_REPLAY = "109e62fc79e8744ac2e76f91892c6b3c185bc5ac062726a245939c22fcc3b189"
 
 
 def identify(signature):
+    if signature == {"reference": BEFORE_REPLAY, "candidate": ADAM_OPTIMIZED}:
+        return "combined"
     if signature == {"reference": ADAM_REFERENCE, "candidate": ADAM_OPTIMIZED}:
         return "adam"
     if signature == {"reference": DENSE_REFERENCE, "candidate": DENSE_OPTIMIZED}:
@@ -65,7 +68,7 @@ def aggregate(rows, dense=False):
 
 
 def verify(data):
-    dense = identify(data["binaries"]) in ("dense38", "adam")
+    dense = identify(data["binaries"]) in ("dense38", "adam", "combined")
     check(data["results"] == aggregate(data["runs"], dense), "Пересчёт времени не совпал")
     for record in data["runs"]:
         cfg = read_json(DOCS / f"review-{record['round']:03}/registration.json")
@@ -79,7 +82,7 @@ def verify(data):
 def compare(dotnet, reference, candidate, scratch, on_pair=None):
     binaries = dict(reference=reference, candidate=candidate)
     signature = {k: digest(v) for k, v in binaries.items()}
-    dense = identify(signature) in ("dense38", "adam")
+    dense = identify(signature) in ("dense38", "adam", "combined")
     runs = []
     for n, model, first in cases(dense):
         folder = SERIES / f"round-{n:03}"
