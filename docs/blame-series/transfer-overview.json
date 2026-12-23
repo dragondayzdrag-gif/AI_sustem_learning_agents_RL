@@ -1908,5 +1908,330 @@
     "hardDifference": 19.06944444444443,
     "hardLateChange": 14,
     "hardActiveChange": 0.03749999999999998
+  },
+  {
+    "number": 40,
+    "criterionMet": true,
+    "primaryDomain": "family>0",
+    "recoveryDifference": 0.12892846411153047,
+    "recoveryInterval95": [
+      0.07063690187259981,
+      0.18983253588516746
+    ],
+    "recoveryImprovedSeeds": 6,
+    "schedules": {
+      "A": {
+        "donor": {
+          "count": 144,
+          "totals": [
+            3154,
+            2980,
+            2481,
+            2096,
+            4136,
+            2607
+          ],
+          "goals": 17454,
+          "allGoals": 31227,
+          "late": 115,
+          "active": 3167,
+          "hotSteps": 899672,
+          "hotSwitches": 450,
+          "hotCaptures": 1558
+        },
+        "own": {
+          "count": 144,
+          "totals": [
+            3772,
+            3511,
+            2721,
+            2542,
+            4845,
+            3353
+          ],
+          "goals": 20744,
+          "allGoals": 35802,
+          "late": 122,
+          "active": 3361,
+          "hotSteps": 899672,
+          "hotSwitches": 450,
+          "hotCaptures": 410
+        },
+        "mean": 22.84722222222222,
+        "interval95": [
+          16.902777777777775,
+          28.1875
+        ],
+        "improvedSeeds": 6,
+        "thresholds": {
+          "hard": true,
+          "wins": true,
+          "all": true,
+          "late": true,
+          "active": true
+        },
+        "criterionMet": true
+      },
+      "B": {
+        "donor": {
+          "count": 144,
+          "totals": [
+            1677,
+            1937,
+            2574,
+            2757,
+            2060,
+            1634
+          ],
+          "goals": 12639,
+          "allGoals": 22685,
+          "late": 103,
+          "active": 2675,
+          "hotSteps": 1110607,
+          "hotSwitches": 508,
+          "hotCaptures": 1776
+        },
+        "own": {
+          "count": 144,
+          "totals": [
+            1997,
+            2320,
+            3209,
+            3032,
+            3065,
+            1940
+          ],
+          "goals": 15563,
+          "allGoals": 27385,
+          "late": 117,
+          "active": 2874,
+          "hotSteps": 1110607,
+          "hotSwitches": 508,
+          "hotCaptures": 446
+        },
+        "mean": 20.305555555555557,
+        "interval95": [
+          12.951388888888891,
+          29.791666666666668
+        ],
+        "improvedSeeds": 6,
+        "thresholds": {
+          "hard": true,
+          "wins": true,
+          "all": true,
+          "late": true,
+          "active": true
+        },
+        "criterionMet": true
+      },
+      "C": {
+        "donor": {
+          "count": 144,
+          "totals": [
+            2268,
+            1224,
+            2326,
+            3028,
+            1377,
+            3038
+          ],
+          "goals": 13261,
+          "allGoals": 24911,
+          "late": 107,
+          "active": 2775,
+          "hotSteps": 1087003,
+          "hotSwitches": 545,
+          "hotCaptures": 1992
+        },
+        "own": {
+          "count": 144,
+          "totals": [
+            2897,
+            1578,
+            2760,
+            3311,
+            1803,
+            3658
+          ],
+          "goals": 16007,
+          "allGoals": 29705,
+          "late": 125,
+          "active": 2879,
+          "hotSteps": 1087003,
+          "hotSwitches": 545,
+          "hotCaptures": 490
+        },
+        "mean": 19.069444444444443,
+        "interval95": [
+          14.875,
+          23.326388888888886
+        ],
+        "improvedSeeds": 6,
+        "thresholds": {
+          "hard": true,
+          "wins": true,
+          "all": true,
+          "late": true,
+          "active": true
+        },
+        "criterionMet": true
+      },
+      "D": {
+        "donor": {
+          "count": 144,
+          "totals": [
+            3117,
+            1927,
+            1791,
+            3076,
+            2732,
+            3769
+          ],
+          "goals": 16412,
+          "allGoals": 32314,
+          "late": 107,
+          "active": 3124,
+          "hotSteps": 940437,
+          "hotSwitches": 453,
+          "hotCaptures": 1772
+        },
+        "own": {
+          "count": 144,
+          "totals": [
+            3709,
+            2420,
+            2326,
+            3537,
+            3121,
+            4105
+          ],
+          "goals": 19218,
+          "allGoals": 36391,
+          "late": 119,
+          "active": 3256,
+          "hotSteps": 940437,
+          "hotSwitches": 453,
+          "hotCaptures": 399
+        },
+        "mean": 19.48611111111111,
+        "interval95": [
+          16.618055555555554,
+          22.277777777777782
+        ],
+        "improvedSeeds": 6,
+        "thresholds": {
+          "hard": true,
+          "wins": true,
+          "all": true,
+          "late": true,
+          "active": true
+        },
+        "criterionMet": true
+      },
+      "all": {
+        "donor": {
+          "count": 576,
+          "totals": [
+            10216,
+            8068,
+            9172,
+            10957,
+            10305,
+            11048
+          ],
+          "goals": 59766,
+          "allGoals": 111137,
+          "late": 432,
+          "active": 11741,
+          "hotSteps": 4037719,
+          "hotSwitches": 1956,
+          "hotCaptures": 7098
+        },
+        "own": {
+          "count": 576,
+          "totals": [
+            12375,
+            9829,
+            11016,
+            12422,
+            12834,
+            13056
+          ],
+          "goals": 71532,
+          "allGoals": 129283,
+          "late": 483,
+          "active": 12370,
+          "hotSteps": 4037719,
+          "hotSwitches": 1956,
+          "hotCaptures": 1745
+        },
+        "mean": 20.427083333333332,
+        "interval95": [
+          17.74826388888889,
+          23.227430555555554
+        ],
+        "improvedSeeds": 6,
+        "thresholds": {
+          "hard": true,
+          "wins": true,
+          "all": true,
+          "late": true,
+          "active": true
+        },
+        "criterionMet": true
+      }
+    },
+    "runs": 2628,
+    "steps": 52560000,
+    "newNetworks": 0,
+    "trainingSteps": 0,
+    "timeRatio": null,
+    "reference": {
+      "arm": "D/yoked:1.8",
+      "total": 216,
+      "mean": 149.60185185185185,
+      "hard": 144,
+      "hardMean": 113.97222222222223,
+      "hardMedian": 90.5,
+      "hardLate": 107,
+      "hardEmpty": 35,
+      "hardActive": 0.5423611111111111,
+      "trainMs": [
+        9965.1536,
+        9960.1304,
+        9944.6476,
+        9788.0738,
+        9882.6447,
+        9509.8315
+      ]
+    },
+    "candidate": {
+      "arm": "D/adaptive:1.8",
+      "total": 216,
+      "mean": 168.47685185185185,
+      "hard": 144,
+      "hardMean": 133.45833333333334,
+      "hardMedian": 110.5,
+      "hardLate": 119,
+      "hardEmpty": 21,
+      "hardActive": 0.5652777777777778,
+      "trainMs": [
+        9965.1536,
+        9960.1304,
+        9944.6476,
+        9788.0738,
+        9882.6447,
+        9509.8315
+      ]
+    },
+    "improvedSeeds": 6,
+    "difference": 19.48611111111111,
+    "interval95": [
+      16.618055555555557,
+      22.277777777777775
+    ],
+    "hardDifference": 19.486111111111114,
+    "hardLateChange": 12,
+    "hardActiveChange": 0.022916666666666696
   }
 ]
