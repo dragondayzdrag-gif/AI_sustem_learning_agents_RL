@@ -86,7 +86,15 @@ def study(n):
     if "routingReceipt" in reg:
         screen.update(repeatedNetworks=2, repeatedSteps=2 * reg["steps"])
     if "probeWidths" in reg:
-        screen.update(screenCriterion=result["screenCriterion"], recoveryCriterion=result["recoveryCriterion"])
+        choices = reg["probeDecisions"]["chosen"]
+        effect = result["selection"]["adaptive:1.8"]
+        two, three = (effect["selected"][k] for k in ("2", "3"))
+        screen.update(screenCriterion=result["screenCriterion"], recoveryCriterion=result["recoveryCriterion"],
+                      chosenSame=sum(choices["2"][g] == choices["3"][g] for g in reg["groups"]),
+                      shortToRandom=effect["details"]["2"]["ratio"],
+                      shortToFull=two["goals"] / three["goals"] if three["goals"] else None,
+                      shortToFullOverall=two["allGoals"] / three["allGoals"] if three["allGoals"] else None,
+                      shortWins=two["wins"], shortStable=sum(x["criterionMet"] for x in effect["excludingMap"].values()))
     if "recovery" in result:
         r = result["recovery"]["A"]
         screen.update(recoveryDifference=r["meanDifference"], recoveryInterval95=r["interval95"],
@@ -126,8 +134,8 @@ def markdown(studies):
     repeats = sum(s.get("repeatedNetworks", 0) for s in studies)
     if repeats:
         duplicate = sum(s.get("repeatedSteps", 0) for s in studies)
-        lines[6:6] = [f"Дополнительно воспроизвели {repeats} сетей непрерывным обучением с нуля, "
-                      f"ещё {fmt(duplicate, 0)} переходов. В 027–028 время стратегии включает запуск, сохранение, "
+        lines[6:6] = [f"Число сетей, воспроизведённых дополнительным обучением с нуля, — {repeats}. "
+                      f"На повторы ушло ещё {fmt(duplicate, 0)} переходов. В 027–028 время стратегии включает запуск, сохранение, "
                       "продолжение и отбор. В остальных строках с обучением приведено время учебного цикла.", ""]
     for s in studies:
         n = s["number"]
@@ -164,15 +172,33 @@ def markdown(studies):
     recovery = [s for s in studies if "recoveryDifference" in s]
     if recovery:
         lines += ["", "## Возобновление сбора", "",
-                  "В верхней таблице указана разность полного счёта. В решении по 029–030 главный показатель — "
-                  "изменение вероятности захвата за тысячу ходов после первой общей паузы на сложных картах. "
-                  "Здесь показана группа A. Каждое обучение имеет равный вес.", "",
+                  "В верхней таблице указана разность полного счёта. Здесь показана группа A и изменение вероятности "
+                  "захвата за тысячу ходов после первой общей паузы на сложных картах. Каждое обучение имеет равный вес. "
+                  "В 029–030 это главный показатель. В 037–038 решение дополнительно зависит от отбора сетей. "
+                  "В проверке по чужому расписанию сопоставление с постоянной температурой вспомогательное.", "",
                   "| Раунд | Разность, п. п. | Интервал 95 %, п. п. | Улучшений |", "| --- | ---: | ---: | ---: |"]
         for s in recovery:
             delta, bounds = s["recoveryDifference"], s["recoveryInterval95"]
             estimate = fmt(100 * delta) if delta is not None else "Нет оценки"
             interval = " … ".join(fmt(100 * x) for x in bounds) if bounds else "Нет оценки"
             lines.append(f"| {s['number']:03} | {estimate} | {interval} | {s['recoveryImprovedSeeds']}/6 |")
+    screens = [s for s in studies if "shortToRandom" in s]
+    if screens:
+        lines += ["", "## Выбор сети по двум стартам", "",
+                  "В каждом из четырёх профилей выбираем одну из шести готовых сетей до итоговой оценки. "
+                  "Сравниваем с равновероятным выбором внутри профиля и выбором по трём стартам. "
+                  "Оцениваем со сменой температуры. В последнем столбце число положительных решений об отборе "
+                  "при восьми отдельных исключениях по одной сложной итоговой карте.", "",
+                  "| Раунд | Возврат A | Отбор | Совпало сетей | К случайной сети¹ | Побед¹ | К трём стартам¹ | К трём на всех | Без карты |",
+                  "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+        def percent(r):
+            return fmt(100 * r, 2) + " %" if r is not None else "Нет оценки"
+        for s in screens:
+            lines.append(f"| {s['number']:03} | {'Да' if s['recoveryCriterion'] else 'Нет'} | "
+                         f"{'Да' if s['screenCriterion'] else 'Нет'} | {s['chosenSame']}/4 | {percent(s['shortToRandom'])} | "
+                         f"{s['shortWins']}/4 | {percent(s['shortToFull'])} | {percent(s['shortToFullOverall'])} | "
+                         f"{s['shortStable']}/8 |")
+        lines += ["", "¹ Средний счёт на сложных картах. Победа требует превысить среднее по шести сетям профиля."]
     lines += ["", "[Сводка в JSON](transfer-overview.json) · [Итоги с первоисточниками](literature.md) · "
               "[Команды воспроизведения](../../tools/blame-series/transfer/README.md)", ""]
     return "\n".join(lines)
