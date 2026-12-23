@@ -1,0 +1,102 @@
+{
+  "round": 37,
+  "designSha256": "6d4c7afde8c629a995991fb0ceade67f290a74a52fa020ebee52efb4c0a45f24",
+  "probeGeometry": "28fced283c6bf6f3caa085346b35f9cadccc13309fd18fdea91428cbd446c885",
+  "probeReport": "77d2c2426538b5702e3c31507b1193cb811c7332a777c63e526fb74372518c05",
+  "probeDecisions": {
+    "scores": {
+      "2": {
+        "A-seed1141": 123,
+        "A-seed1142": 146,
+        "A-seed1143": 144,
+        "A-seed1144": 140,
+        "A-seed1145": 158,
+        "A-seed1146": 153,
+        "B-seed1141": 116,
+        "B-seed1142": 142,
+        "B-seed1143": 111,
+        "B-seed1144": 119,
+        "B-seed1145": 137,
+        "B-seed1146": 131,
+        "C-seed1141": 143,
+        "C-seed1142": 145,
+        "C-seed1143": 140,
+        "C-seed1144": 135,
+        "C-seed1145": 113,
+        "C-seed1146": 133,
+        "D-seed1141": 113,
+        "D-seed1142": 157,
+        "D-seed1143": 121,
+        "D-seed1144": 107,
+        "D-seed1145": 78,
+        "D-seed1146": 134
+      },
+      "3": {
+        "A-seed1141": 169,
+        "A-seed1142": 195,
+        "A-seed1143": 212,
+        "A-seed1144": 166,
+        "A-seed1145": 213,
+        "A-seed1146": 204,
+        "B-seed1141": 154,
+        "B-seed1142": 215,
+        "B-seed1143": 170,
+        "B-seed1144": 159,
+        "B-seed1145": 191,
+        "B-seed1146": 197,
+        "C-seed1141": 211,
+        "C-seed1142": 204,
+        "C-seed1143": 207,
+        "C-seed1144": 196,
+        "C-seed1145": 161,
+        "C-seed1146": 191,
+        "D-seed1141": 148,
+        "D-seed1142": 220,
+        "D-seed1143": 170,
+        "D-seed1144": 151,
+        "D-seed1145": 116,
+        "D-seed1146": 191
+      }
+    },
+    "chosen": {
+      "2": {
+        "A": 1145,
+        "B": 1142,
+        "C": 1142,
+        "D": 1142
+      },
+      "3": {
+        "A": 1145,
+        "B": 1142,
+        "C": 1141,
+        "D": 1142
+      }
+    }
+  },
+  "weights": {
+    "A-seed1141.gz": "58939dfe272bd897a551fd0b37eb04d8fdbdfde2671637d9c77cb377d16adef0",
+    "A-seed1142.gz": "47d16445fe6d0b0efd85e5b7be83524f1cb2fa10302fc242e75d0eab88cfd61b",
+    "A-seed1143.gz": "94436d55474e114cece2dab825df034606b4bda973c05ac623b650361d292a84",
+    "A-seed1144.gz": "f6587256ee6520d442b8f3dc1f42e3e8497d147d636097a865176406835efa9c",
+    "A-seed1145.gz": "306e41a158b0a2f7f2f027065c3a3c98bfd77db3fcf7836e45c4e8d601877e54",
+    "A-seed1146.gz": "68063da68f29a480ee4eb2033372e00479422f35e02b56cac53bcd3509b4e940",
+    "B-seed1141.gz": "7d3d193d944cdb2881b5e3e2b9170c3bf2ebbd936be9509a12c34ec2156d51ad",
+    "B-seed1142.gz": "c252d2df2b08366bda010345b71aa09e0dde382ebb177437821d9854fd5cfb9d",
+    "B-seed1143.gz": "539b4bb36f2c6b3397c228f5e948e42b98db0659ab4e44bab133002271757308",
+    "B-seed1144.gz": "1eceead6b5ab96497a29b104c798c45ceb8ac1f1220a9d9796fb4fd72669bb08",
+    "B-seed1145.gz": "027d0bd0c0eef90ca2ad36f0cbcb6854ba2d6bdea686dfd958eb1e7f956c69fc",
+    "B-seed1146.gz": "a8e59b288e8b57f9ea51cc2d986402cd597e3dc4bfc70d25d655eecb02fa8c59",
+    "C-seed1141.gz": "641be5f2b60de14a62969829e73059d9b494f7016de295dcbf018e050adf657b",
+    "C-seed1142.gz": "b47c7248bd322c81b61d6f4c27a14d4dd74dc82e09b5217bae349f0a73732d65",
+    "C-seed1143.gz": "58ffbd1f733f2a3a269eee1d17ad7c17b1cce2a94627cf18a0dcdbc4cb776d1e",
+    "C-seed1144.gz": "256bc250fec6e8c641533d3c472a70c52abbf4f5285f3a7bf9ece99e4117f097",
+    "C-seed1145.gz": "9c80edef9032ead5002210d958c403fdade2ecc995f94da1aa008e80504e3e1c",
+    "C-seed1146.gz": "3787d20dffb75339ea6a83392971ae94b3bf14c365577d4a3db4a99e796d3e0a",
+    "D-seed1141.gz": "c2cbfa4e3f1a9ef8cc7f496ffcac29a954b1e2fc55b4e1dec539d0f1736f1758",
+    "D-seed1142.gz": "30d7fdc6e3e93a8830428c984ebf35968c86fbb2df3959eecfe4565a1447a22f",
+    "D-seed1143.gz": "857064a3d4f4483cafc1f689f38430b0c9cb975905a1dda232e2e8f2b3c5e85b",
+    "D-seed1144.gz": "88e2167e30c24830712155bef5050f2d8aae4a7a6b01c1e87557bb8678ff831f",
+    "D-seed1145.gz": "9b10f8ee41deeb41c393e03f995eaab75d675755355cc973961cbc073bf12dc4",
+    "D-seed1146.gz": "dea88903dd6767c3328fe3c60fc66bd1e81b5271a419cd0af3ffee68e26d4afa"
+  }
+}
