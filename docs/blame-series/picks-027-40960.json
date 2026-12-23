@@ -1,0 +1,114 @@
+{
+  "stage": 40960,
+  "results": {
+    "weights": {
+      "A-seed1041.gz": "0b511d9b81c1fa7807c42db309d2b19bc8d55ebde44ebc6df4cb58a510b4473c",
+      "B-seed1041.gz": "93b3eabb94ed5d524e523111eb8972d446a0b578136bc3dc9563b1f118151ca3",
+      "C-seed1041.gz": "5be8295491da41567c57d61930c4dc90746b4dc4f804f6b24608b68f2af96a66",
+      "D-seed1041.gz": "bddc892c243216b17b87ac1c6dbc8587ffc9b54bc3249f167ae9590aa2fa29cc",
+      "D-seed1042.gz": "adbf10e782ff98f11fd5c257fdf6e8e6c092cc2770865133f0752280135806a0",
+      "C-seed1042.gz": "759e739c28e4c32a67d79d462de9c6c4fa669ac4a5948f88fe33b8eb0969b034",
+      "B-seed1042.gz": "2b4dda235e9228df8dab27c92404866aa4be6c6bfe1c0e66787ab16b3ba969d7",
+      "A-seed1042.gz": "78baea7bafb41c9b40bc1f22c8778ab87223e5d56d9551c20dd4185f3a2a27a3",
+      "B-seed1043.gz": "025a4a9ca6dafed68dd62d098b5192f26d2ba0f8eeb5469a57763fb9c5815ced",
+      "D-seed1043.gz": "a0b62a8bb7459b5e729e4a31ae98180ea385da74cbffb52ec43f7588749bd3cb",
+      "A-seed1043.gz": "92f58326ade1b355077dd6e17efaae21724c0ff55d7ee8aa6b8ff3e33a775595",
+      "C-seed1043.gz": "e1ab7e9b2e813297eb51e1f2216ab7859c39271309ea08e88164aa383eebfdc5",
+      "C-seed1044.gz": "318261a5f7c2ae54ff2fd7698b2880b3cc73e0fd32ed4fd04468e4a0879212df",
+      "A-seed1044.gz": "cd7bcfec6fc04facc3de2a937733a8a65186f56023b9884f2a5c22e4ccfd57df",
+      "D-seed1044.gz": "c442c8a4479b94f38dd15caad01c1d5e71da9fff66129ef5f58d7f13161e9cc7",
+      "B-seed1044.gz": "46b1f8ccd806cda998a58530ddb02abeedce1872d6163ba390bdea007a2198a4",
+      "A-seed1045.gz": "b1a0bdc49bc2067e3adca2c9753909dcf9d80f0cf33ec7f183015bdf3c4d9bbe",
+      "C-seed1045.gz": "4d32e67eb7e2ecf9586b16abc496f3e0907ffc45ac4e068873b799a40b5ff093",
+      "B-seed1045.gz": "a239f63a7e8893bb5a8465495fb2fd748295ea70b14bb47de552f8bc3b8c0bd0",
+      "D-seed1045.gz": "9cb5fbf034771e8cfc0fb40dad27644e24a23dd0b5ebee80b084470a2e44fbdd",
+      "D-seed1046.gz": "e1d285d2df1e8ad749f7e1c854dc216b1ee032a3d573d7cd34fde6fb03a9c6b0",
+      "B-seed1046.gz": "010332f12c07b6408bd78600dbbf5b38a023ea7dea7ea4fd526c636cb4d4d4aa",
+      "C-seed1046.gz": "a4da8f36f817bd09d2aa98cd4513779b8db705504511b46688b4a9542b9fe749",
+      "A-seed1046.gz": "a4e0b33861623e6699ba5172ad923a1c166aaa895207d301d8a2a19840c05ccf"
+    },
+    "stageReport": "6fa0b530d93ecb0c29250bd47a72453822b0870a27cfe94c961221f4468e1e1e",
+    "stageDatabase": "048b3203ce24dc655a95a8c9eb854443f0f57883db307cf682a80eea7d579f4c"
+  },
+  "design": "7cbbbd58bb8f0c12ed70aaa0f61179be6c274acd5f7138ec9c3fb1daaa5faad4",
+  "evidence": "db3d0cb0ffa318b20e10dc18ee6099e5a84a4ee4e388033f506bd4e874ce3896",
+  "database": "77b882da4d69c9226b7c6d8dd2dc4a4bcc14700b780da76f35651efb219bfdcb",
+  "scores": {
+    "A-seed1041": 222,
+    "A-seed1042": 230,
+    "A-seed1043": 224,
+    "A-seed1044": 228,
+    "A-seed1045": 160,
+    "A-seed1046": 205,
+    "B-seed1041": 186,
+    "B-seed1042": 255,
+    "B-seed1043": 217,
+    "B-seed1044": 249,
+    "B-seed1045": 220,
+    "B-seed1046": 196,
+    "C-seed1041": 227,
+    "C-seed1042": 145,
+    "C-seed1043": 217,
+    "C-seed1044": 216,
+    "C-seed1045": 219,
+    "C-seed1046": 226,
+    "D-seed1041": 194,
+    "D-seed1042": 185,
+    "D-seed1043": 245,
+    "D-seed1044": 172,
+    "D-seed1045": 198,
+    "D-seed1046": 158
+  },
+  "wallMs": {
+    "A-seed1041": 842.5784,
+    "A-seed1042": 788.0638,
+    "A-seed1043": 714.6806,
+    "A-seed1044": 838.3455,
+    "A-seed1045": 858.5707,
+    "A-seed1046": 816.4665,
+    "B-seed1041": 627.9646,
+    "B-seed1042": 619.8847,
+    "B-seed1043": 749.5921,
+    "B-seed1044": 664.0398,
+    "B-seed1045": 616.2902,
+    "B-seed1046": 621.225,
+    "C-seed1041": 700.4119,
+    "C-seed1042": 723.1827,
+    "C-seed1043": 788.6923,
+    "C-seed1044": 808.0428,
+    "C-seed1045": 857.1312,
+    "C-seed1046": 766.6563,
+    "D-seed1041": 598.2959,
+    "D-seed1042": 623.4935,
+    "D-seed1043": 616.4267,
+    "D-seed1044": 616.4078,
+    "D-seed1045": 777.6119,
+    "D-seed1046": 689.7316
+  },
+  "choices": {
+    "1041": {
+      "early": "A",
+      "delayed": "C"
+    },
+    "1042": {
+      "early": "B",
+      "delayed": "B"
+    },
+    "1043": {
+      "early": "A",
+      "delayed": "D"
+    },
+    "1044": {
+      "early": "B",
+      "delayed": "B"
+    },
+    "1045": {
+      "early": "C",
+      "delayed": "B"
+    },
+    "1046": {
+      "early": "C",
+      "delayed": "C"
+    }
+  }
+}
