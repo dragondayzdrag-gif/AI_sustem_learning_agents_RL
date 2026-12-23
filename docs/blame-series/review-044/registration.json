@@ -1,0 +1,273 @@
+{
+  "groups": [
+    "A",
+    "B",
+    "E",
+    "F"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    1541,
+    1542,
+    1543,
+    1544,
+    1545,
+    1546
+  ],
+  "orders": [
+    [
+      "A",
+      "F",
+      "B",
+      "E"
+    ],
+    [
+      "F",
+      "E",
+      "B",
+      "A"
+    ],
+    [
+      "E",
+      "B",
+      "F",
+      "A"
+    ],
+    [
+      "B",
+      "F",
+      "A",
+      "E"
+    ],
+    [
+      "A",
+      "B",
+      "E",
+      "F"
+    ],
+    [
+      "E",
+      "A",
+      "F",
+      "B"
+    ]
+  ],
+  "samplingSeeds": {
+    "1541": 431541,
+    "1542": 431542,
+    "1543": 431543,
+    "1544": 431544,
+    "1545": 431545,
+    "1546": 431546
+  },
+  "replayDrawsPerStep": 32,
+  "defaults": {
+    "EpsilonDecaySteps": 65536,
+    "WarmupSteps": 1028,
+    "TrainEvery": 4,
+    "TargetUpdateInterval": 250,
+    "TargetCount": 1
+  },
+  "profiles": {
+    "A": {
+      "HiddenLayers": [
+        64,
+        64
+      ],
+      "BatchSize": 32
+    },
+    "B": {
+      "HiddenLayers": [
+        64,
+        64
+      ],
+      "BatchSize": 24
+    },
+    "E": {
+      "HiddenLayers": [
+        128
+      ],
+      "BatchSize": 32
+    },
+    "F": {
+      "HiddenLayers": [
+        128
+      ],
+      "BatchSize": 24
+    }
+  },
+  "starts": [
+    843201,
+    843223,
+    843247
+  ],
+  "policySeed": 220043,
+  "maps": [
+    [
+      0,
+      43122001
+    ],
+    [
+      0,
+      43122002
+    ],
+    [
+      0,
+      43122003
+    ],
+    [
+      0,
+      43122005
+    ],
+    [
+      1,
+      43122024
+    ],
+    [
+      1,
+      43122025
+    ],
+    [
+      1,
+      43122029
+    ],
+    [
+      1,
+      43122030
+    ],
+    [
+      2,
+      43122053
+    ],
+    [
+      2,
+      43122056
+    ],
+    [
+      2,
+      43122059
+    ],
+    [
+      2,
+      43122063
+    ]
+  ],
+  "modes": [
+    "normalized:1.8",
+    "adaptive:1.8",
+    "uniform"
+  ],
+  "pair": [
+    "A/adaptive:1.8",
+    "E/adaptive:1.8"
+  ],
+  "forecastArms": [
+    "A/normalized:1.8",
+    "A/adaptive:1.8",
+    "B/normalized:1.8",
+    "B/adaptive:1.8",
+    "E/normalized:1.8",
+    "E/adaptive:1.8",
+    "F/normalized:1.8",
+    "F/adaptive:1.8"
+  ],
+  "evaluationTargets": 1,
+  "recoveryPause": 1000,
+  "adaptive": {
+    "hotTemperature": 6,
+    "patience": 1000
+  },
+  "mapSelection": "c2e1223f2997e61934c21d28fb89f210df652d8addad26cfa44825155f6d5e99",
+  "format": "transfer-v1",
+  "round": 44,
+  "registeredUtc": "2026-12-23T16:12:51.434977+00:00",
+  "files": {
+    "next-context.md": "28f7b76e6ef921ba0c025b2a314711014479b6a10cb0a5759bb948c872feeb0c",
+    "protocol.md": "e0c506f1928ef87fe6801cb0dd29d75d289f32c704a5eb7d1068342f187a447e",
+    "request.md": "f2abab28e5ac09ac621bf3cb2c471e4c1c42bad5ffc2a3da870e774dd8729033"
+  },
+  "forecasts": 43,
+  "horizon": 20000,
+  "profileHashes": {
+    "A-seed1541": "a131a5591a7e5b250cc29c7dd492cad8005ebda972ee0a275e676386dd63335d",
+    "A-seed1542": "551ea4d0df21e5711f68bf12a7d11dcaae04a51ecba957c37012cdda6e3e3688",
+    "A-seed1543": "39286665d3bfe21eb489d4f192ec802a0d4c1dffa6022cb494261acd2b9f0feb",
+    "A-seed1544": "f75000c7e7b0ebd1504f2a582e43a8af6ece04133f059ce7ec715e69339624ea",
+    "A-seed1545": "c403468611ebbf56e46083318797c91d035c001518950cb17278fd0ada348ad2",
+    "A-seed1546": "c13e90efc0c55a223b8e0922c943d0c95af0850b6d28b454675d9d7137a64ca4",
+    "B-seed1541": "e2d53b52104d3cfba1fe974eac783d30491b26d1b1b045b5a4759c1984b6559a",
+    "B-seed1542": "6b8467857faf46c031bb0be84a9a24fb99526166ec26ead5c5f337b77d4aa932",
+    "B-seed1543": "d9d937524a4a04bee9b5c7238aa0381e52355df290956acf5be5d02de0d50806",
+    "B-seed1544": "c8afb73e83b4614c730ab70c175fde4875531900cb4fa9d5e0e92e4d17f6fa11",
+    "B-seed1545": "31ac4a54f81c7819a3a10682d293764264973bbede22dd8118942f1be126b28f",
+    "B-seed1546": "867795f9ea99e2107d75b8976b2b5a5c1645eacd94fde83f48354ea01f493f6c",
+    "E-seed1541": "5674999df9d5e2fe765ed1295bf2696cf39d7d7604d4cbc2fb6eaf0fb2d3d965",
+    "E-seed1542": "cebce3cacb0fdcf582b4cfa0e55ff8c0a54149ec4bf5e9cfbecbd212ab43249e",
+    "E-seed1543": "a722fc2b3658f3ae08f9988cc5eec8819a9419603c0727f30633e52b39a83eef",
+    "E-seed1544": "492fafe16187d11e8fd0568008c238c770b5f8e9fce70cb04bd45f9f86f5d996",
+    "E-seed1545": "4fd7d0ee9a7a86e73c7d5cfb7fc00666919b3b0ecbb9a6b39a4abb6540750ca6",
+    "E-seed1546": "ca167840f7b3a5f31dbd1d3fbff8920028a7975b806f3476d71a38ec088efc44",
+    "F-seed1541": "3db81c3b59967c57a6451e3e6b86aec0f4d86d74d67acc19cec10702894d93a8",
+    "F-seed1542": "d885d05684fe7f5d56c803a102b4949795de2f1e6873f2e92a5b8b80ed333e94",
+    "F-seed1543": "215a9276fdf980e3e1ab4e7dbdd02b53423cfff4a55891960e7212e278ff5416",
+    "F-seed1544": "5c1f5a6050a64a0836278a294ade2f4fd2908393d3a8883b25c04563b2773156",
+    "F-seed1545": "50047aebf08529cc4fde2c56262e70ebf06918ec41cc903fd959e99eaf7ec621",
+    "F-seed1546": "ac0f6aeb54fe078265dd56107e83c9626d4ed03b71480291b2957e29e62c3c69"
+  },
+  "dll": "071431657ae255e1a9bcff188bbd7f535dd66b5125b265502cd834e1eaa05e67",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249",
+  "weights": {
+    "A-seed1541.gz": "037e104301512065e54c4be9e8539743c4e320640733bf21142926348feb629e",
+    "F-seed1541.gz": "e8d51b52fc3f20c272389e3085bc82ccf1f907830c2ff0ca03bd1e9d341ba995",
+    "B-seed1541.gz": "211eb6ed635e81640bdde551d9902d6e558a46efc422ec9be49fcaadbbcb1350",
+    "E-seed1541.gz": "96759b9c0982f8061829072b3d6e76c98ad25d298806f50b38aaa9672d672637",
+    "F-seed1542.gz": "52a55d6bc6c6bfe6a0a091b18e74eed19824f54e0a01fe0ed97648ca9358da38",
+    "E-seed1542.gz": "21ed30daa5395abe9042e9e2d7bbaa918c0d2810d5ee562e96e4097f2d6bf28a",
+    "B-seed1542.gz": "f93f6c067f85380b4798c9c0f25db76507a1b1e5702314ce69006d6fc8c24ec9",
+    "A-seed1542.gz": "b5bf707fc9eaa2ddef772eaa7f027b9d7500e17d5e86d46c96cf318810bb2619",
+    "E-seed1543.gz": "d162bff9a03884e71769376ca6af5aa3f4074cf20b8c55b715cbf4122fd1b148",
+    "B-seed1543.gz": "14636c9e192b85beb885d5504c7e27dd56d8fcc7ed8e4496ce14b20c4341b19a",
+    "F-seed1543.gz": "27d5485b4cf2f631c937b8eea1419cf4232da367af7e6c1e2165b84989236847",
+    "A-seed1543.gz": "fa19c1165985883e67280fe65a05bd8921a266544ffa773cdd29ab6196537561",
+    "B-seed1544.gz": "50655ee301a3843da423be3ae08641f9443084d65f407d762cb8ab7ef1d981e9",
+    "F-seed1544.gz": "d333dc49c16ce012153c9ebd575259f365068748653af1431fdb682a208f3121",
+    "A-seed1544.gz": "5f0c3301c6dbdd6c8a6f14bdfe07c0e580c05fc1314d7024a18ab0b8090e6109",
+    "E-seed1544.gz": "1de86cf057d3d44b44d03d11d5ba18927c9540560f1fe1825f7f4b8228c7c108",
+    "A-seed1545.gz": "5861cc1a1d6ddeb928d0dae96709a0b11cbded1852f5415a5dadb512bbc39a7b",
+    "B-seed1545.gz": "55ce9d365fb20c9ac6c18cfe64d0069177ff0c7491e70ecd4ff3e3a3dc9ba61c",
+    "E-seed1545.gz": "ece581649025f9ae242396dc5ab65709031425a83b317b5b8b3206c41482a752",
+    "F-seed1545.gz": "dd609ee4f46d79c0c0ac8f6bc2e771f0662f3ff9a11929d9151fd2f149609980",
+    "E-seed1546.gz": "d66ed5f87ca29fe8589c458826c3a6cc770853757c061003e5105df071991939",
+    "A-seed1546.gz": "4a97d048211bced1e1630b3bfe4549ab80a251bb9238e1761794374ab6e2a18c",
+    "F-seed1546.gz": "d2720596c3b4d5c9bf88ce349e08674177ea8b1bc90d8dc2795ca20601240fec",
+    "B-seed1546.gz": "d77bf3e2dffd81ff2135b367fec1a51472e1c5beb7c8e7e4ed836f7cd1377376"
+  },
+  "designSha256": "c29ce5f3646ee6b2c2223051bbf18b38b2e3f4cf283e052afe7c1ced8dd2db73",
+  "trainMs": {
+    "A-seed1541": 11037.145,
+    "F-seed1541": 6623.4805,
+    "B-seed1541": 8859.5547,
+    "E-seed1541": 7975.535,
+    "F-seed1542": 6726.0619,
+    "E-seed1542": 8173.7005,
+    "B-seed1542": 9182.109,
+    "A-seed1542": 10803.9825,
+    "E-seed1543": 7980.8584,
+    "B-seed1543": 8700.5331,
+    "F-seed1543": 6467.7769,
+    "A-seed1543": 11258.2486,
+    "B-seed1544": 9208.4455,
+    "F-seed1544": 6863.3996,
+    "A-seed1544": 10645.3116,
+    "E-seed1544": 7678.6168,
+    "A-seed1545": 10309.5263,
+    "B-seed1545": 8022.0791,
+    "E-seed1545": 7520.5199,
+    "F-seed1545": 6225.8363,
+    "E-seed1546": 7778.0328,
+    "A-seed1546": 10093.108,
+    "F-seed1546": 6151.484,
+    "B-seed1546": 8361.8844
+  },
+  "trainingDatabase": "ab6a346c7e50b1f2212241574200663c359b5a41034e889d7a38a66cfe01f0d9"
+}
