@@ -233,6 +233,14 @@ def design(number):
                    maps=[[i // 4, 43122000 + d] for i, d in enumerate((1, 2, 3, 5, 24, 25, 29, 30, 53, 56, 59, 63))],
                    **setup())
         return cfg
+    if number in (45, 46):
+        from density_cross import prior, references
+        source, home = references(number)
+        cfg = design(source)
+        del cfg["orders"]
+        native, _, checksum = prior(home)
+        cfg.update(sourceRound=source, evaluationTargets=native["evaluationTargets"], nativeConclusion=checksum)
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 

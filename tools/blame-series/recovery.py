@@ -240,12 +240,12 @@ def recovery_outcomes(arms, cfg):
     """Итог A задаёт решение. Дополнительная группа B и фиксированная T = 6 его не меняют."""
     seeds, maps, starts = cfg["trainingSeeds"], cfg["maps"], cfg["starts"]
     number = cfg.get("round")
-    repeat = number in (37, 38, 39, 40, 41, 42, 43, 44)
+    repeat = number in (37, 38, 39, 40, 41, 42, 43, 44, 45, 46)
     policies = (CONTROL, ADAPTIVE) if repeat else (CONTROL, ADAPTIVE, HOT)
     groups = list("ABCD") if repeat else ["A", "B"]
     if number in (41, 42):
         groups = list("ADE")
-    if number in (43, 44):
+    if number in (43, 44, 45, 46):
         groups = list("ABEF")
     check(cfg["groups"] == groups
           and cfg["pair"] == ["A/" + CONTROL, "A/" + ADAPTIVE]

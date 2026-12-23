@@ -195,7 +195,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in range(12, 45), "Для этого раунда не задан критерий")
+    check(number in range(12, 47), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -270,7 +270,7 @@ def summarize(rows, cfg):
     if number in (41, 42):
         from compact_transfer import outcomes
         result.update(outcomes(arms, cfg))
-    if number in (43, 44):
+    if number in (43, 44, 45, 46):
         from shape_batch import outcomes
         result.update(outcomes(arms, cfg))
     if number in (13, 14, 15):

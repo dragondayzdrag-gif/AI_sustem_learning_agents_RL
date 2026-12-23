@@ -48,10 +48,13 @@ def comparisons(arms, cfg, mode):
 
 def outcomes(arms, cfg):
     from train_transfer import design
-    check(cfg["round"] in (43, 44) and all(cfg[k] == v for k, v in design(cfg["round"]).items()),
+    check(cfg["round"] in (43, 44, 45, 46) and all(cfg[k] == v for k, v in design(cfg["round"]).items()),
           "Условия не совпали с протоколом формы и пакета")
     recovery = recovery_outcomes(arms, dict(cfg, pair=["A/" + CONTROL, "A/" + ADAPTIVE]))["recovery"]
     primary = comparisons(arms, cfg, ADAPTIVE)
     fixed = comparisons(arms, cfg, CONTROL)
+    if cfg["round"] in (45, 46):
+        from density_cross import reports
+        primary["transfer"] = reports(arms, cfg, primary, fixed)
     return dict(**primary, fixed=fixed, recovery=recovery,
                 geometry={g: geometry(h) for g, h in WIDTHS.items()})

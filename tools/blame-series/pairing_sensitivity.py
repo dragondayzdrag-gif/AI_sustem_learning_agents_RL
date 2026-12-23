@@ -57,7 +57,7 @@ def joint(first, second, arm):
 
 
 def report(n):
-    check(n in (33, 34, 39, 40, 41, 42, 43, 44), "Укажите раунд со сравнением форм сети")
+    check(n in (33, 34, 39, 40, 41, 42, 43, 44, 45, 46), "Укажите раунд со сравнением форм сети")
     folder = DOCS / f"review-{n:03}"
     reg = read_json(folder / "registration.json")
     status = read_json(folder / "status.json")
@@ -73,7 +73,7 @@ def report(n):
     rows = read_cases(csv, reg)
     result = {}
     groups = ["D", "E"] if n >= 41 else ["D"]
-    if n in (43, 44):
+    if n in (43, 44, 45, 46):
         groups = ["B", "E", "F"]
     for mode in reg["modes"]:
         if mode == "uniform":
@@ -91,5 +91,6 @@ if __name__ == "__main__":
     data = {n: report(n) for n in cli.parse_args().rounds}
     pairs = {f"{i:03}-{j:03}": {key: joint(data[i], data[j], key)
                                  for key in data[i]["pairs"] if key in data[j]["pairs"]}
-             for i, j in ((33, 34), (39, 40), (33, 39), (34, 40), (41, 42), (43, 44)) if i in data and j in data}
+             for i, j in ((33, 34), (39, 40), (33, 39), (34, 40), (41, 42), (43, 44), (45, 46))
+             if i in data and j in data}
     print(json.dumps(dict(rounds=data, joint=pairs), indent=2, ensure_ascii=False))
