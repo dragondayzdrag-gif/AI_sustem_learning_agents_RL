@@ -140,6 +140,19 @@ def collect(cfg, folder, model, steps, dotnet, dll):
     return read_json(dst)
 
 
+def screen_order(cfg):
+    """Порядок двух процессов сбалансирован по профилям и позициям внутри блока."""
+    short_first = ("AB", "CD", "AB", "BD", "CD", "AC")
+    for j, s in enumerate(cfg["trainingSeeds"]):
+        for i, g in enumerate(cfg["orders"][j]):
+            if "probeWidths" in cfg:
+                check(cfg["round"] in (37, 38) and cfg["probeWidths"] == [2, 3], "Неизвестный отбор")
+                lengths = (2, 3) if g in short_first[j] else (3, 2)
+            else:
+                lengths = (500, 2000) if (i + j) % 2 == 0 else (2000, 500)
+            yield f"{g}-seed{s}", lengths
+
+
 def validate_screen(cfg, folder, local):
     evidence = folder / ("screen/selection.json" if local else "Короткий отбор.json")
     geometry = folder / ("screen-selection.json" if local else "Карты отбора.json")
@@ -148,6 +161,10 @@ def validate_screen(cfg, folder, local):
     check_design(cfg, read_json(geometry))
     data = read_json(evidence)
     packets = data["packets"]
+    if "probeWidths" in cfg:
+        expected = [(model, list(map(str, order))) for model, order in screen_order(cfg)]
+        check([(model, list(block)) for model, block in packets.items()] == expected,
+              "Изменён порядок показов двух и трёх стартов")
     check(data["design"] == cfg["designSha256"] and data["decisions"] == cfg["probeDecisions"]
           == decisions(cfg, packets), "Не удалось воспроизвести выбор до полной проверки")
     if local:
@@ -181,12 +198,8 @@ def run_screen(cfg, folder, dotnet, dll):
     check_design(cfg, read_json(geometry))
     store = folder / "screen"
     packets = {}
-    for j, s in enumerate(cfg["trainingSeeds"]):
-        for i, g in enumerate(cfg["orders"][j]):
-            model = f"{g}-seed{s}"
-            choices = tuple(cfg.get("probeWidths", (500, 2000)))
-            lengths = choices if (i + j) % 2 == 0 else choices[::-1]
-            packets[model] = {str(h): collect(cfg, folder, model, h, dotnet, dll) for h in lengths}
+    for model, lengths in screen_order(cfg):
+        packets[model] = {str(h): collect(cfg, folder, model, h, dotnet, dll) for h in lengths}
     result = decisions(cfg, packets)
     evidence = store / "selection.json"
     save(evidence, dict(design=cfg["designSha256"], packets=packets, decisions=result))

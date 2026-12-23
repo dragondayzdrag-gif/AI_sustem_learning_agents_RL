@@ -50,6 +50,22 @@ def geometry(cfg):
 
 
 class ScreeningTest(unittest.TestCase):
+    def test_short_first_balanced_per_profile_position_and_seed(self):
+        from short_probe import screen_order
+        for n in (37, 38):
+            cfg = configured(n)
+            plan = list(screen_order(cfg))
+            self.assertEqual(len(plan), 24)
+            self.assertEqual({name + ".gz" for name, _ in plan}, set(cfg["weights"]))
+            self.assertTrue(all(sorted(order) == [2, 3] for _, order in plan))
+            def short_first(rows):
+                return sum(order[0] == 2 for _, order in rows)
+            for i, group in enumerate("ABCD"):
+                self.assertEqual(short_first(plan[i::4]), 3)
+                self.assertEqual(short_first(row for row in plan if row[0].startswith(group)), 3)
+            for j in range(0, 24, 4):
+                self.assertEqual(short_first(plan[j:j+4]), 2)
+
     def test_paired_cost_and_task_guard(self):
         from repeat_cost import joint_cost
         x, y = configured(25), configured(26)

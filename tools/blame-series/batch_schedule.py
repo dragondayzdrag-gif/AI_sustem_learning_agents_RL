@@ -21,9 +21,30 @@ def design_fields():
 
 def verify_plan(cfg, settings, summary, group, full):
     """Совпасть должны фактический расход, расписание, метка сборки и исходный профиль."""
+    from train_transfer import design
+
+    number = cfg.get("round")
+    check(type(number) is int and number in (31, 32, 37, 38), "Неверный раунд проверки пакетов")
+    source = {37: 31, 38: 32}.get(number)
+    if source is None:
+        check("sourceRound" not in cfg, "Исходное обучение не должно ссылаться на готовые веса")
+    else:
+        check(type(cfg.get("sourceRound")) is int and cfg["sourceRound"] == source,
+              "Не совпал источник весов для проверки отбора")
+
+    # При переносе сохраняются все параметры обучения. Пара и прогнозы относятся к новой оценке.
+    training = design(source or number)
+    training_fields = ("groups", "trainingSeeds", "orders", "samplingSeeds", "defaults",
+                       "profiles", "batchPlans", "batchSwitchStep")
     check(group in GROUPS and cfg["steps"] == 81920 and cfg["replayDrawsPerStep"] == 32
-          and all(cfg.get(k) == v for k, v in design_fields().items()), "Нарушен план сравнения пакетов")
-    check(all(settings.get(k) == v for k, v in cfg["profiles"][group].items()) and
+          and all(cfg.get(k) == training[k] for k in training_fields), "Нарушен план сравнения пакетов")
+    evaluation = design(number) if source else training
+    check(all(cfg.get(k) == evaluation[k] for k in ("pair", "forecastArms", "modes"))
+          and (source is None or type(cfg.get("evaluationTargets")) is int
+               and cfg["evaluationTargets"] == training["defaults"]["TargetCount"]),
+          "Не совпали условия оценки или группы прогнозов")
+    profile = {**training["defaults"], **training["profiles"][group]}
+    check(all(type(settings.get(k)) is type(v) and settings[k] == v for k, v in profile.items()) and
           (settings["GradientSteps"], settings["TrainEvery"], settings["WarmupSteps"],
            settings["TargetUpdateInterval"]) == (1, 4, 1028, 250), "Неверные параметры обновлений")
     before = schedule(settings, SWITCH)

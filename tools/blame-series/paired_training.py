@@ -14,7 +14,7 @@ def schedule(settings, steps):
 def verify_draws(cfg, settings, summary, group=None):
     """Расписание для прогретого n-шагового буфера с достаточным числом переходов."""
     plan = schedule(settings, cfg["steps"])
-    if "batchPlans" in cfg or cfg["round"] in (31, 32):
+    if "batchPlans" in cfg or cfg["round"] in (31, 32, 37, 38):
         from batch_schedule import verify_plan
         plan["examples"] = verify_plan(cfg, settings, summary, group, plan)
     draws = cfg["replayDrawsPerStep"]
