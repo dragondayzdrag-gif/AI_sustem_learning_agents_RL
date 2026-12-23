@@ -1,0 +1,28 @@
+{
+  "round": 36,
+  "dll": "2b58cbcff5d7c03681326f5afa80569226ba95d7aa823a3a12851db9aa1356a5",
+  "checks": [
+    {
+      "model": "A-seed1341",
+      "steps": 81920,
+      "weightsSha256": "06ecbc5803a6b93790caed844291213261895fe6a73ef105728223329dceef21",
+      "original": "47ea3f8c7949dccbb6bce19abddb392801d2a0d50fc1a26989256574d5acc073",
+      "repeated": "02c950024bd423459a4626a685329b3c827dd6b44e809335c563ebba93bcd8a7",
+      "equalPayloadBytes": 10789972,
+      "payloadSha256": "95df7bc77074b79905495a02a1b4df2d0395545088f9513bff879d9c03bf828a",
+      "captures": 1363,
+      "repeatMode": "stock"
+    },
+    {
+      "model": "B-seed1341",
+      "steps": 81920,
+      "weightsSha256": "72583d484ebc1733cdd6e9217b24651ebc8cce8ac3e257edf417a63e1b6a9310",
+      "original": "904f90d7cf5fe3c53d8a90a2631f600445b3b9a4513004265f674762b9a69baf",
+      "repeated": "904f90d7cf5fe3c53d8a90a2631f600445b3b9a4513004265f674762b9a69baf",
+      "equalPayloadBytes": 10789972,
+      "payloadSha256": "54c86c4508f37440c054554b2a139b4471742a3872138e53aaee8c892a570a7b",
+      "captures": 1423,
+      "repeatMode": "pause128"
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "groups": [
+    "A",
+    "B"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    1341,
+    1342,
+    1343,
+    1344,
+    1345,
+    1346
+  ],
+  "orders": [
+    [
+      "A",
+      "B"
+    ],
+    [
+      "B",
+      "A"
+    ],
+    [
+      "A",
+      "B"
+    ],
+    [
+      "B",
+      "A"
+    ],
+    [
+      "A",
+      "B"
+    ],
+    [
+      "B",
+      "A"
+    ]
+  ],
+  "samplingSeeds": {
+    "1341": 351341,
+    "1342": 351342,
+    "1343": 351343,
+    "1344": 351344,
+    "1345": 351345,
+    "1346": 351346
+  },
+  "replayDrawsPerStep": 32,
+  "defaults": {
+    "EpsilonDecaySteps": 65536,
+    "WarmupSteps": 1028,
+    "TrainEvery": 4,
+    "TargetUpdateInterval": 250,
+    "TargetCount": 1
+  },
+  "profiles": {
+    "A": {
+      "HiddenLayers": [
+        64,
+        64
+      ],
+      "BatchSize": 32,
+      "Notes": "blame-routing-v1:monitor"
+    },
+    "B": {
+      "HiddenLayers": [
+        64,
+        64
+      ],
+      "BatchSize": 32,
+      "Notes": "blame-routing-v1:pause128"
+    }
+  },
+  "starts": [
+    835201,
+    835223,
+    835247
+  ],
+  "policySeed": 220035,
+  "maps": [
+    [
+      0,
+      35122001
+    ],
+    [
+      0,
+      35122004
+    ],
+    [
+      0,
+      35122005
+    ],
+    [
+      0,
+      35122006
+    ],
+    [
+      1,
+      35122025
+    ],
+    [
+      1,
+      35122033
+    ],
+    [
+      1,
+      35122035
+    ],
+    [
+      1,
+      35122036
+    ],
+    [
+      2,
+      35122051
+    ],
+    [
+      2,
+      35122052
+    ],
+    [
+      2,
+      35122055
+    ],
+    [
+      2,
+      35122057
+    ]
+  ],
+  "modes": [
+    "normalized:1.8",
+    "uniform"
+  ],
+  "pair": [
+    "A/normalized:1.8",
+    "B/normalized:1.8"
+  ],
+  "explorationModes": {
+    "A": "monitor",
+    "B": "pause128"
+  },
+  "recoveryPause": 1000,
+  "mapSelection": "6fdb27e935b39da1bd2a17b24d85e6272706ea6f37ed4f70b0d7c31cd93422fd",
+  "format": "transfer-v1",
+  "round": 36,
+  "registeredUtc": "2026-12-23T13:53:09.645104+00:00",
+  "files": {
+    "next-context.md": "ab5318aa27037d1460e21ab897b97797db2743620699c1e8c38171226628800a",
+    "protocol.md": "471afadd113a60643778382cebc061493484d4c99fece02ae7bad54546e279ff",
+    "request.md": "3d822e0baea359c31be7224096ada4e4c0315e57728ba33afb3c3b3cb44c397a"
+  },
+  "forecasts": 35,
+  "horizon": 20000,
+  "profileHashes": {
+    "A-seed1341": "82a4565d1c49b879a5c12735e50521e2ac52e6b6af118e1584c6730a62aa1484",
+    "A-seed1342": "61f78576a43f1567df14d2d49b28d5a5cb63aeebc37170d58441e38cc372f39b",
+    "A-seed1343": "3fb392aa5bedc3f2a3f8d72085235fda1a92e1c26e693fc331ea5dbf2b23ecf5",
+    "A-seed1344": "6a0b3b997b5824b22f051f157b046e2d31ab5218091757fc7c59a0011098738d",
+    "A-seed1345": "880ea55d316a24cc9a8cd24057406a10510c68049ed5bf38142bcea3ef1c3aff",
+    "A-seed1346": "cd6d13a90fe72339d61a2cdee4f73b5ac78843a905e0bff19e6f43635d319921",
+    "B-seed1341": "d1ecdb26556aba7c9e91574d172f99dcfd0d312a097143103bf563ee385fcadf",
+    "B-seed1342": "a13242b0519ab7364ce6b120e2e0554867cb816db312bd5309d26b10ad944b95",
+    "B-seed1343": "b90c910fc88bff2c991fcc57ddb459882640917f3d5fec471715f9d310bd5668",
+    "B-seed1344": "41bb3a3cedfa18850a687fb35a0c901e10bebd595ff30b55138a70d1c48de73e",
+    "B-seed1345": "ea227dcd391cab7b86a65db183ee918ee17040bd8fd1df9b385e9bc086136c32",
+    "B-seed1346": "60ff102878f13fa558891aff30f44812d120229afe524281c738805537ef69ba"
+  },
+  "dll": "2b58cbcff5d7c03681326f5afa80569226ba95d7aa823a3a12851db9aa1356a5",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249",
+  "weights": {
+    "A-seed1341.gz": "47ea3f8c7949dccbb6bce19abddb392801d2a0d50fc1a26989256574d5acc073",
+    "B-seed1341.gz": "904f90d7cf5fe3c53d8a90a2631f600445b3b9a4513004265f674762b9a69baf",
+    "B-seed1342.gz": "5d2f0864869d1d3a9432f16c9b244056abb047b5c6b7150481cf393f83187af2",
+    "A-seed1342.gz": "ac9619810bc48668cef258f2364266732afef3e62872abcf35f4f14e938f2ffd",
+    "A-seed1343.gz": "1680f5ee98f9aed8907e2d3222ce3cce893febdba269ebd81eb56e748537678e",
+    "B-seed1343.gz": "8300809d7e8785c359648c041545f9176fd0b010037e72eca2867cd87d46bf5f",
+    "B-seed1344.gz": "08f6abecf12dc28033bdcac871e778b0c028b7362520bd818e04bafe8132e63c",
+    "A-seed1344.gz": "00102da1825b993681cc495ed462763a981dc5175a00484ec329726452c5132a",
+    "A-seed1345.gz": "d6624dff81622b49ad99d63cb3e92b8362731072e678666719c96def378cc97d",
+    "B-seed1345.gz": "842ba963ffb86c12a9290d9219fdf8b7c72156d6d48028ccb2535f51f7afe034",
+    "B-seed1346.gz": "cd53a0b96d5b4cf8cf10082a0a1b111d3b891ef384ff3a04833f7742e8f1a79e",
+    "A-seed1346.gz": "059d3245cae1da775e9ded7863eb5a1c8da64306177b60392c286227a5380118"
+  },
+  "designSha256": "eef5d4579c1f946f92656bea82645f719b0cf7cbcd00bfc520d802102630bef8",
+  "trainMs": {
+    "A-seed1341": 13445.8022,
+    "B-seed1341": 13912.9356,
+    "B-seed1342": 13390.1397,
+    "A-seed1342": 14065.5356,
+    "A-seed1343": 13111.1977,
+    "B-seed1343": 13241.4222,
+    "B-seed1344": 13537.8121,
+    "A-seed1344": 13447.0418,
+    "A-seed1345": 12652.1109,
+    "B-seed1345": 12659.6863,
+    "B-seed1346": 13281.061,
+    "A-seed1346": 13471.2898
+  },
+  "trainingDatabase": "75499e305a825b13992a853e18eebb6c9746e1b49e830d59a52025890bd3cf81",
+  "routingReceipt": {
+    "A-seed1341": {
+      "sha256": "4c072228665079290046c01b17658c2aafbdcb2e71de423f1a4d8f27a46a3514",
+      "mode": "monitor",
+      "randomCount": 35202,
+      "randomByAction": [
+        8783,
+        8722,
+        8761,
+        8936
+      ],
+      "windowRandomCount": 17215,
+      "opportunities": 1715,
+      "swaps": 0,
+      "maskSha256": "cff629a5b81c168c6e724ab36808e61176370e8f8728f118cb38b4bb11544a8a",
+      "appliedSha256": "cff629a5b81c168c6e724ab36808e61176370e8f8728f118cb38b4bb11544a8a"
+    },
+    "B-seed1341": {
+      "sha256": "850dba4bbe9f1318c8db959861d35ed67b8a7d08104b1ac4eb352e813db8fbd5",
+      "mode": "pause128",
+      "randomCount": 35202,
+      "randomByAction": [
+        8783,
+        8722,
+        8761,
+        8936
+      ],
+      "windowRandomCount": 17215,
+      "opportunities": 2684,
+      "swaps": 2684,
+      "maskSha256": "cff629a5b81c168c6e724ab36808e61176370e8f8728f118cb38b4bb11544a8a",
+      "appliedSha256": "80f65fa63ecdfc6f90fee2852b38b47860ebc4078e89ff6362712c95a9fbd49b"
+    },
+    "B-seed1342": {
+      "sha256": "b1ffa24b300984b7dd07adc8e1ef9724b4c93f68f698de3ae0b85706691e8729",
+      "mode": "pause128",
+      "randomCount": 35076,
+      "randomByAction": [
+        8749,
+        8630,
+        8811,
+        8886
+      ],
+      "windowRandomCount": 17134,
+      "opportunities": 2782,
+      "swaps": 2782,
+      "maskSha256": "4400becb8bf1fd7b076476d48a72fa49c5c4da1cb3ab27e208aba743f34b7b40",
+      "appliedSha256": "6374fbacab9952aa73503cefbea8a2eaa3e73f9c1ae52b8e48937c3398ac1cf3"
+    },
+    "A-seed1342": {
+      "sha256": "5248d816843a7ea34eac3b6032b596f8beefcddcf3bfb61699256c0ff81c91ff",
+      "mode": "monitor",
+      "randomCount": 35076,
+      "randomByAction": [
+        8749,
+        8630,
+        8811,
+        8886
+      ],
+      "windowRandomCount": 17134,
+      "opportunities": 2303,
+      "swaps": 0,
+      "maskSha256": "4400becb8bf1fd7b076476d48a72fa49c5c4da1cb3ab27e208aba743f34b7b40",
+      "appliedSha256": "4400becb8bf1fd7b076476d48a72fa49c5c4da1cb3ab27e208aba743f34b7b40"
+    },
+    "A-seed1343": {
+      "sha256": "c1234cf49d10eb3bf671660807f431a118f472a55c79af0a1252fe7b9250c63b",
+      "mode": "monitor",
+      "randomCount": 35066,
+      "randomByAction": [
+        8731,
+        8675,
+        8911,
+        8749
+      ],
+      "windowRandomCount": 17111,
+      "opportunities": 1787,
+      "swaps": 0,
+      "maskSha256": "35d284e186947eda3f25357f96b2c17dc23e55b43e32ec327aefb0e3af4ff2b9",
+      "appliedSha256": "35d284e186947eda3f25357f96b2c17dc23e55b43e32ec327aefb0e3af4ff2b9"
+    },
+    "B-seed1343": {
+      "sha256": "0f1183a3acdca949ac79b885b7bb206012e4cd12005369c60a48aa91c6d1378f",
+      "mode": "pause128",
+      "randomCount": 35066,
+      "randomByAction": [
+        8731,
+        8675,
+        8911,
+        8749
+      ],
+      "windowRandomCount": 17111,
+      "opportunities": 2319,
+      "swaps": 2319,
+      "maskSha256": "35d284e186947eda3f25357f96b2c17dc23e55b43e32ec327aefb0e3af4ff2b9",
+      "appliedSha256": "d96f08dc4163dbc4201ae3178d29d476aa43bfce4bfce10adef4bfc384811a22"
+    },
+    "B-seed1344": {
+      "sha256": "e4e88ced32937e7db3e7e2c10b978c3a85dd50b13778b25d4a84ad7b4a07fe65",
+      "mode": "pause128",
+      "randomCount": 35243,
+      "randomByAction": [
+        8838,
+        8613,
+        8761,
+        9031
+      ],
+      "windowRandomCount": 17211,
+      "opportunities": 2330,
+      "swaps": 2330,
+      "maskSha256": "9991bed3dce37fc779ad62617cb36f101471c3b8d2ae8e40797bb2ff13d83141",
+      "appliedSha256": "981236e926d48a5dbfbca561552c3513e9180dcc507fe18ddecec47b968ec8dc"
+    },
+    "A-seed1344": {
+      "sha256": "aa6cf641fcb1f447e53e07cb0bc1fccff2db52cb572f25ee0f2d056d4aef7fd8",
+      "mode": "monitor",
+      "randomCount": 35243,
+      "randomByAction": [
+        8838,
+        8613,
+        8761,
+        9031
+      ],
+      "windowRandomCount": 17211,
+      "opportunities": 2156,
+      "swaps": 0,
+      "maskSha256": "9991bed3dce37fc779ad62617cb36f101471c3b8d2ae8e40797bb2ff13d83141",
+      "appliedSha256": "9991bed3dce37fc779ad62617cb36f101471c3b8d2ae8e40797bb2ff13d83141"
+    },
+    "A-seed1345": {
+      "sha256": "81cc20c567e96b903a62e0004d980b4d78ba77db9db31604d80b403a1a400830",
+      "mode": "monitor",
+      "randomCount": 35278,
+      "randomByAction": [
+        8930,
+        8885,
+        8742,
+        8721
+      ],
+      "windowRandomCount": 17309,
+      "opportunities": 2223,
+      "swaps": 0,
+      "maskSha256": "e8a94be5a578fa1679c8b63c5320ecc5c2f9292029dd7966be86397a2417071f",
+      "appliedSha256": "e8a94be5a578fa1679c8b63c5320ecc5c2f9292029dd7966be86397a2417071f"
+    },
+    "B-seed1345": {
+      "sha256": "3397b0ab1b8121b12740a976a099f975abf818c3f5107edb5b1d203c62ee4a63",
+      "mode": "pause128",
+      "randomCount": 35278,
+      "randomByAction": [
+        8930,
+        8885,
+        8742,
+        8721
+      ],
+      "windowRandomCount": 17309,
+      "opportunities": 2578,
+      "swaps": 2578,
+      "maskSha256": "e8a94be5a578fa1679c8b63c5320ecc5c2f9292029dd7966be86397a2417071f",
+      "appliedSha256": "bc72186a9524c52e79eb6ad9625e6bf3a3a6867c6d8ec81188ab79a3e1d3e227"
+    },
+    "B-seed1346": {
+      "sha256": "b05d49e67eff022fce22980a8623ced816d69e68be82aa95735c27083f29b063",
+      "mode": "pause128",
+      "randomCount": 35551,
+      "randomByAction": [
+        8753,
+        8860,
+        8973,
+        8965
+      ],
+      "windowRandomCount": 17402,
+      "opportunities": 2643,
+      "swaps": 2643,
+      "maskSha256": "637125e2b68efe4ccb0e4ed41fc732a5c20977079687586520142c9e16dfbf60",
+      "appliedSha256": "f2872a8d88dc0d7ad6aa4de5b3a5c0d35c5bdd92807061b9a6983a3754d684a3"
+    },
+    "A-seed1346": {
+      "sha256": "ab92759c762cd3e888cecf2e588b5acb6bea7a345f20bf96c648d6fcfcea265a",
+      "mode": "monitor",
+      "randomCount": 35551,
+      "randomByAction": [
+        8753,
+        8860,
+        8973,
+        8965
+      ],
+      "windowRandomCount": 17402,
+      "opportunities": 1885,
+      "swaps": 0,
+      "maskSha256": "637125e2b68efe4ccb0e4ed41fc732a5c20977079687586520142c9e16dfbf60",
+      "appliedSha256": "637125e2b68efe4ccb0e4ed41fc732a5c20977079687586520142c9e16dfbf60"
+    }
+  }
+}
