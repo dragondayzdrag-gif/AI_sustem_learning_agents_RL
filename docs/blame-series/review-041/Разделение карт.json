@@ -1,0 +1,87 @@
+{
+  "first": 41,
+  "last": 42,
+  "previousFrom": 12,
+  "engine": "071431657ae255e1a9bcff188bbd7f535dd66b5125b265502cd834e1eaa05e67",
+  "training": "06f44205fb6e6687317100e1dfd6ccd5abc330711a05a40ed57e44a0ab813106",
+  "distinctMapKeys": 243,
+  "distinctLayouts": 243,
+  "checked": {
+    "evaluation": {
+      "maps": [
+        [
+          0,
+          41122000
+        ],
+        [
+          0,
+          41122001
+        ],
+        [
+          0,
+          41122002
+        ],
+        [
+          0,
+          41122003
+        ],
+        [
+          1,
+          41122025
+        ],
+        [
+          1,
+          41122026
+        ],
+        [
+          1,
+          41122029
+        ],
+        [
+          1,
+          41122030
+        ],
+        [
+          2,
+          41122049
+        ],
+        [
+          2,
+          41122060
+        ],
+        [
+          2,
+          41122061
+        ],
+        [
+          2,
+          41122062
+        ]
+      ],
+      "hashes": [
+        "f74389e965175d0d029145cbef8cd10eda3dfc47392a5eb19c56753a91579b90",
+        "67a294e3ffad300866455273eed0333d972ad89015d853eea4e30b55520132b7",
+        "5e4382b85f57d80b8892a7f70a98ccaca2997b9caf676c32de36308d2ac263e1",
+        "2ab1cdb0d0e7368d605399cd90d6bbb863212b628bb2cfd626d1091ce678da89",
+        "5ae7098600d50411319e422c78ff2c4e9242511971b2f3417718dc40408187a4",
+        "5fb3fc65343c2a7dfdfe0c8affdc59afb646164a0c505a1bb5f8062f6f70be88",
+        "1b582a05ba51ae5050a3eaf5aac9719157433cd6704cea91e228f7b677627afa",
+        "d88bd5e5ee706ecee2dba8426ec6f47eee291695d3b0fd76a5b484bd2e8fec04",
+        "39983bcd25cf09fb32719b23abb1f924320bcade2472a869133aa3a88eaac7d0",
+        "8ccf9f380027006540a83a6ad9ca906c911fd17d903415871084790073eb9856",
+        "7ad66b2d850f409557f42fd8a1c0502bad7b7a1314a1fe3e2ca372126dce9c4c",
+        "cf396724df48d357c97d164a8cf2dfc189c722159c238b556fbafd6ccb08e335"
+      ],
+      "starts": [
+        841201,
+        841223,
+        841247
+      ],
+      "policySeeds": [
+        1061242,
+        1061264,
+        1061288
+      ]
+    }
+  }
+}
