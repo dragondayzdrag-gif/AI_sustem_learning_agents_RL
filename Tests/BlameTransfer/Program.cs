@@ -238,6 +238,7 @@ internal static partial class TransferTests
         Check(args.Length == 1 && !Path.Exists(args[0]), "Укажите новый каталог для проверки.");
         Environment.CurrentDirectory = Directory.CreateDirectory(args[0]).FullName;
         VerifyReplayStorage();
+        VerifyBatchPlan();
         float[] q = [-4, 2, -1, 1], flat = [3, 3, 3, 3], tiny = [0, 1e-9f, -2e-9f, 4e-9f];
         string checkpoint = Fixture("network.gz", q);
         string[] common = ["--family", "-1", "--seed", "17", "--policy-seed", BaseSeed.ToString()];

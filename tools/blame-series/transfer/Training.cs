@@ -72,6 +72,7 @@ internal static class Training
         ExperimentSettings settings, long steps, string checkpointPath, int? samplingSeed, int? replayDrawsPerStep)
     {
         string inputEncoding = TransferInputEncoding.Resolve(settings);
+        var batchPlan = TransferBatchPlan.Resolve(settings, replayDrawsPerStep);
         string settingsJson = settings.ToJson();
         string inputCheckpointSha256 = null;
         using var engine = checkpointPath == null
@@ -111,20 +112,23 @@ internal static class Training
             completedEpisodeCaptures += episode.Score;
             completedEpisodeReturnSum += episode.Return;
         };
-        long extraReplayDraws = 0;
+        long extraReplayDraws = 0, batchExamples = 0;
         var random = replayDrawsPerStep.HasValue ? TrainingRandom(engine) : null;
         var timer = Stopwatch.StartNew();
         while (engine.Steps < steps)
         {
+            if (batchPlan != null) engine.Settings.BatchSize = batchPlan.SizeForNextStep(engine.Steps);
             long before = engine.Online.Updates;
             engine.Step();
             if (replayDrawsPerStep is int draws)
             {
                 // Обе ветви Replay.Sample расходуют одно число на пример. До прогрева дополняем весь резерв.
                 long updates = checked(engine.Online.Updates - before);
-                long extra = checked(draws - updates * settings.BatchSize);
+                long examples = checked(updates * engine.Settings.BatchSize);
+                long extra = checked(draws - examples);
                 if (updates < 0 || extra < 0)
                     throw new InvalidDataException("Расход генератора replay вышел за пределы резерва шага.");
+                if (batchPlan != null) batchExamples = checked(batchExamples + examples);
                 for (long i = 0; i < extra; i++) random.NextUInt();
                 extraReplayDraws += extra;
             }
@@ -132,6 +136,8 @@ internal static class Training
         }
         timer.Stop();
 
+        // В снимке остаётся исходный профиль. При продолжении размер снова определят Notes и engine.Steps.
+        if (batchPlan != null) engine.Settings.BatchSize = settings.BatchSize;
         var expected = Capture(engine);
         byte[] checkpoint = engine.Checkpoint();
         var metadata = new
@@ -156,6 +162,12 @@ internal static class Training
             {
                 extended["replayDrawsPerStep"] = replayDrawsPerStep.Value;
                 extended["extraReplayDraws"] = extraReplayDraws;
+            }
+            if (batchPlan != null)
+            {
+                extended["batchPlan"] = batchPlan.Name;
+                extended["batchSwitchStep"] = TransferBatchPlan.SwitchStep;
+                extended["batchExamples"] = batchExamples;
             }
             summary = JsonSerializer.SerializeToUtf8Bytes(extended);
         }
