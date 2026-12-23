@@ -33,7 +33,7 @@ def verify_tables(memo, number):
         return
     from forecast_errors import reference_table
     previous = -1
-    for first, last in ((12, 20), (21, 30)):
+    for first, last in ((12, 20), (21, 30), (31, 40)):
         if number <= last:
             break
         table = reference_table(last, first).encode("utf-8")

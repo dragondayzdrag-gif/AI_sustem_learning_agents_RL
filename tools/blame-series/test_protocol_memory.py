@@ -36,6 +36,19 @@ class ProtocolMemoryTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "сверка численных прогнозов"):
                     verify_tables(bad, 31)
 
+    def test_check_new_ledger_only_after_040(self):
+        from unittest.mock import patch
+        from protocol_memory import verify_tables
+        def table(last, first):
+            return {(12, 20): "first", (21, 30): "second", (31, 40): "third"}[first, last]
+        with patch("forecast_errors.reference_table", side_effect=table):
+            verify_tables(b"first\nsecond", 40)
+            verify_tables(b"first\nsecond\nthird", 41)
+            for bad in (b"first second", b"first second thir", b"first third second",
+                        b"third first second third", b"first third", b"second third"):
+                with self.assertRaisesRegex(ValueError, "сверка численных прогнозов"):
+                    verify_tables(bad, 41)
+
     def test_forecast_scoring_uses_declared_domains_and_missing_values(self):
         from forecast_errors import evaluate, for_round, reference_table
         report = evaluate(16)
