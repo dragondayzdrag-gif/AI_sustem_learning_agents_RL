@@ -4,6 +4,8 @@
 
 ## Воспроизвести решения из опубликованных материалов
 
+После 040 команда `python -B tools/blame-series/audit_review_forty.py` проверяет решения по порогам, пересчитывает ошибки и расходы, сверяет три версии накопительного разбора и память для следующего раунда. В каждом новом запросе нужна также [третья таблица 031–040](../../../docs/blame-series/scientist-review-040/forecasts.md). Команда `python -B tools/blame-series/panel_shift.py` повторяет отдельный анализ сдвига оценки 48 сетей при смене условий.
+
 ```powershell
 python -B tools/blame-series/audit_transfer.py 12 13 14 15
 python -B -m unittest discover -s tools/blame-series -p 'test_*.py'
