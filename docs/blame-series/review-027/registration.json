@@ -1,0 +1,1062 @@
+{
+  "groups": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "steps": 81920,
+  "trainingSeeds": [
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046
+  ],
+  "orders": [
+    [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    [
+      "D",
+      "C",
+      "B",
+      "A"
+    ],
+    [
+      "B",
+      "D",
+      "A",
+      "C"
+    ],
+    [
+      "C",
+      "A",
+      "D",
+      "B"
+    ],
+    [
+      "A",
+      "C",
+      "B",
+      "D"
+    ],
+    [
+      "D",
+      "B",
+      "C",
+      "A"
+    ]
+  ],
+  "samplingSeeds": {
+    "1041": 271041,
+    "1042": 271042,
+    "1043": 271043,
+    "1044": 271044,
+    "1045": 271045,
+    "1046": 271046
+  },
+  "replayDrawsPerStep": 32,
+  "defaults": {
+    "EpsilonDecaySteps": 65536,
+    "WarmupSteps": 1028,
+    "TrainEvery": 4,
+    "TargetUpdateInterval": 250,
+    "TargetCount": 3
+  },
+  "profiles": {
+    "A": {
+      "HiddenLayers": [
+        64,
+        64
+      ],
+      "BatchSize": 32
+    },
+    "B": {
+      "HiddenLayers": [
+        40,
+        64
+      ],
+      "BatchSize": 32
+    },
+    "C": {
+      "HiddenLayers": [
+        64,
+        64
+      ],
+      "BatchSize": 16
+    },
+    "D": {
+      "HiddenLayers": [
+        40,
+        64
+      ],
+      "BatchSize": 16
+    }
+  },
+  "starts": [
+    827201,
+    827223,
+    827247
+  ],
+  "policySeed": 220027,
+  "maps": [
+    [
+      0,
+      27122001
+    ],
+    [
+      0,
+      27122002
+    ],
+    [
+      0,
+      27122003
+    ],
+    [
+      0,
+      27122004
+    ],
+    [
+      1,
+      27122025
+    ],
+    [
+      1,
+      27122027
+    ],
+    [
+      1,
+      27122028
+    ],
+    [
+      1,
+      27122030
+    ],
+    [
+      2,
+      27122050
+    ],
+    [
+      2,
+      27122052
+    ],
+    [
+      2,
+      27122053
+    ],
+    [
+      2,
+      27122055
+    ]
+  ],
+  "modes": [
+    "normalized:1.8",
+    "uniform"
+  ],
+  "pair": [
+    "full/normalized:1.8",
+    "early/normalized:1.8"
+  ],
+  "probe": {
+    "maps": [
+      [
+        1,
+        27122525
+      ],
+      [
+        1,
+        27122526
+      ],
+      [
+        1,
+        27122527
+      ],
+      [
+        1,
+        27122528
+      ],
+      [
+        2,
+        27122551
+      ],
+      [
+        2,
+        27122552
+      ],
+      [
+        2,
+        27122554
+      ],
+      [
+        2,
+        27122556
+      ]
+    ],
+    "starts": [
+      927201,
+      927223,
+      927247
+    ],
+    "policySeed": 320027
+  },
+  "stages": [
+    20480,
+    40960,
+    81920
+  ],
+  "mapSelection": "02ce3a0031af05e24313eea4cc410f88a734f42985366ebe2c20989b3e902689",
+  "probeGeometry": "e6efcf86248c431e0c8661f6be0b747bbd0f3199f8c7f622a853eb228301d475",
+  "format": "transfer-v1",
+  "round": 27,
+  "registeredUtc": "2026-12-23T11:19:20.362123+00:00",
+  "files": {
+    "next-context.md": "d2f0dec63c6221e45f90aab340be28288e050d482cfbde896cb2d577feddeede",
+    "protocol.md": "a0ccd7e036a8d3317de021f85e1088b52593b9f6190299b195baafab1363b72a",
+    "request.md": "d912ffa0ef7373cfd118082c5276dda86d5be7153214407469eb5f5072c82887"
+  },
+  "forecasts": 26,
+  "horizon": 20000,
+  "profileHashes": {
+    "A-seed1041": "2fffa9f746ed64cb0c0efb6f5764aad548c68a5db9b5916d14842767207a3400",
+    "A-seed1042": "4993f2ee518bbd32de55dc345b952fde2c5c0500a2543033e6311664bbf8830a",
+    "A-seed1043": "eff4702afe09fb2a7f2c465f2f4102f569b0f6d7e15170dbd7c5b8b8b6f43621",
+    "A-seed1044": "a2f07c9300effab9de1b83f7c53228c086d4879a871076488cb5b07b31774ebf",
+    "A-seed1045": "07f056052961e46fe546649e3ccbefbb827d62d9b8c73d36b69037b544c8004c",
+    "A-seed1046": "1a51d7364abe7da00e1c1c38a0b2c22b7259764580be56bb05002a4d0658aeb6",
+    "B-seed1041": "52e7a9e0d07bc633093fa316ccc80b350d034fe3ecf7f630f759b853dd2f4b87",
+    "B-seed1042": "915ec5bd1a2525825f068b829ce989aa6172c1e40649e210fb6a4520ebbc033c",
+    "B-seed1043": "bad4a844fd2f1ffcb7559d4615afa08b236075c615807ad23f3355ea85a40dba",
+    "B-seed1044": "34f63eeed973409ac54e1afd2e3ab8d797f4f0601673b728aaff02cadb54446e",
+    "B-seed1045": "616c04d2333acd756ceddad5826edf6c1b92ef6c41bfa7d514d6761a06a3c799",
+    "B-seed1046": "50d22e3c68a795ef8754cd3c1d440ddc40ef8fd30bf0b6b0b723bcbec1a9b724",
+    "C-seed1041": "bdd5ca33ed9dceccfbe75385bc632e29ec96b143f62cb41c179ecc7c299021be",
+    "C-seed1042": "da02d8a1b16d0ec5d5dd5b568444c8def3f21c0c7db2abda09a5621d127b48bf",
+    "C-seed1043": "05a1ff8a255f16e8b521466a6933ec26d6c1be889a32f9e6605b1906bc18efdb",
+    "C-seed1044": "75b6b667849d640092a2d77e1f6a074181c00f6eb4ba59b69c43e9f454d748a4",
+    "C-seed1045": "211c6d83485c9dc8056770fc27026258d8343848c6d82260a4f039326b2a52a5",
+    "C-seed1046": "3e140036fdae14dcdfc867e70a333dc2f3f42a4822e0570987e0353a97265bd8",
+    "D-seed1041": "f8c55668e135e0eff3751d176560fac493359fd888676995a23bebfa88e2ee82",
+    "D-seed1042": "01ae68f371b3441a9326a96d8b42c29a8851e62751d64c5328c67673bbab6851",
+    "D-seed1043": "c5fbb1b9dfddfd833627b1809ebd10c1a92e54272ab9234ca13b4102af11c460",
+    "D-seed1044": "ca1723c65a444ff5807548612ca3e707bc942f509f5fa94e81b8316f7188efbc",
+    "D-seed1045": "325dd5e5e59f534ad7a94baad7e7fbf7fabacfde16f0d399efaebc8be2331d00",
+    "D-seed1046": "11c73de44db52e5a85162c44caf5804e99a28266bdfb69d0cb8f28bc61752c41"
+  },
+  "dll": "493c3de77cd71ee29e6de5eac72cbba40663c44a1062ed69aa822c4def3f760e",
+  "baseProfile": "cd638f361976554ccb2329c26b2127ef5b8f281beb13428d3639a30f85017249",
+  "designSha256": "7cbbbd58bb8f0c12ed70aaa0f61179be6c274acd5f7138ec9c3fb1daaa5faad4",
+  "stageResults": {
+    "20480": {
+      "weights": {
+        "A-seed1041.gz": "4eef6eb0f9a9c953002d341b0d626444f3f4f0613eefb57429fc95f2ed8f55e2",
+        "B-seed1041.gz": "eb4a6af047d6a5e000aec26ce99bc9010df45cbb7bd2e0ea7f5c23c4aa301e77",
+        "C-seed1041.gz": "3789e961aca52f2e0ecd1ed43035937ce9d900e839279180b6072c582dc12e58",
+        "D-seed1041.gz": "2b712df558d622fa61331d0c38464cb4de5cf63b952d6abdffe5e334cb29d385",
+        "D-seed1042.gz": "ce51522389c4d119ae254d8f245cddd2a594b66105db723a93f5bd9089dfbe81",
+        "C-seed1042.gz": "b12853c115799f8048ebe4122e0acb94588e7622f9f63e50ae027852b5efa5ad",
+        "B-seed1042.gz": "7a93f67c1d911962cb6519995f3fc94c6acfd838a5810c6d9b4b83e67b72be8c",
+        "A-seed1042.gz": "d08e62307a999f09af033c4ce869b21d2f8755c758e986e5f15398b9cdc435a3",
+        "B-seed1043.gz": "0dd7a8c2108b82b519e289d0e3f5b58c1b5e53c0bb35664ee1a68706bb4735d5",
+        "D-seed1043.gz": "50a7f7cb9220ccb67c69e018c8265ae6f75cf56745f9c120eb7b16b51f6af5a1",
+        "A-seed1043.gz": "c5d8f48d14425fed83ca2d25075f27c5feae71d5e0e17d43202380d5a04899b0",
+        "C-seed1043.gz": "33086f1a68f9089df847402a27b7db6ebc059420462f8c4c7849128719a34cf4",
+        "C-seed1044.gz": "2819af5f9443c78e9bca18d7e231f7a3eb1bfbc163a2d1906be43aae8b450df2",
+        "A-seed1044.gz": "2361d730cc0a3322156253f73e46ec55223782c3b7d3fe57eec97cc6707e81b4",
+        "D-seed1044.gz": "3173231ec1b4593a02e420a573a49d531be6847d20b060104f03beb0cf8701ef",
+        "B-seed1044.gz": "68d60b5bc5dd6c4d58c2415dc6b03d15bede4dd0eacb2de878ab79badfc3cd6f",
+        "A-seed1045.gz": "bf42fd2ed3b8d7503fc8021b3bb87ffb1b9fb079f75ec89a95db866a56fb74bf",
+        "C-seed1045.gz": "8e7d5481731c53895a38eaa63ca6df0a7b6279df09286a6bfec20b40e675f8a0",
+        "B-seed1045.gz": "46a1bcae6f6b08a117952195eac6242b5b298ac842e3d90213ec22e37b6afc97",
+        "D-seed1045.gz": "20f079ca0fc7ac08dd2a7aaafcc0fdbde6de7a817058add3f4e39bd4f1eef5a1",
+        "D-seed1046.gz": "0a8f63938beb888a4b4073d22fd6a0225817f1f200dabb296162f4fb3a43474e",
+        "B-seed1046.gz": "f25d298a933e206e7ef8f2f954aa4d0a0e874bed1d44a99cd6713824b489668e",
+        "C-seed1046.gz": "5e284393f4c4ef0bcb91bc7c823f86a8dabfb077f4123ea1175034611dcb67ea",
+        "A-seed1046.gz": "42ee1f8a2cb9f949652c5a155a6ca2314ad1ab1f63bc96cdc88598d0f62c806f"
+      },
+      "stageReport": "9342df09e2b922964b98c2d7dfd4a319589c11aaf5fcfaf3da7de86fbfb82e89",
+      "stageDatabase": "4937f1f8f5393a61dd50f6554d2fb09e56cfb6a59dd1f53a246a0804e056f879"
+    },
+    "40960": {
+      "weights": {
+        "A-seed1041.gz": "0b511d9b81c1fa7807c42db309d2b19bc8d55ebde44ebc6df4cb58a510b4473c",
+        "B-seed1041.gz": "93b3eabb94ed5d524e523111eb8972d446a0b578136bc3dc9563b1f118151ca3",
+        "C-seed1041.gz": "5be8295491da41567c57d61930c4dc90746b4dc4f804f6b24608b68f2af96a66",
+        "D-seed1041.gz": "bddc892c243216b17b87ac1c6dbc8587ffc9b54bc3249f167ae9590aa2fa29cc",
+        "D-seed1042.gz": "adbf10e782ff98f11fd5c257fdf6e8e6c092cc2770865133f0752280135806a0",
+        "C-seed1042.gz": "759e739c28e4c32a67d79d462de9c6c4fa669ac4a5948f88fe33b8eb0969b034",
+        "B-seed1042.gz": "2b4dda235e9228df8dab27c92404866aa4be6c6bfe1c0e66787ab16b3ba969d7",
+        "A-seed1042.gz": "78baea7bafb41c9b40bc1f22c8778ab87223e5d56d9551c20dd4185f3a2a27a3",
+        "B-seed1043.gz": "025a4a9ca6dafed68dd62d098b5192f26d2ba0f8eeb5469a57763fb9c5815ced",
+        "D-seed1043.gz": "a0b62a8bb7459b5e729e4a31ae98180ea385da74cbffb52ec43f7588749bd3cb",
+        "A-seed1043.gz": "92f58326ade1b355077dd6e17efaae21724c0ff55d7ee8aa6b8ff3e33a775595",
+        "C-seed1043.gz": "e1ab7e9b2e813297eb51e1f2216ab7859c39271309ea08e88164aa383eebfdc5",
+        "C-seed1044.gz": "318261a5f7c2ae54ff2fd7698b2880b3cc73e0fd32ed4fd04468e4a0879212df",
+        "A-seed1044.gz": "cd7bcfec6fc04facc3de2a937733a8a65186f56023b9884f2a5c22e4ccfd57df",
+        "D-seed1044.gz": "c442c8a4479b94f38dd15caad01c1d5e71da9fff66129ef5f58d7f13161e9cc7",
+        "B-seed1044.gz": "46b1f8ccd806cda998a58530ddb02abeedce1872d6163ba390bdea007a2198a4",
+        "A-seed1045.gz": "b1a0bdc49bc2067e3adca2c9753909dcf9d80f0cf33ec7f183015bdf3c4d9bbe",
+        "C-seed1045.gz": "4d32e67eb7e2ecf9586b16abc496f3e0907ffc45ac4e068873b799a40b5ff093",
+        "B-seed1045.gz": "a239f63a7e8893bb5a8465495fb2fd748295ea70b14bb47de552f8bc3b8c0bd0",
+        "D-seed1045.gz": "9cb5fbf034771e8cfc0fb40dad27644e24a23dd0b5ebee80b084470a2e44fbdd",
+        "D-seed1046.gz": "e1d285d2df1e8ad749f7e1c854dc216b1ee032a3d573d7cd34fde6fb03a9c6b0",
+        "B-seed1046.gz": "010332f12c07b6408bd78600dbbf5b38a023ea7dea7ea4fd526c636cb4d4d4aa",
+        "C-seed1046.gz": "a4da8f36f817bd09d2aa98cd4513779b8db705504511b46688b4a9542b9fe749",
+        "A-seed1046.gz": "a4e0b33861623e6699ba5172ad923a1c166aaa895207d301d8a2a19840c05ccf"
+      },
+      "stageReport": "6fa0b530d93ecb0c29250bd47a72453822b0870a27cfe94c961221f4468e1e1e",
+      "stageDatabase": "048b3203ce24dc655a95a8c9eb854443f0f57883db307cf682a80eea7d579f4c"
+    },
+    "81920": {
+      "weights": {
+        "A-seed1041.gz": "b6f02ee80c5ce48ac2d2eb1fc8706ca5ee499e07795db1e136ac7ef26eb13ca1",
+        "B-seed1041.gz": "5b47a6490ee772f0182b43d5d1b89112d48741984642b050ab73ffbd7c4463e5",
+        "C-seed1041.gz": "640b4655904f974d5ed92e54fc13d8a1be162c4d30b8680bfba52394190d0f29",
+        "D-seed1041.gz": "b59a6af6015771be8024f7a417272999b384d0947e1bbe6b7906f4816e80e6b3",
+        "D-seed1042.gz": "c7f7affaaedae6bf1f3e66215f47f3bf9c7faec61ad35d509cff8acc5c80d3d9",
+        "C-seed1042.gz": "c194a1bf56cf996416afa42e74cda40608e46d39bddfc5fdf84acb7bd5fbfe74",
+        "B-seed1042.gz": "bfe3badb01aa2a2f731800bd3fd6278ddf74dd8e881a6c9db300ffa19f33fcad",
+        "A-seed1042.gz": "b47e6174a238cac227328eeac8dc1e45e0d9866bc94232aa14878a21cb7788ff",
+        "B-seed1043.gz": "5d422b39a67cfdec2e858d1ba59752a1106601c91cd842417d1aa5a5e452ffe7",
+        "D-seed1043.gz": "e0ca77ebf28bc6af27729c0ecfb2e957ff2d3dc51418e567e94d39d704fe36f4",
+        "A-seed1043.gz": "0f9946be73184f1f53617da63418b60cf42cc9a3b9db88268bd75bcb53979043",
+        "C-seed1043.gz": "ae3bf885be9c29fb9659c4afeb7419516ba4a236413737b2d1ed17131436e40f",
+        "C-seed1044.gz": "1d7121c4b7d1e2fa501a8a05a2315d3be5ab2c91ba053184db70e702cebc9965",
+        "A-seed1044.gz": "0dc60ab0ef921551ecad43010aadbee5e64cc72b27ac42c2f57e286250f8960d",
+        "D-seed1044.gz": "e4957e228f63a7625e053164dc341541d86989bb1bf13d0f65c901b2e2bfd5ce",
+        "B-seed1044.gz": "2909ef6c71b182f6799ce82370127eb5b82189bfca6fa50a76f6f34f7e357426",
+        "A-seed1045.gz": "f39ef36336ae21d0cc5a2a5e709fbb139e85b0ec27613eafd49ab42b94389216",
+        "C-seed1045.gz": "eb5976a7e0483322da6ffb180ec9b90bf9b04908fa060493fad0d578113a5991",
+        "B-seed1045.gz": "d9b119ae8562937adb6b796e94bfdf4be68a9860eee2105fab5e5717eea2e78a",
+        "D-seed1045.gz": "e28dc46e0ce5ce0ba117d328be177c3351d61618e3c3239e2e752e548815bf4f",
+        "D-seed1046.gz": "801275e93289f9cf59682efe66ce713035a8fb3a897e2a11b542f22dfc5f68be",
+        "B-seed1046.gz": "eabeec10228f9171644cd447b8ac8cd5328d3c28b36da6ea74554e23b70b8dc4",
+        "C-seed1046.gz": "0b334f9d5d8fbfcb59cb087a93896b7f874d7b3e82d8d66d3ef2896e19fd6e19",
+        "A-seed1046.gz": "30e95615b55238da905312b4d33f5befa5580a335bd5d0c0c0422e46d432250d"
+      },
+      "stageReport": "68c0547bef4ddb8ec8535f445b5e03f67d6eddb3d71b6e87b966012db5a59d7a",
+      "stageDatabase": "24c4546c0d6d196c969a4a784d26bc232cb0d413c90651af98f9c956ea9111aa"
+    }
+  },
+  "stageScreens": {
+    "20480": {
+      "stage": 20480,
+      "results": {
+        "weights": {
+          "A-seed1041.gz": "4eef6eb0f9a9c953002d341b0d626444f3f4f0613eefb57429fc95f2ed8f55e2",
+          "B-seed1041.gz": "eb4a6af047d6a5e000aec26ce99bc9010df45cbb7bd2e0ea7f5c23c4aa301e77",
+          "C-seed1041.gz": "3789e961aca52f2e0ecd1ed43035937ce9d900e839279180b6072c582dc12e58",
+          "D-seed1041.gz": "2b712df558d622fa61331d0c38464cb4de5cf63b952d6abdffe5e334cb29d385",
+          "D-seed1042.gz": "ce51522389c4d119ae254d8f245cddd2a594b66105db723a93f5bd9089dfbe81",
+          "C-seed1042.gz": "b12853c115799f8048ebe4122e0acb94588e7622f9f63e50ae027852b5efa5ad",
+          "B-seed1042.gz": "7a93f67c1d911962cb6519995f3fc94c6acfd838a5810c6d9b4b83e67b72be8c",
+          "A-seed1042.gz": "d08e62307a999f09af033c4ce869b21d2f8755c758e986e5f15398b9cdc435a3",
+          "B-seed1043.gz": "0dd7a8c2108b82b519e289d0e3f5b58c1b5e53c0bb35664ee1a68706bb4735d5",
+          "D-seed1043.gz": "50a7f7cb9220ccb67c69e018c8265ae6f75cf56745f9c120eb7b16b51f6af5a1",
+          "A-seed1043.gz": "c5d8f48d14425fed83ca2d25075f27c5feae71d5e0e17d43202380d5a04899b0",
+          "C-seed1043.gz": "33086f1a68f9089df847402a27b7db6ebc059420462f8c4c7849128719a34cf4",
+          "C-seed1044.gz": "2819af5f9443c78e9bca18d7e231f7a3eb1bfbc163a2d1906be43aae8b450df2",
+          "A-seed1044.gz": "2361d730cc0a3322156253f73e46ec55223782c3b7d3fe57eec97cc6707e81b4",
+          "D-seed1044.gz": "3173231ec1b4593a02e420a573a49d531be6847d20b060104f03beb0cf8701ef",
+          "B-seed1044.gz": "68d60b5bc5dd6c4d58c2415dc6b03d15bede4dd0eacb2de878ab79badfc3cd6f",
+          "A-seed1045.gz": "bf42fd2ed3b8d7503fc8021b3bb87ffb1b9fb079f75ec89a95db866a56fb74bf",
+          "C-seed1045.gz": "8e7d5481731c53895a38eaa63ca6df0a7b6279df09286a6bfec20b40e675f8a0",
+          "B-seed1045.gz": "46a1bcae6f6b08a117952195eac6242b5b298ac842e3d90213ec22e37b6afc97",
+          "D-seed1045.gz": "20f079ca0fc7ac08dd2a7aaafcc0fdbde6de7a817058add3f4e39bd4f1eef5a1",
+          "D-seed1046.gz": "0a8f63938beb888a4b4073d22fd6a0225817f1f200dabb296162f4fb3a43474e",
+          "B-seed1046.gz": "f25d298a933e206e7ef8f2f954aa4d0a0e874bed1d44a99cd6713824b489668e",
+          "C-seed1046.gz": "5e284393f4c4ef0bcb91bc7c823f86a8dabfb077f4123ea1175034611dcb67ea",
+          "A-seed1046.gz": "42ee1f8a2cb9f949652c5a155a6ca2314ad1ab1f63bc96cdc88598d0f62c806f"
+        },
+        "stageReport": "9342df09e2b922964b98c2d7dfd4a319589c11aaf5fcfaf3da7de86fbfb82e89",
+        "stageDatabase": "4937f1f8f5393a61dd50f6554d2fb09e56cfb6a59dd1f53a246a0804e056f879"
+      },
+      "design": "7cbbbd58bb8f0c12ed70aaa0f61179be6c274acd5f7138ec9c3fb1daaa5faad4",
+      "evidence": "24dee69de08daa40856345a640bbd7faadbe5f15f437996b7f3b8650ee77ecec",
+      "database": "45ad73ef2203591c05bff626d40af776e468aedfa9332a2847e464b2a3e48f11",
+      "scores": {
+        "A-seed1041": 189,
+        "A-seed1042": 183,
+        "A-seed1043": 229,
+        "A-seed1044": 164,
+        "A-seed1045": 187,
+        "A-seed1046": 168,
+        "B-seed1041": 186,
+        "B-seed1042": 197,
+        "B-seed1043": 196,
+        "B-seed1044": 165,
+        "B-seed1045": 164,
+        "B-seed1046": 125,
+        "C-seed1041": 151,
+        "C-seed1042": 134,
+        "C-seed1043": 214,
+        "C-seed1044": 184,
+        "C-seed1045": 225,
+        "C-seed1046": 190,
+        "D-seed1041": 215,
+        "D-seed1042": 177,
+        "D-seed1043": 126,
+        "D-seed1044": 138,
+        "D-seed1045": 167,
+        "D-seed1046": 92
+      },
+      "wallMs": {
+        "A-seed1041": 860.0304,
+        "A-seed1042": 769.1495,
+        "A-seed1043": 848.2359,
+        "A-seed1044": 673.108,
+        "A-seed1045": 742.6549,
+        "A-seed1046": 802.0031,
+        "B-seed1041": 651.9395,
+        "B-seed1042": 632.6355,
+        "B-seed1043": 624.1086,
+        "B-seed1044": 615.9836,
+        "B-seed1045": 705.1913,
+        "B-seed1046": 649.3981,
+        "C-seed1041": 777.6701,
+        "C-seed1042": 738.1885,
+        "C-seed1043": 739.7783,
+        "C-seed1044": 674.2694,
+        "C-seed1045": 759.1712,
+        "C-seed1046": 989.3987,
+        "D-seed1041": 650.5318,
+        "D-seed1042": 664.3165,
+        "D-seed1043": 633.1313,
+        "D-seed1044": 645.3466,
+        "D-seed1045": 623.5095,
+        "D-seed1046": 651.5974
+      },
+      "choices": {
+        "1041": {
+          "retained": [
+            "D",
+            "A"
+          ]
+        },
+        "1042": {
+          "retained": [
+            "B",
+            "A"
+          ]
+        },
+        "1043": {
+          "retained": [
+            "A",
+            "C"
+          ]
+        },
+        "1044": {
+          "retained": [
+            "C",
+            "B"
+          ]
+        },
+        "1045": {
+          "retained": [
+            "C",
+            "A"
+          ]
+        },
+        "1046": {
+          "retained": [
+            "C",
+            "A"
+          ]
+        }
+      }
+    },
+    "40960": {
+      "stage": 40960,
+      "results": {
+        "weights": {
+          "A-seed1041.gz": "0b511d9b81c1fa7807c42db309d2b19bc8d55ebde44ebc6df4cb58a510b4473c",
+          "B-seed1041.gz": "93b3eabb94ed5d524e523111eb8972d446a0b578136bc3dc9563b1f118151ca3",
+          "C-seed1041.gz": "5be8295491da41567c57d61930c4dc90746b4dc4f804f6b24608b68f2af96a66",
+          "D-seed1041.gz": "bddc892c243216b17b87ac1c6dbc8587ffc9b54bc3249f167ae9590aa2fa29cc",
+          "D-seed1042.gz": "adbf10e782ff98f11fd5c257fdf6e8e6c092cc2770865133f0752280135806a0",
+          "C-seed1042.gz": "759e739c28e4c32a67d79d462de9c6c4fa669ac4a5948f88fe33b8eb0969b034",
+          "B-seed1042.gz": "2b4dda235e9228df8dab27c92404866aa4be6c6bfe1c0e66787ab16b3ba969d7",
+          "A-seed1042.gz": "78baea7bafb41c9b40bc1f22c8778ab87223e5d56d9551c20dd4185f3a2a27a3",
+          "B-seed1043.gz": "025a4a9ca6dafed68dd62d098b5192f26d2ba0f8eeb5469a57763fb9c5815ced",
+          "D-seed1043.gz": "a0b62a8bb7459b5e729e4a31ae98180ea385da74cbffb52ec43f7588749bd3cb",
+          "A-seed1043.gz": "92f58326ade1b355077dd6e17efaae21724c0ff55d7ee8aa6b8ff3e33a775595",
+          "C-seed1043.gz": "e1ab7e9b2e813297eb51e1f2216ab7859c39271309ea08e88164aa383eebfdc5",
+          "C-seed1044.gz": "318261a5f7c2ae54ff2fd7698b2880b3cc73e0fd32ed4fd04468e4a0879212df",
+          "A-seed1044.gz": "cd7bcfec6fc04facc3de2a937733a8a65186f56023b9884f2a5c22e4ccfd57df",
+          "D-seed1044.gz": "c442c8a4479b94f38dd15caad01c1d5e71da9fff66129ef5f58d7f13161e9cc7",
+          "B-seed1044.gz": "46b1f8ccd806cda998a58530ddb02abeedce1872d6163ba390bdea007a2198a4",
+          "A-seed1045.gz": "b1a0bdc49bc2067e3adca2c9753909dcf9d80f0cf33ec7f183015bdf3c4d9bbe",
+          "C-seed1045.gz": "4d32e67eb7e2ecf9586b16abc496f3e0907ffc45ac4e068873b799a40b5ff093",
+          "B-seed1045.gz": "a239f63a7e8893bb5a8465495fb2fd748295ea70b14bb47de552f8bc3b8c0bd0",
+          "D-seed1045.gz": "9cb5fbf034771e8cfc0fb40dad27644e24a23dd0b5ebee80b084470a2e44fbdd",
+          "D-seed1046.gz": "e1d285d2df1e8ad749f7e1c854dc216b1ee032a3d573d7cd34fde6fb03a9c6b0",
+          "B-seed1046.gz": "010332f12c07b6408bd78600dbbf5b38a023ea7dea7ea4fd526c636cb4d4d4aa",
+          "C-seed1046.gz": "a4da8f36f817bd09d2aa98cd4513779b8db705504511b46688b4a9542b9fe749",
+          "A-seed1046.gz": "a4e0b33861623e6699ba5172ad923a1c166aaa895207d301d8a2a19840c05ccf"
+        },
+        "stageReport": "6fa0b530d93ecb0c29250bd47a72453822b0870a27cfe94c961221f4468e1e1e",
+        "stageDatabase": "048b3203ce24dc655a95a8c9eb854443f0f57883db307cf682a80eea7d579f4c"
+      },
+      "design": "7cbbbd58bb8f0c12ed70aaa0f61179be6c274acd5f7138ec9c3fb1daaa5faad4",
+      "evidence": "db3d0cb0ffa318b20e10dc18ee6099e5a84a4ee4e388033f506bd4e874ce3896",
+      "database": "77b882da4d69c9226b7c6d8dd2dc4a4bcc14700b780da76f35651efb219bfdcb",
+      "scores": {
+        "A-seed1041": 222,
+        "A-seed1042": 230,
+        "A-seed1043": 224,
+        "A-seed1044": 228,
+        "A-seed1045": 160,
+        "A-seed1046": 205,
+        "B-seed1041": 186,
+        "B-seed1042": 255,
+        "B-seed1043": 217,
+        "B-seed1044": 249,
+        "B-seed1045": 220,
+        "B-seed1046": 196,
+        "C-seed1041": 227,
+        "C-seed1042": 145,
+        "C-seed1043": 217,
+        "C-seed1044": 216,
+        "C-seed1045": 219,
+        "C-seed1046": 226,
+        "D-seed1041": 194,
+        "D-seed1042": 185,
+        "D-seed1043": 245,
+        "D-seed1044": 172,
+        "D-seed1045": 198,
+        "D-seed1046": 158
+      },
+      "wallMs": {
+        "A-seed1041": 842.5784,
+        "A-seed1042": 788.0638,
+        "A-seed1043": 714.6806,
+        "A-seed1044": 838.3455,
+        "A-seed1045": 858.5707,
+        "A-seed1046": 816.4665,
+        "B-seed1041": 627.9646,
+        "B-seed1042": 619.8847,
+        "B-seed1043": 749.5921,
+        "B-seed1044": 664.0398,
+        "B-seed1045": 616.2902,
+        "B-seed1046": 621.225,
+        "C-seed1041": 700.4119,
+        "C-seed1042": 723.1827,
+        "C-seed1043": 788.6923,
+        "C-seed1044": 808.0428,
+        "C-seed1045": 857.1312,
+        "C-seed1046": 766.6563,
+        "D-seed1041": 598.2959,
+        "D-seed1042": 623.4935,
+        "D-seed1043": 616.4267,
+        "D-seed1044": 616.4078,
+        "D-seed1045": 777.6119,
+        "D-seed1046": 689.7316
+      },
+      "choices": {
+        "1041": {
+          "early": "A",
+          "delayed": "C"
+        },
+        "1042": {
+          "early": "B",
+          "delayed": "B"
+        },
+        "1043": {
+          "early": "A",
+          "delayed": "D"
+        },
+        "1044": {
+          "early": "B",
+          "delayed": "B"
+        },
+        "1045": {
+          "early": "C",
+          "delayed": "B"
+        },
+        "1046": {
+          "early": "C",
+          "delayed": "C"
+        }
+      }
+    },
+    "81920": {
+      "stage": 81920,
+      "results": {
+        "weights": {
+          "A-seed1041.gz": "b6f02ee80c5ce48ac2d2eb1fc8706ca5ee499e07795db1e136ac7ef26eb13ca1",
+          "B-seed1041.gz": "5b47a6490ee772f0182b43d5d1b89112d48741984642b050ab73ffbd7c4463e5",
+          "C-seed1041.gz": "640b4655904f974d5ed92e54fc13d8a1be162c4d30b8680bfba52394190d0f29",
+          "D-seed1041.gz": "b59a6af6015771be8024f7a417272999b384d0947e1bbe6b7906f4816e80e6b3",
+          "D-seed1042.gz": "c7f7affaaedae6bf1f3e66215f47f3bf9c7faec61ad35d509cff8acc5c80d3d9",
+          "C-seed1042.gz": "c194a1bf56cf996416afa42e74cda40608e46d39bddfc5fdf84acb7bd5fbfe74",
+          "B-seed1042.gz": "bfe3badb01aa2a2f731800bd3fd6278ddf74dd8e881a6c9db300ffa19f33fcad",
+          "A-seed1042.gz": "b47e6174a238cac227328eeac8dc1e45e0d9866bc94232aa14878a21cb7788ff",
+          "B-seed1043.gz": "5d422b39a67cfdec2e858d1ba59752a1106601c91cd842417d1aa5a5e452ffe7",
+          "D-seed1043.gz": "e0ca77ebf28bc6af27729c0ecfb2e957ff2d3dc51418e567e94d39d704fe36f4",
+          "A-seed1043.gz": "0f9946be73184f1f53617da63418b60cf42cc9a3b9db88268bd75bcb53979043",
+          "C-seed1043.gz": "ae3bf885be9c29fb9659c4afeb7419516ba4a236413737b2d1ed17131436e40f",
+          "C-seed1044.gz": "1d7121c4b7d1e2fa501a8a05a2315d3be5ab2c91ba053184db70e702cebc9965",
+          "A-seed1044.gz": "0dc60ab0ef921551ecad43010aadbee5e64cc72b27ac42c2f57e286250f8960d",
+          "D-seed1044.gz": "e4957e228f63a7625e053164dc341541d86989bb1bf13d0f65c901b2e2bfd5ce",
+          "B-seed1044.gz": "2909ef6c71b182f6799ce82370127eb5b82189bfca6fa50a76f6f34f7e357426",
+          "A-seed1045.gz": "f39ef36336ae21d0cc5a2a5e709fbb139e85b0ec27613eafd49ab42b94389216",
+          "C-seed1045.gz": "eb5976a7e0483322da6ffb180ec9b90bf9b04908fa060493fad0d578113a5991",
+          "B-seed1045.gz": "d9b119ae8562937adb6b796e94bfdf4be68a9860eee2105fab5e5717eea2e78a",
+          "D-seed1045.gz": "e28dc46e0ce5ce0ba117d328be177c3351d61618e3c3239e2e752e548815bf4f",
+          "D-seed1046.gz": "801275e93289f9cf59682efe66ce713035a8fb3a897e2a11b542f22dfc5f68be",
+          "B-seed1046.gz": "eabeec10228f9171644cd447b8ac8cd5328d3c28b36da6ea74554e23b70b8dc4",
+          "C-seed1046.gz": "0b334f9d5d8fbfcb59cb087a93896b7f874d7b3e82d8d66d3ef2896e19fd6e19",
+          "A-seed1046.gz": "30e95615b55238da905312b4d33f5befa5580a335bd5d0c0c0422e46d432250d"
+        },
+        "stageReport": "68c0547bef4ddb8ec8535f445b5e03f67d6eddb3d71b6e87b966012db5a59d7a",
+        "stageDatabase": "24c4546c0d6d196c969a4a784d26bc232cb0d413c90651af98f9c956ea9111aa"
+      },
+      "design": "7cbbbd58bb8f0c12ed70aaa0f61179be6c274acd5f7138ec9c3fb1daaa5faad4",
+      "evidence": "2228bf82dc7a7394c33242a87f9d616823120dfa8fc296b399a6cfa06612d329",
+      "database": "80ee2033a1c1134fbe473cee0cbcb940682208ddbe453b3928b79c5fa601df1b",
+      "scores": {
+        "A-seed1041": 227,
+        "A-seed1042": 258,
+        "A-seed1043": 216,
+        "A-seed1044": 264,
+        "A-seed1045": 223,
+        "A-seed1046": 214,
+        "B-seed1041": 265,
+        "B-seed1042": 259,
+        "B-seed1043": 246,
+        "B-seed1044": 257,
+        "B-seed1045": 247,
+        "B-seed1046": 218,
+        "C-seed1041": 252,
+        "C-seed1042": 144,
+        "C-seed1043": 238,
+        "C-seed1044": 253,
+        "C-seed1045": 176,
+        "C-seed1046": 247,
+        "D-seed1041": 238,
+        "D-seed1042": 171,
+        "D-seed1043": 214,
+        "D-seed1044": 200,
+        "D-seed1045": 178,
+        "D-seed1046": 233
+      },
+      "wallMs": {
+        "A-seed1041": 681.1043,
+        "A-seed1042": 853.0043,
+        "A-seed1043": 769.1269,
+        "A-seed1044": 760.9393,
+        "A-seed1045": 751.3725,
+        "A-seed1046": 768.3701,
+        "B-seed1041": 590.6772,
+        "B-seed1042": 651.6066,
+        "B-seed1043": 867.394,
+        "B-seed1044": 694.4227,
+        "B-seed1045": 630.178,
+        "B-seed1046": 795.6996,
+        "C-seed1041": 1029.0746,
+        "C-seed1042": 773.5597,
+        "C-seed1043": 713.8943,
+        "C-seed1044": 680.3574,
+        "C-seed1045": 801.8164,
+        "C-seed1046": 765.7667,
+        "D-seed1041": 649.8123,
+        "D-seed1042": 678.4733,
+        "D-seed1043": 607.4983,
+        "D-seed1044": 694.7233,
+        "D-seed1045": 622.3121,
+        "D-seed1046": 671.1041
+      },
+      "choices": {
+        "1041": {
+          "full": "B"
+        },
+        "1042": {
+          "full": "B"
+        },
+        "1043": {
+          "full": "B"
+        },
+        "1044": {
+          "full": "A"
+        },
+        "1045": {
+          "full": "B"
+        },
+        "1046": {
+          "full": "C"
+        }
+      }
+    }
+  },
+  "directResult": {
+    "weights": {
+      "A-seed1041.gz": "b6f02ee80c5ce48ac2d2eb1fc8706ca5ee499e07795db1e136ac7ef26eb13ca1",
+      "B-seed1041.gz": "5b47a6490ee772f0182b43d5d1b89112d48741984642b050ab73ffbd7c4463e5",
+      "C-seed1041.gz": "640b4655904f974d5ed92e54fc13d8a1be162c4d30b8680bfba52394190d0f29",
+      "D-seed1041.gz": "b59a6af6015771be8024f7a417272999b384d0947e1bbe6b7906f4816e80e6b3",
+      "D-seed1042.gz": "c7f7affaaedae6bf1f3e66215f47f3bf9c7faec61ad35d509cff8acc5c80d3d9",
+      "C-seed1042.gz": "c194a1bf56cf996416afa42e74cda40608e46d39bddfc5fdf84acb7bd5fbfe74",
+      "B-seed1042.gz": "bfe3badb01aa2a2f731800bd3fd6278ddf74dd8e881a6c9db300ffa19f33fcad",
+      "A-seed1042.gz": "b47e6174a238cac227328eeac8dc1e45e0d9866bc94232aa14878a21cb7788ff",
+      "B-seed1043.gz": "5d422b39a67cfdec2e858d1ba59752a1106601c91cd842417d1aa5a5e452ffe7",
+      "D-seed1043.gz": "e0ca77ebf28bc6af27729c0ecfb2e957ff2d3dc51418e567e94d39d704fe36f4",
+      "A-seed1043.gz": "0f9946be73184f1f53617da63418b60cf42cc9a3b9db88268bd75bcb53979043",
+      "C-seed1043.gz": "ae3bf885be9c29fb9659c4afeb7419516ba4a236413737b2d1ed17131436e40f",
+      "C-seed1044.gz": "1d7121c4b7d1e2fa501a8a05a2315d3be5ab2c91ba053184db70e702cebc9965",
+      "A-seed1044.gz": "0dc60ab0ef921551ecad43010aadbee5e64cc72b27ac42c2f57e286250f8960d",
+      "D-seed1044.gz": "e4957e228f63a7625e053164dc341541d86989bb1bf13d0f65c901b2e2bfd5ce",
+      "B-seed1044.gz": "2909ef6c71b182f6799ce82370127eb5b82189bfca6fa50a76f6f34f7e357426",
+      "A-seed1045.gz": "f39ef36336ae21d0cc5a2a5e709fbb139e85b0ec27613eafd49ab42b94389216",
+      "C-seed1045.gz": "eb5976a7e0483322da6ffb180ec9b90bf9b04908fa060493fad0d578113a5991",
+      "B-seed1045.gz": "d9b119ae8562937adb6b796e94bfdf4be68a9860eee2105fab5e5717eea2e78a",
+      "D-seed1045.gz": "e28dc46e0ce5ce0ba117d328be177c3351d61618e3c3239e2e752e548815bf4f",
+      "D-seed1046.gz": "801275e93289f9cf59682efe66ce713035a8fb3a897e2a11b542f22dfc5f68be",
+      "B-seed1046.gz": "eabeec10228f9171644cd447b8ac8cd5328d3c28b36da6ea74554e23b70b8dc4",
+      "C-seed1046.gz": "0b334f9d5d8fbfcb59cb087a93896b7f874d7b3e82d8d66d3ef2896e19fd6e19",
+      "A-seed1046.gz": "30e95615b55238da905312b4d33f5befa5580a335bd5d0c0c0422e46d432250d"
+    },
+    "stageReport": "08b0cbe8c82d59f83e3d551fd7747ab6a822dbdab744bb3cbc7f7c4aa4679537",
+    "stageDatabase": "e55d715e1460e0c1b5202b90f2ecbe7f9a067fb9e3a23df10d54a3e1c57d44d3"
+  },
+  "schedules": {
+    "1041": {
+      "choices": {
+        "early": "A",
+        "delayed": "C",
+        "full": "B"
+      },
+      "early": {
+        "wallMs": 84136.3751,
+        "trainingWallMs": 79755.329,
+        "trainMs": 34512.9779,
+        "probeMs": 4381.0461,
+        "steps": 163840,
+        "samples": 1040384,
+        "updates": 39936,
+        "probeSteps": 72000
+      },
+      "full": {
+        "wallMs": 86224.593,
+        "trainingWallMs": 83273.9246,
+        "trainMs": 59481.6326,
+        "probeMs": 2950.6684,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 48000
+      },
+      "delayed": {
+        "wallMs": 104026.27979999999,
+        "trainingWallMs": 101257.029,
+        "trainMs": 37809.5131,
+        "probeMs": 2769.2508,
+        "steps": 204800,
+        "samples": 1122304,
+        "updates": 50176,
+        "probeSteps": 48000
+      },
+      "measured": {
+        "wallMs": 167037.26870000002,
+        "trainingWallMs": 158377.1777,
+        "trainMs": 61626.375100000005,
+        "probeMs": 8660.091,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 144000
+      }
+    },
+    "1042": {
+      "choices": {
+        "early": "B",
+        "delayed": "B",
+        "full": "B"
+      },
+      "early": {
+        "wallMs": 83790.71789999999,
+        "trainingWallMs": 79578.4794,
+        "trainMs": 33263.2607,
+        "probeMs": 4212.2384999999995,
+        "steps": 163840,
+        "samples": 1122304,
+        "updates": 39936,
+        "probeSteps": 72000
+      },
+      "full": {
+        "wallMs": 86591.4352,
+        "trainingWallMs": 83634.79130000001,
+        "trainMs": 59584.6844,
+        "probeMs": 2956.6439,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 48000
+      },
+      "delayed": {
+        "wallMs": 107005.8698,
+        "trainingWallMs": 104251.2451,
+        "trainMs": 39438.936200000004,
+        "probeMs": 2754.6247,
+        "steps": 204800,
+        "samples": 1286144,
+        "updates": 50176,
+        "probeSteps": 48000
+      },
+      "measured": {
+        "wallMs": 170281.9556,
+        "trainingWallMs": 161766.397,
+        "trainMs": 63769.4586,
+        "probeMs": 8515.5586,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 144000
+      }
+    },
+    "1043": {
+      "choices": {
+        "early": "A",
+        "delayed": "D",
+        "full": "B"
+      },
+      "early": {
+        "wallMs": 86066.8151,
+        "trainingWallMs": 81718.1881,
+        "trainMs": 36288.799100000004,
+        "probeMs": 4348.627,
+        "steps": 163840,
+        "samples": 1040384,
+        "updates": 39936,
+        "probeSteps": 72000
+      },
+      "full": {
+        "wallMs": 90152.15389999999,
+        "trainingWallMs": 87194.2404,
+        "trainMs": 62531.711899999995,
+        "probeMs": 2957.9135,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 48000
+      },
+      "delayed": {
+        "wallMs": 102557.9644,
+        "trainingWallMs": 99688.5727,
+        "trainMs": 36458.334,
+        "probeMs": 2869.3917,
+        "steps": 204800,
+        "samples": 1122304,
+        "updates": 50176,
+        "probeSteps": 48000
+      },
+      "measured": {
+        "wallMs": 168463.862,
+        "trainingWallMs": 159791.3027,
+        "trainMs": 63317.213,
+        "probeMs": 8672.5593,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 144000
+      }
+    },
+    "1044": {
+      "choices": {
+        "early": "B",
+        "delayed": "B",
+        "full": "A"
+      },
+      "early": {
+        "wallMs": 79080.5738,
+        "trainingWallMs": 74999.7836,
+        "trainMs": 30356.2883,
+        "probeMs": 4080.7902,
+        "steps": 163840,
+        "samples": 1040384,
+        "updates": 39936,
+        "probeSteps": 72000
+      },
+      "full": {
+        "wallMs": 86911.01920000001,
+        "trainingWallMs": 84080.57650000001,
+        "trainMs": 59965.6669,
+        "probeMs": 2830.4427,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 48000
+      },
+      "delayed": {
+        "wallMs": 103995.7192,
+        "trainingWallMs": 101068.8833,
+        "trainMs": 38420.9469,
+        "probeMs": 2926.8359,
+        "steps": 204800,
+        "samples": 1286144,
+        "updates": 50176,
+        "probeSteps": 48000
+      },
+      "measured": {
+        "wallMs": 165568.18960000004,
+        "trainingWallMs": 157202.20340000003,
+        "trainMs": 61875.1362,
+        "probeMs": 8365.9862,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 144000
+      }
+    },
+    "1045": {
+      "choices": {
+        "early": "C",
+        "delayed": "B",
+        "full": "B"
+      },
+      "early": {
+        "wallMs": 81127.3982,
+        "trainingWallMs": 76581.1694,
+        "trainMs": 31824.1716,
+        "probeMs": 4546.2288,
+        "steps": 163840,
+        "samples": 876544,
+        "updates": 39936,
+        "probeSteps": 72000
+      },
+      "full": {
+        "wallMs": 87173.645,
+        "trainingWallMs": 84367.966,
+        "trainMs": 60177.6777,
+        "probeMs": 2805.679,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 48000
+      },
+      "delayed": {
+        "wallMs": 104927.6449,
+        "trainingWallMs": 101818.04089999999,
+        "trainMs": 38859.1229,
+        "probeMs": 3109.6040000000003,
+        "steps": 204800,
+        "samples": 1286144,
+        "updates": 50176,
+        "probeSteps": 48000
+      },
+      "measured": {
+        "wallMs": 167095.7054,
+        "trainingWallMs": 158349.8955,
+        "trainMs": 62482.5492,
+        "probeMs": 8745.8099,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 144000
+      }
+    },
+    "1046": {
+      "choices": {
+        "early": "C",
+        "delayed": "C",
+        "full": "C"
+      },
+      "early": {
+        "wallMs": 79856.94709999999,
+        "trainingWallMs": 75181.427,
+        "trainMs": 30503.0904,
+        "probeMs": 4675.5201,
+        "steps": 163840,
+        "samples": 876544,
+        "updates": 39936,
+        "probeSteps": 72000
+      },
+      "full": {
+        "wallMs": 85235.4433,
+        "trainingWallMs": 82234.5028,
+        "trainMs": 58255.7357,
+        "probeMs": 3000.9405,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 48000
+      },
+      "delayed": {
+        "wallMs": 102829.572,
+        "trainingWallMs": 99935.4926,
+        "trainMs": 37150.4527,
+        "probeMs": 2894.0794,
+        "steps": 204800,
+        "samples": 1122304,
+        "updates": 50176,
+        "probeSteps": 48000
+      },
+      "measured": {
+        "wallMs": 165802.7373,
+        "trainingWallMs": 156815.3201,
+        "trainMs": 61183.6188,
+        "probeMs": 8987.4172,
+        "steps": 327680,
+        "samples": 1941504,
+        "updates": 80896,
+        "probeSteps": 144000
+      }
+    }
+  },
+  "weights": {
+    "A-seed1041.gz": "b6f02ee80c5ce48ac2d2eb1fc8706ca5ee499e07795db1e136ac7ef26eb13ca1",
+    "B-seed1041.gz": "5b47a6490ee772f0182b43d5d1b89112d48741984642b050ab73ffbd7c4463e5",
+    "C-seed1041.gz": "640b4655904f974d5ed92e54fc13d8a1be162c4d30b8680bfba52394190d0f29",
+    "D-seed1041.gz": "b59a6af6015771be8024f7a417272999b384d0947e1bbe6b7906f4816e80e6b3",
+    "D-seed1042.gz": "c7f7affaaedae6bf1f3e66215f47f3bf9c7faec61ad35d509cff8acc5c80d3d9",
+    "C-seed1042.gz": "c194a1bf56cf996416afa42e74cda40608e46d39bddfc5fdf84acb7bd5fbfe74",
+    "B-seed1042.gz": "bfe3badb01aa2a2f731800bd3fd6278ddf74dd8e881a6c9db300ffa19f33fcad",
+    "A-seed1042.gz": "b47e6174a238cac227328eeac8dc1e45e0d9866bc94232aa14878a21cb7788ff",
+    "B-seed1043.gz": "5d422b39a67cfdec2e858d1ba59752a1106601c91cd842417d1aa5a5e452ffe7",
+    "D-seed1043.gz": "e0ca77ebf28bc6af27729c0ecfb2e957ff2d3dc51418e567e94d39d704fe36f4",
+    "A-seed1043.gz": "0f9946be73184f1f53617da63418b60cf42cc9a3b9db88268bd75bcb53979043",
+    "C-seed1043.gz": "ae3bf885be9c29fb9659c4afeb7419516ba4a236413737b2d1ed17131436e40f",
+    "C-seed1044.gz": "1d7121c4b7d1e2fa501a8a05a2315d3be5ab2c91ba053184db70e702cebc9965",
+    "A-seed1044.gz": "0dc60ab0ef921551ecad43010aadbee5e64cc72b27ac42c2f57e286250f8960d",
+    "D-seed1044.gz": "e4957e228f63a7625e053164dc341541d86989bb1bf13d0f65c901b2e2bfd5ce",
+    "B-seed1044.gz": "2909ef6c71b182f6799ce82370127eb5b82189bfca6fa50a76f6f34f7e357426",
+    "A-seed1045.gz": "f39ef36336ae21d0cc5a2a5e709fbb139e85b0ec27613eafd49ab42b94389216",
+    "C-seed1045.gz": "eb5976a7e0483322da6ffb180ec9b90bf9b04908fa060493fad0d578113a5991",
+    "B-seed1045.gz": "d9b119ae8562937adb6b796e94bfdf4be68a9860eee2105fab5e5717eea2e78a",
+    "D-seed1045.gz": "e28dc46e0ce5ce0ba117d328be177c3351d61618e3c3239e2e752e548815bf4f",
+    "D-seed1046.gz": "801275e93289f9cf59682efe66ce713035a8fb3a897e2a11b542f22dfc5f68be",
+    "B-seed1046.gz": "eabeec10228f9171644cd447b8ac8cd5328d3c28b36da6ea74554e23b70b8dc4",
+    "C-seed1046.gz": "0b334f9d5d8fbfcb59cb087a93896b7f874d7b3e82d8d66d3ef2896e19fd6e19",
+    "A-seed1046.gz": "30e95615b55238da905312b4d33f5befa5580a335bd5d0c0c0422e46d432250d"
+  },
+  "trainMs": {
+    "A-seed1041": 22379.936,
+    "B-seed1041": 15526.434099999999,
+    "C-seed1041": 13769.0308,
+    "D-seed1041": 9950.9742,
+    "D-seed1042": 9876.6226,
+    "C-seed1042": 14076.2709,
+    "B-seed1042": 16156.2874,
+    "A-seed1042": 23660.2777,
+    "B-seed1043": 16247.389299999999,
+    "D-seed1043": 9861.8418,
+    "A-seed1043": 23016.9266,
+    "C-seed1043": 14191.0553,
+    "C-seed1044": 13911.6585,
+    "A-seed1044": 22453.7881,
+    "D-seed1044": 9527.4405,
+    "B-seed1044": 15982.2491,
+    "A-seed1045": 22805.5791,
+    "C-seed1045": 14408.2256,
+    "B-seed1045": 15668.5703,
+    "D-seed1045": 9600.1742,
+    "D-seed1046": 10145.6102,
+    "B-seed1046": 15548.7602,
+    "C-seed1046": 13329.3452,
+    "A-seed1046": 22159.9032
+  },
+  "trainingDatabase": "967644be5051aeac9cd54ac8429fd3b4bde128ba3ac84504d01cecfc58c78713"
+}
