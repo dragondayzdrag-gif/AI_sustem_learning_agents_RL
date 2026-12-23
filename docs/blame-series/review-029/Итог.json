@@ -1,0 +1,517 @@
+{
+  "round": 29,
+  "metrics": {
+    "A/adaptive:1.8": {
+      "shows": 216,
+      "goals": 54533,
+      "after128": 53967,
+      "last5000": 13126,
+      "two_late": 211,
+      "active500": 6635,
+      "stationary": 430088,
+      "median_longest_stop": 9.5,
+      "by_family": [
+        302.55555555555554,
+        253.06944444444446,
+        201.77777777777777
+      ]
+    },
+    "A/normalized:1.8": {
+      "shows": 216,
+      "goals": 48209,
+      "after128": 47643,
+      "last5000": 11062,
+      "two_late": 175,
+      "active500": 5625,
+      "stationary": 548760,
+      "median_longest_stop": 9.0,
+      "by_family": [
+        276.3333333333333,
+        218.31944444444446,
+        174.91666666666666
+      ]
+    },
+    "A/normalized:6": {
+      "shows": 216,
+      "goals": 25999,
+      "after128": 25921,
+      "last5000": 6158,
+      "two_late": 210,
+      "active500": 7376,
+      "stationary": 256134,
+      "median_longest_stop": 7.0,
+      "by_family": [
+        139.40277777777777,
+        124.11111111111111,
+        97.58333333333333
+      ]
+    },
+    "B/adaptive:1.8": {
+      "shows": 216,
+      "goals": 47999,
+      "after128": 47415,
+      "last5000": 11939,
+      "two_late": 212,
+      "active500": 6537,
+      "stationary": 425643,
+      "median_longest_stop": 10.0,
+      "by_family": [
+        235.125,
+        242.98611111111111,
+        188.54166666666666
+      ]
+    },
+    "B/normalized:1.8": {
+      "shows": 216,
+      "goals": 40771,
+      "after128": 40187,
+      "last5000": 9717,
+      "two_late": 171,
+      "active500": 5361,
+      "stationary": 515251,
+      "median_longest_stop": 9.0,
+      "by_family": [
+        211.11111111111111,
+        204.81944444444446,
+        150.33333333333334
+      ]
+    },
+    "B/normalized:6": {
+      "shows": 216,
+      "goals": 24948,
+      "after128": 24843,
+      "last5000": 6047,
+      "two_late": 212,
+      "active500": 7303,
+      "stationary": 263700,
+      "median_longest_stop": 6.0,
+      "by_family": [
+        130.56944444444446,
+        117.98611111111111,
+        97.94444444444444
+      ]
+    },
+    "uniform": {
+      "shows": 36,
+      "goals": 893,
+      "after128": 892,
+      "last5000": 208,
+      "two_late": 27,
+      "active500": 538,
+      "stationary": 51047,
+      "median_longest_stop": 7.0,
+      "by_family": [
+        30.75,
+        22.833333333333332,
+        20.833333333333332
+      ]
+    }
+  },
+  "pair": [
+    "A/normalized:1.8",
+    "A/adaptive:1.8"
+  ],
+  "pairedDifferences": [
+    36.375,
+    34.958333333333314,
+    18.791666666666657,
+    25.875,
+    33.375,
+    35.45833333333334
+  ],
+  "meanDifference": 30.805555555555554,
+  "interval95": [
+    25.180555555555554,
+    35.333333333333336
+  ],
+  "improvedSeeds": 6,
+  "beatsUniformOnAllFamilies": true,
+  "criterionMet": true,
+  "recovery": {
+    "A": {
+      "eligible": 106,
+      "minEligible": 13,
+      "improvedSeeds": 6,
+      "controlRate": 0.4222032783178294,
+      "adaptiveRate": 0.663220559969786,
+      "meanDifference": 0.24101728165195657,
+      "blocks": [
+        {
+          "seed": 941,
+          "eligible": 17,
+          "control": 6,
+          "adaptive": 8,
+          "both": 2,
+          "onlyControl": 4,
+          "onlyAdaptive": 6,
+          "neither": 5,
+          "difference": 0.11764705882352941
+        },
+        {
+          "seed": 942,
+          "eligible": 13,
+          "control": 6,
+          "adaptive": 9,
+          "both": 5,
+          "onlyControl": 1,
+          "onlyAdaptive": 4,
+          "neither": 3,
+          "difference": 0.23076923076923078
+        },
+        {
+          "seed": 943,
+          "eligible": 20,
+          "control": 9,
+          "adaptive": 14,
+          "both": 7,
+          "onlyControl": 2,
+          "onlyAdaptive": 7,
+          "neither": 4,
+          "difference": 0.25
+        },
+        {
+          "seed": 944,
+          "eligible": 22,
+          "control": 9,
+          "adaptive": 18,
+          "both": 7,
+          "onlyControl": 2,
+          "onlyAdaptive": 11,
+          "neither": 2,
+          "difference": 0.4090909090909091
+        },
+        {
+          "seed": 945,
+          "eligible": 19,
+          "control": 10,
+          "adaptive": 12,
+          "both": 8,
+          "onlyControl": 2,
+          "onlyAdaptive": 4,
+          "neither": 5,
+          "difference": 0.10526315789473684
+        },
+        {
+          "seed": 946,
+          "eligible": 15,
+          "control": 5,
+          "adaptive": 10,
+          "both": 3,
+          "onlyControl": 2,
+          "onlyAdaptive": 7,
+          "neither": 3,
+          "difference": 0.3333333333333333
+        }
+      ],
+      "totals": {
+        "eligible": 106,
+        "control": 45,
+        "adaptive": 71,
+        "both": 32,
+        "onlyControl": 13,
+        "onlyAdaptive": 39,
+        "neither": 22
+      },
+      "pairedDifferences": [
+        0.11764705882352941,
+        0.23076923076923078,
+        0.25,
+        0.4090909090909091,
+        0.10526315789473684,
+        0.3333333333333333
+      ],
+      "interval95": [
+        0.15443161070096054,
+        0.32760295260295264
+      ],
+      "excludingMap": {
+        "29122026": {
+          "eligible": 89,
+          "minEligible": 10,
+          "improvedSeeds": 6,
+          "controlRate": 0.3974073333786956,
+          "adaptiveRate": 0.6559567754227197,
+          "meanDifference": 0.2585494420440241
+        },
+        "29122027": {
+          "eligible": 94,
+          "minEligible": 13,
+          "improvedSeeds": 6,
+          "controlRate": 0.4023321879359031,
+          "adaptiveRate": 0.6629299493076583,
+          "meanDifference": 0.26059776137175517
+        },
+        "29122030": {
+          "eligible": 88,
+          "minEligible": 10,
+          "improvedSeeds": 5,
+          "controlRate": 0.47472234507838224,
+          "adaptiveRate": 0.5997220379379822,
+          "meanDifference": 0.12499969285959998
+        },
+        "29122031": {
+          "eligible": 99,
+          "minEligible": 12,
+          "improvedSeeds": 6,
+          "controlRate": 0.4011574074074074,
+          "adaptiveRate": 0.6694444444444444,
+          "meanDifference": 0.26828703703703705
+        },
+        "29122051": {
+          "eligible": 88,
+          "minEligible": 10,
+          "improvedSeeds": 6,
+          "controlRate": 0.468921691483611,
+          "adaptiveRate": 0.7094860312546071,
+          "meanDifference": 0.24056433977099612
+        },
+        "29122056": {
+          "eligible": 95,
+          "minEligible": 12,
+          "improvedSeeds": 6,
+          "controlRate": 0.38410423998659293,
+          "adaptiveRate": 0.6356460532931121,
+          "meanDifference": 0.2515418133065192
+        },
+        "29122058": {
+          "eligible": 96,
+          "minEligible": 12,
+          "improvedSeeds": 6,
+          "controlRate": 0.4161332661719659,
+          "adaptiveRate": 0.6555927195439579,
+          "meanDifference": 0.23945945337199206
+        },
+        "29122064": {
+          "eligible": 93,
+          "minEligible": 12,
+          "improvedSeeds": 6,
+          "controlRate": 0.4382309941520468,
+          "adaptiveRate": 0.7174098440545809,
+          "meanDifference": 0.2791788499025341
+        }
+      },
+      "control": {
+        "allGoals": 48209,
+        "goals": 28313,
+        "late": 111,
+        "count": 144
+      },
+      "adaptive": {
+        "allGoals": 54533,
+        "goals": 32749,
+        "late": 139,
+        "count": 144
+      },
+      "hot": {
+        "allGoals": 25999,
+        "goals": 15962,
+        "late": 139,
+        "count": 144
+      },
+      "thresholds": {
+        "coverage": true,
+        "recovery": true,
+        "wins": true,
+        "hard": true,
+        "total": true,
+        "late": true,
+        "uniform": true
+      },
+      "criterionMet": true,
+      "betterThanHot": true
+    },
+    "B": {
+      "eligible": 119,
+      "minEligible": 14,
+      "improvedSeeds": 5,
+      "controlRate": 0.47704575901506846,
+      "adaptiveRate": 0.7405374534530544,
+      "meanDifference": 0.263491694437986,
+      "blocks": [
+        {
+          "seed": 941,
+          "eligible": 21,
+          "control": 15,
+          "adaptive": 13,
+          "both": 10,
+          "onlyControl": 5,
+          "onlyAdaptive": 3,
+          "neither": 3,
+          "difference": -0.09523809523809523
+        },
+        {
+          "seed": 942,
+          "eligible": 22,
+          "control": 9,
+          "adaptive": 16,
+          "both": 7,
+          "onlyControl": 2,
+          "onlyAdaptive": 9,
+          "neither": 4,
+          "difference": 0.3181818181818182
+        },
+        {
+          "seed": 943,
+          "eligible": 14,
+          "control": 7,
+          "adaptive": 13,
+          "both": 7,
+          "onlyControl": 0,
+          "onlyAdaptive": 6,
+          "neither": 1,
+          "difference": 0.42857142857142855
+        },
+        {
+          "seed": 944,
+          "eligible": 22,
+          "control": 7,
+          "adaptive": 14,
+          "both": 4,
+          "onlyControl": 3,
+          "onlyAdaptive": 10,
+          "neither": 5,
+          "difference": 0.3181818181818182
+        },
+        {
+          "seed": 945,
+          "eligible": 23,
+          "control": 9,
+          "adaptive": 19,
+          "both": 9,
+          "onlyControl": 0,
+          "onlyAdaptive": 10,
+          "neither": 4,
+          "difference": 0.43478260869565216
+        },
+        {
+          "seed": 946,
+          "eligible": 17,
+          "control": 9,
+          "adaptive": 12,
+          "both": 7,
+          "onlyControl": 2,
+          "onlyAdaptive": 5,
+          "neither": 3,
+          "difference": 0.17647058823529413
+        }
+      ],
+      "totals": {
+        "eligible": 119,
+        "control": 56,
+        "adaptive": 87,
+        "both": 44,
+        "onlyControl": 12,
+        "onlyAdaptive": 43,
+        "neither": 20
+      },
+      "pairedDifferences": [
+        -0.09523809523809523,
+        0.3181818181818182,
+        0.42857142857142855,
+        0.3181818181818182,
+        0.43478260869565216,
+        0.17647058823529413
+      ],
+      "interval95": [
+        0.1072867882330798,
+        0.39281008846226234
+      ],
+      "excludingMap": {
+        "29122026": {
+          "eligible": 103,
+          "minEligible": 11,
+          "improvedSeeds": 5,
+          "controlRate": 0.4680090377458799,
+          "adaptiveRate": 0.783240297713982,
+          "meanDifference": 0.3152312599681021
+        },
+        "29122027": {
+          "eligible": 105,
+          "minEligible": 12,
+          "improvedSeeds": 5,
+          "controlRate": 0.45862573099415205,
+          "adaptiveRate": 0.716483918128655,
+          "meanDifference": 0.2578581871345029
+        },
+        "29122030": {
+          "eligible": 105,
+          "minEligible": 13,
+          "improvedSeeds": 5,
+          "controlRate": 0.4448916093652936,
+          "adaptiveRate": 0.7412939399781505,
+          "meanDifference": 0.2964023306128569
+        },
+        "29122031": {
+          "eligible": 107,
+          "minEligible": 13,
+          "improvedSeeds": 5,
+          "controlRate": 0.4604026090868196,
+          "adaptiveRate": 0.7114484930274404,
+          "meanDifference": 0.2510458839406208
+        },
+        "29122051": {
+          "eligible": 101,
+          "minEligible": 11,
+          "improvedSeeds": 5,
+          "controlRate": 0.5555384673805727,
+          "adaptiveRate": 0.777979671400724,
+          "meanDifference": 0.22244120402015138
+        },
+        "29122056": {
+          "eligible": 107,
+          "minEligible": 13,
+          "improvedSeeds": 5,
+          "controlRate": 0.46025641025641023,
+          "adaptiveRate": 0.7285172064777328,
+          "meanDifference": 0.26826079622132254
+        },
+        "29122058": {
+          "eligible": 103,
+          "minEligible": 13,
+          "improvedSeeds": 4,
+          "controlRate": 0.48869931238352293,
+          "adaptiveRate": 0.7330163014373541,
+          "meanDifference": 0.24431698905383115
+        },
+        "29122064": {
+          "eligible": 102,
+          "minEligible": 12,
+          "improvedSeeds": 5,
+          "controlRate": 0.48643135616819827,
+          "adaptiveRate": 0.7351294903926483,
+          "meanDifference": 0.24869813422445
+        }
+      },
+      "control": {
+        "allGoals": 40771,
+        "goals": 25571,
+        "late": 109,
+        "count": 144
+      },
+      "adaptive": {
+        "allGoals": 47999,
+        "goals": 31070,
+        "late": 141,
+        "count": 144
+      },
+      "hot": {
+        "allGoals": 24948,
+        "goals": 15547,
+        "late": 140,
+        "count": 144
+      },
+      "thresholds": {
+        "coverage": true,
+        "recovery": true,
+        "wins": true,
+        "hard": true,
+        "total": true,
+        "late": true,
+        "uniform": true
+      },
+      "criterionMet": true,
+      "betterThanHot": true
+    }
+  },
+  "pairedDomain": "family>0"
+}
