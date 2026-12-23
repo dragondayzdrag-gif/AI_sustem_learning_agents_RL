@@ -20,7 +20,7 @@ from scientist_review import digest, read_json
 from transfer_round import DOCS, check, evaluation_targets
 
 
-PAIRS = ((19, 20), (23, 24), (25, 26), (27, 28), (31, 32), (33, 34))
+PAIRS = ((19, 20), (23, 24), (25, 26), (27, 28), (31, 32), (33, 34), (35, 36))
 TASKS = ("three", "one")
 ARM = "A/normalized:1.8"
 # SHA-256 исходного round-011/profiles/n3-seed141.json с NStep=3, GradientSteps=1, TargetCount=3.
@@ -42,13 +42,20 @@ def _registered(n, text, cfg):
 
 def _conditions(n, cfg):
     targets = 3 if n % 2 else 1
+    monitor = n in (35, 36)
+    if monitor:
+        check(cfg.get("explorationModes") == {"A": "monitor", "B": "pause128"},
+              "Контролю разрешено только наблюдение")
+    else:
+        check("explorationModes" not in cfg, "Неожиданный режим исследования")
     expected = dict(EpsilonDecaySteps=65536, WarmupSteps=1028, TrainEvery=4,
                     TargetUpdateInterval=250, TargetCount=targets)
     check(cfg["round"] == n and cfg["format"] == "transfer-v1" and cfg["baseProfile"] == BASE
           and not {"sourceRound", "sourceGroups", "sourceRegistrations", "sourceRegistration"}.intersection(cfg)
           and cfg["steps"] == 81920 and cfg["horizon"] == 20000 and cfg["replayDrawsPerStep"] == 32
           and {"TargetCount": 3, **cfg["defaults"]} == expected and evaluation_targets(cfg) == targets
-          and {"Notes": "", **cfg["profiles"]["A"]} == dict(HiddenLayers=[64, 64], BatchSize=32, Notes="")
+          and {"Notes": "", **cfg["profiles"]["A"]} == dict(HiddenLayers=[64, 64], BatchSize=32,
+                Notes="blame-routing-v1:monitor" if monitor else "")
           and not cfg.get("inputEncodings", {}).get("A") and "A" not in cfg.get("batchPlans", {})
           and cfg["groups"].count("A") == 1 and cfg["modes"].count("normalized:1.8") == 1
           and len(set(cfg["trainingSeeds"])) == len(cfg["trainingSeeds"]) == 6
@@ -74,6 +81,17 @@ def _geometry(cfg, layout):
 
 def _training(cfg, folder):
     training = read_json(folder / "Обучение.json")
+    if cfg["round"] in (35, 36):
+        from replay_routing import audit_replay
+        from routing_study import interventions, receipt
+        interventions(cfg)
+        check(all(cfg["routingReceipt"][r["model"]] == receipt(r) for r in training),
+              "Изменена запись случайных действий")
+        # Сохранённое состояние контроля 1341 сравнили с повторным запуском без наблюдателя.
+        replay = folder / "Повтор обучения.json"
+        check(digest(replay) == read_json(folder / "status.json")["trainingReplay"],
+              "Нет подтверждения эквивалентности обычному обучению")
+        audit_replay(read_json(replay), cfg, training)
     if "stages" in cfg:
         from stage_selection import validate_direct
         from stage_training import check_public_training, validate_stages

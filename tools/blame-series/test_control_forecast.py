@@ -117,6 +117,24 @@ class ControlForecastTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             cf._geometry(cfg, layout)
 
+    def test_monitor_only_equivalent_control(self):
+        previous = cf.report(34)
+        extended = cf.report(36)
+        self.assertEqual(extended["rows"][:-2], previous["rows"])
+        for i, task in enumerate(("three", "one")):
+            row = extended["rows"][12+i]
+            self.assertEqual(row["forecast"], previous["nextForecasts"][task])
+            self.assertEqual(row["registered"], {k: round(row["forecast"][k]) for k in ("mean", "late")})
+            folder = cf.DOCS / f"review-{35+i:03}"
+            cfg = cf.read_json(folder / "registration.json")
+            for bad in (dict(explorationModes={"A": "pause128", "B": "monitor"}),
+                        dict(profiles=dict(cfg["profiles"], A=dict(cfg["profiles"]["A"], Notes="")))):
+                with self.assertRaises(ValueError):
+                    cf._conditions(35+i, dict(cfg, **bad))
+            cfg["routingReceipt"]["A-seed1341"]["swaps"] = 1
+            with self.assertRaises(ValueError):
+                cf._training(cfg, folder)
+
 
 if __name__ == "__main__":
     unittest.main()
