@@ -1,0 +1,2591 @@
+{
+  "first": 33122001,
+  "starts": [
+    833201,
+    833223,
+    833247
+  ],
+  "perFamily": 4,
+  "pool": 24,
+  "selected": [
+    [
+      0,
+      33122001
+    ],
+    [
+      0,
+      33122002
+    ],
+    [
+      0,
+      33122003
+    ],
+    [
+      0,
+      33122004
+    ],
+    [
+      1,
+      33122025
+    ],
+    [
+      1,
+      33122027
+    ],
+    [
+      1,
+      33122029
+    ],
+    [
+      1,
+      33122030
+    ],
+    [
+      2,
+      33122052
+    ],
+    [
+      2,
+      33122054
+    ],
+    [
+      2,
+      33122056
+    ],
+    [
+      2,
+      33122057
+    ]
+  ],
+  "rejected": [
+    33122026,
+    33122028,
+    33122032,
+    33122033,
+    33122040,
+    33122042,
+    33122046,
+    33122049,
+    33122050,
+    33122051,
+    33122053,
+    33122055,
+    33122058,
+    33122059,
+    33122060,
+    33122061,
+    33122062,
+    33122065,
+    33122066,
+    33122067,
+    33122069
+  ],
+  "results": [
+    {
+      "family": 0,
+      "mapSeed": 33122001,
+      "start": 833201,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127129,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122001,
+      "start": 833223,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127129,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122001,
+      "start": 833247,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127129,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122002,
+      "start": 833201,
+      "reachable": 873,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123551,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122002,
+      "start": 833223,
+      "reachable": 872,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123551,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122002,
+      "start": 833247,
+      "reachable": 873,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123551,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122003,
+      "start": 833201,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126811,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122003,
+      "start": 833223,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126811,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122003,
+      "start": 833247,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126811,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122004,
+      "start": 833201,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126633,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122004,
+      "start": 833223,
+      "reachable": 888,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126633,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122004,
+      "start": 833247,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126633,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122005,
+      "start": 833201,
+      "reachable": 897,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 128045,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122005,
+      "start": 833223,
+      "reachable": 900,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 128045,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122005,
+      "start": 833247,
+      "reachable": 897,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 128045,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122006,
+      "start": 833201,
+      "reachable": 888,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126311,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122006,
+      "start": 833223,
+      "reachable": 882,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126311,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122006,
+      "start": 833247,
+      "reachable": 888,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126311,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122007,
+      "start": 833201,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127196,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122007,
+      "start": 833223,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127196,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122007,
+      "start": 833247,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127196,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122008,
+      "start": 833201,
+      "reachable": 897,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 128021,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122008,
+      "start": 833223,
+      "reachable": 902,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 128021,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122008,
+      "start": 833247,
+      "reachable": 897,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 128021,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122009,
+      "start": 833201,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126977,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122009,
+      "start": 833223,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126977,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122009,
+      "start": 833247,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126977,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122010,
+      "start": 833201,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127265,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122010,
+      "start": 833223,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127265,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122010,
+      "start": 833247,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127265,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122011,
+      "start": 833201,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127160,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122011,
+      "start": 833223,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127160,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122011,
+      "start": 833247,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127160,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122012,
+      "start": 833201,
+      "reachable": 888,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127081,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122012,
+      "start": 833223,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127081,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122012,
+      "start": 833247,
+      "reachable": 888,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127081,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122013,
+      "start": 833201,
+      "reachable": 877,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124583,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122013,
+      "start": 833223,
+      "reachable": 872,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124583,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122013,
+      "start": 833247,
+      "reachable": 877,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124583,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122014,
+      "start": 833201,
+      "reachable": 863,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123522,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122014,
+      "start": 833223,
+      "reachable": 872,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123522,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122014,
+      "start": 833247,
+      "reachable": 863,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123522,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122015,
+      "start": 833201,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126849,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122015,
+      "start": 833223,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126849,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122015,
+      "start": 833247,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 126849,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122016,
+      "start": 833201,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127007,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122016,
+      "start": 833223,
+      "reachable": 892,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127007,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122016,
+      "start": 833247,
+      "reachable": 896,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 127007,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122017,
+      "start": 833201,
+      "reachable": 874,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123509,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122017,
+      "start": 833223,
+      "reachable": 872,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123509,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122017,
+      "start": 833247,
+      "reachable": 874,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123509,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122018,
+      "start": 833201,
+      "reachable": 872,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123466,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122018,
+      "start": 833223,
+      "reachable": 872,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123466,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122018,
+      "start": 833247,
+      "reachable": 872,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123466,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122019,
+      "start": 833201,
+      "reachable": 868,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123824,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122019,
+      "start": 833223,
+      "reachable": 874,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123824,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122019,
+      "start": 833247,
+      "reachable": 868,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123824,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122020,
+      "start": 833201,
+      "reachable": 878,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124557,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122020,
+      "start": 833223,
+      "reachable": 855,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124557,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122020,
+      "start": 833247,
+      "reachable": 878,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124557,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122021,
+      "start": 833201,
+      "reachable": 867,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124265,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122021,
+      "start": 833223,
+      "reachable": 876,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124265,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122021,
+      "start": 833247,
+      "reachable": 867,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124265,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122022,
+      "start": 833201,
+      "reachable": 871,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123719,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122022,
+      "start": 833223,
+      "reachable": 867,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123719,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122022,
+      "start": 833247,
+      "reachable": 871,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123719,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122023,
+      "start": 833201,
+      "reachable": 877,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124784,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122023,
+      "start": 833223,
+      "reachable": 881,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124784,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122023,
+      "start": 833247,
+      "reachable": 877,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 124784,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122024,
+      "start": 833201,
+      "reachable": 868,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123343,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122024,
+      "start": 833223,
+      "reachable": 872,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123343,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 0,
+      "mapSeed": 33122024,
+      "start": 833247,
+      "reachable": 900,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 123343,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122025,
+      "start": 833201,
+      "reachable": 801,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 115394,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122025,
+      "start": 833223,
+      "reachable": 806,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 115394,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122025,
+      "start": 833247,
+      "reachable": 801,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 115394,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122026,
+      "start": 833201,
+      "reachable": 761,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 107337,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122026,
+      "start": 833223,
+      "reachable": 756,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 107337,
+      "unreachable": 54,
+      "example": [
+        251,
+        283
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122026,
+      "start": 833247,
+      "reachable": 761,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 107337,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122027,
+      "start": 833201,
+      "reachable": 796,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113668,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122027,
+      "start": 833223,
+      "reachable": 794,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113668,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122027,
+      "start": 833247,
+      "reachable": 796,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113668,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122028,
+      "start": 833201,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113477,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122028,
+      "start": 833223,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113477,
+      "unreachable": 224,
+      "example": [
+        0,
+        201
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122028,
+      "start": 833247,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113477,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122029,
+      "start": 833201,
+      "reachable": 770,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110279,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122029,
+      "start": 833223,
+      "reachable": 756,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110279,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122029,
+      "start": 833247,
+      "reachable": 770,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110279,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122030,
+      "start": 833201,
+      "reachable": 780,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109127,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122030,
+      "start": 833223,
+      "reachable": 777,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109127,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122030,
+      "start": 833247,
+      "reachable": 780,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109127,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122031,
+      "start": 833201,
+      "reachable": 776,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110913,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122031,
+      "start": 833223,
+      "reachable": 779,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110913,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122031,
+      "start": 833247,
+      "reachable": 828,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110913,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122032,
+      "start": 833201,
+      "reachable": 802,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114559,
+      "unreachable": 48,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122032,
+      "start": 833223,
+      "reachable": 798,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114559,
+      "unreachable": 30,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122032,
+      "start": 833247,
+      "reachable": 811,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114559,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122033,
+      "start": 833201,
+      "reachable": 811,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114668,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122033,
+      "start": 833223,
+      "reachable": 805,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114668,
+      "unreachable": 339,
+      "example": [
+        155,
+        282
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122033,
+      "start": 833247,
+      "reachable": 849,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114668,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122034,
+      "start": 833201,
+      "reachable": 783,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109913,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122034,
+      "start": 833223,
+      "reachable": 782,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109913,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122034,
+      "start": 833247,
+      "reachable": 783,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109913,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122035,
+      "start": 833201,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 112875,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122035,
+      "start": 833223,
+      "reachable": 796,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 112875,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122035,
+      "start": 833247,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 112875,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122036,
+      "start": 833201,
+      "reachable": 789,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113285,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122036,
+      "start": 833223,
+      "reachable": 808,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113285,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122036,
+      "start": 833247,
+      "reachable": 789,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113285,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122037,
+      "start": 833201,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111696,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122037,
+      "start": 833223,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111696,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122037,
+      "start": 833247,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111696,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122038,
+      "start": 833201,
+      "reachable": 779,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111715,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122038,
+      "start": 833223,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111715,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122038,
+      "start": 833247,
+      "reachable": 779,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111715,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122039,
+      "start": 833201,
+      "reachable": 761,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109308,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122039,
+      "start": 833223,
+      "reachable": 768,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109308,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122039,
+      "start": 833247,
+      "reachable": 799,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 109308,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122040,
+      "start": 833201,
+      "reachable": 824,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 115873,
+      "unreachable": 6,
+      "example": [
+        0,
+        283
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122040,
+      "start": 833223,
+      "reachable": 805,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 115873,
+      "unreachable": 12,
+      "example": [
+        0,
+        277
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122040,
+      "start": 833247,
+      "reachable": 824,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 115873,
+      "unreachable": 6,
+      "example": [
+        0,
+        283
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122041,
+      "start": 833201,
+      "reachable": 781,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111005,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122041,
+      "start": 833223,
+      "reachable": 776,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111005,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122041,
+      "start": 833247,
+      "reachable": 778,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111005,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122042,
+      "start": 833201,
+      "reachable": 785,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110665,
+      "unreachable": 128,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122042,
+      "start": 833223,
+      "reachable": 765,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110665,
+      "unreachable": 116,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122042,
+      "start": 833247,
+      "reachable": 785,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110665,
+      "unreachable": 128,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122043,
+      "start": 833201,
+      "reachable": 810,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114101,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122043,
+      "start": 833223,
+      "reachable": 809,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114101,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122043,
+      "start": 833247,
+      "reachable": 810,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 114101,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122044,
+      "start": 833201,
+      "reachable": 786,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110997,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122044,
+      "start": 833223,
+      "reachable": 798,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110997,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122044,
+      "start": 833247,
+      "reachable": 786,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110997,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122045,
+      "start": 833201,
+      "reachable": 791,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111429,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122045,
+      "start": 833223,
+      "reachable": 779,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111429,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122045,
+      "start": 833247,
+      "reachable": 791,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 111429,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122046,
+      "start": 833201,
+      "reachable": 721,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 104508,
+      "unreachable": 732,
+      "example": [
+        262,
+        0
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122046,
+      "start": 833223,
+      "reachable": 740,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 104508,
+      "unreachable": 36,
+      "example": [
+        371,
+        0
+      ]
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122046,
+      "start": 833247,
+      "reachable": 728,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 104508,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122047,
+      "start": 833201,
+      "reachable": 766,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110304,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122047,
+      "start": 833223,
+      "reachable": 787,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110304,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122047,
+      "start": 833247,
+      "reachable": 766,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 110304,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122048,
+      "start": 833201,
+      "reachable": 794,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113049,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122048,
+      "start": 833223,
+      "reachable": 792,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113049,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 1,
+      "mapSeed": 33122048,
+      "start": 833247,
+      "reachable": 794,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 113049,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122049,
+      "start": 833201,
+      "reachable": 678,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 99802,
+      "unreachable": 636,
+      "example": [
+        190,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122049,
+      "start": 833223,
+      "reachable": 713,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 99802,
+      "unreachable": 580,
+      "example": [
+        191,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122049,
+      "start": 833247,
+      "reachable": 734,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 99802,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122050,
+      "start": 833201,
+      "reachable": 688,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97898,
+      "unreachable": 161,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122050,
+      "start": 833223,
+      "reachable": 682,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97898,
+      "unreachable": 548,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122050,
+      "start": 833247,
+      "reachable": 688,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97898,
+      "unreachable": 161,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122051,
+      "start": 833201,
+      "reachable": 722,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101730,
+      "unreachable": 33,
+      "example": [
+        383,
+        288
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122051,
+      "start": 833223,
+      "reachable": 728,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101730,
+      "unreachable": 33,
+      "example": [
+        383,
+        288
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122051,
+      "start": 833247,
+      "reachable": 718,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101730,
+      "unreachable": 101,
+      "example": [
+        447,
+        271
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122052,
+      "start": 833201,
+      "reachable": 695,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100069,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122052,
+      "start": 833223,
+      "reachable": 722,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100069,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122052,
+      "start": 833247,
+      "reachable": 695,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100069,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122053,
+      "start": 833201,
+      "reachable": 689,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100586,
+      "unreachable": 138,
+      "example": [
+        394,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122053,
+      "start": 833223,
+      "reachable": 711,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100586,
+      "unreachable": 84,
+      "example": [
+        155,
+        85
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122053,
+      "start": 833247,
+      "reachable": 689,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100586,
+      "unreachable": 138,
+      "example": [
+        394,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122054,
+      "start": 833201,
+      "reachable": 698,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101284,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122054,
+      "start": 833223,
+      "reachable": 716,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101284,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122054,
+      "start": 833247,
+      "reachable": 694,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101284,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122055,
+      "start": 833201,
+      "reachable": 644,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 94715,
+      "unreachable": 1521,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122055,
+      "start": 833223,
+      "reachable": 691,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 94715,
+      "unreachable": 54,
+      "example": [
+        395,
+        288
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122055,
+      "start": 833247,
+      "reachable": 699,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 94715,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122056,
+      "start": 833201,
+      "reachable": 712,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101690,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122056,
+      "start": 833223,
+      "reachable": 708,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101690,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122056,
+      "start": 833247,
+      "reachable": 712,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101690,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122057,
+      "start": 833201,
+      "reachable": 685,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95989,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122057,
+      "start": 833223,
+      "reachable": 683,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95989,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122057,
+      "start": 833247,
+      "reachable": 685,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95989,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122058,
+      "start": 833201,
+      "reachable": 724,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 102401,
+      "unreachable": 67,
+      "example": [
+        0,
+        288
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122058,
+      "start": 833223,
+      "reachable": 716,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 102401,
+      "unreachable": 68,
+      "example": [
+        0,
+        288
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122058,
+      "start": 833247,
+      "reachable": 724,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 102401,
+      "unreachable": 67,
+      "example": [
+        0,
+        288
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122059,
+      "start": 833201,
+      "reachable": 732,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101887,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122059,
+      "start": 833223,
+      "reachable": 694,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101887,
+      "unreachable": 814,
+      "example": [
+        0,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122059,
+      "start": 833247,
+      "reachable": 732,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101887,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122060,
+      "start": 833201,
+      "reachable": 712,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101357,
+      "unreachable": 315,
+      "example": [
+        274,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122060,
+      "start": 833223,
+      "reachable": 700,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101357,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122060,
+      "start": 833247,
+      "reachable": 712,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 101357,
+      "unreachable": 315,
+      "example": [
+        274,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122061,
+      "start": 833201,
+      "reachable": 670,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95207,
+      "unreachable": 48,
+      "example": [
+        446,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122061,
+      "start": 833223,
+      "reachable": 673,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95207,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122061,
+      "start": 833247,
+      "reachable": 669,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95207,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122062,
+      "start": 833201,
+      "reachable": 688,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97380,
+      "unreachable": 36,
+      "example": [
+        274,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122062,
+      "start": 833223,
+      "reachable": 690,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97380,
+      "unreachable": 36,
+      "example": [
+        275,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122062,
+      "start": 833247,
+      "reachable": 688,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97380,
+      "unreachable": 36,
+      "example": [
+        274,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122063,
+      "start": 833201,
+      "reachable": 678,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95591,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122063,
+      "start": 833223,
+      "reachable": 676,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95591,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122063,
+      "start": 833247,
+      "reachable": 704,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 95591,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122064,
+      "start": 833201,
+      "reachable": 693,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 98698,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122064,
+      "start": 833223,
+      "reachable": 691,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 98698,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122064,
+      "start": 833247,
+      "reachable": 693,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 98698,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122065,
+      "start": 833201,
+      "reachable": 669,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 93242,
+      "unreachable": 492,
+      "example": [
+        225,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122065,
+      "start": 833223,
+      "reachable": 684,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 93242,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122065,
+      "start": 833247,
+      "reachable": 669,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 93242,
+      "unreachable": 492,
+      "example": [
+        225,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122066,
+      "start": 833201,
+      "reachable": 666,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 96086,
+      "unreachable": 27,
+      "example": [
+        263,
+        89
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122066,
+      "start": 833223,
+      "reachable": 678,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 96086,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122066,
+      "start": 833247,
+      "reachable": 666,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 96086,
+      "unreachable": 27,
+      "example": [
+        262,
+        89
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122067,
+      "start": 833201,
+      "reachable": 649,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 91417,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122067,
+      "start": 833223,
+      "reachable": 432,
+      "initial": 1,
+      "unreachableInitial": 1,
+      "free": 91417,
+      "unreachable": 29329,
+      "example": [
+        101,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122067,
+      "start": 833247,
+      "reachable": 641,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 91417,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122068,
+      "start": 833201,
+      "reachable": 711,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100857,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122068,
+      "start": 833223,
+      "reachable": 709,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100857,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122068,
+      "start": 833247,
+      "reachable": 734,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 100857,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122069,
+      "start": 833201,
+      "reachable": 681,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 96598,
+      "unreachable": 180,
+      "example": [
+        35,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122069,
+      "start": 833223,
+      "reachable": 693,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 96598,
+      "unreachable": 180,
+      "example": [
+        35,
+        0
+      ]
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122069,
+      "start": 833247,
+      "reachable": 728,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 96598,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122070,
+      "start": 833201,
+      "reachable": 676,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97217,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122070,
+      "start": 833223,
+      "reachable": 686,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97217,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122070,
+      "start": 833247,
+      "reachable": 706,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97217,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122071,
+      "start": 833201,
+      "reachable": 730,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 102068,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122071,
+      "start": 833223,
+      "reachable": 717,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 102068,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122071,
+      "start": 833247,
+      "reachable": 730,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 102068,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122072,
+      "start": 833201,
+      "reachable": 675,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97127,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122072,
+      "start": 833223,
+      "reachable": 694,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97127,
+      "unreachable": 0,
+      "example": null
+    },
+    {
+      "family": 2,
+      "mapSeed": 33122072,
+      "start": 833247,
+      "reachable": 708,
+      "initial": 1,
+      "unreachableInitial": 0,
+      "free": 97127,
+      "unreachable": 0,
+      "example": null
+    }
+  ],
+  "targetCount": 1
+}
