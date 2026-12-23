@@ -52,11 +52,31 @@ namespace TanksAI.Core
             Array.Copy(states, index * dimension, state, 0, dimension); Array.Copy(nextStates, index * dimension, nextState, 0, dimension);
             return new ReplaySample { Index = index, Action = actions[index], Reward = rewards[index], Discount = discounts[index], Weight = weight };
         }
+        // Действие, награда, скидка, приоритет и два вектора наблюдений. Размеры блоков в снимок не входят.
+        private long RecordBytes => sizeof(int) + 2 * sizeof(float) + sizeof(double) + 2L * dimension * sizeof(float);
+        private int RecordsPerBlock => (int)Math.Min(Count, 64 * 1024 / RecordBytes);
+
         public void Write(BinaryWriter w)
         {
             w.Write(Count); w.Write(position); w.Write(maxPriority);
-            // Only occupied slots are serialized; tree is reconstructed on restore.
-            for (int i = 0; i < Count; i++)
+            int batch = RecordsPerBlock;
+            // Пустой буфер или запись шире блока не требуют промежуточного массива.
+            if (batch == 0) { WriteRecords(w, 0, Count); return; }
+            var bytes = new byte[(int)(batch * RecordBytes)];
+            using (var stream = new MemoryStream(bytes, true))
+            using (var block = new BinaryWriter(stream))
+            {
+                for (int first = 0; first < Count; first += batch)
+                {
+                    stream.Position = 0;
+                    WriteRecords(block, first, Math.Min(first + batch, Count));
+                    w.Write(bytes, 0, (int)stream.Position);
+                }
+            }
+        }
+        private void WriteRecords(BinaryWriter w, int first, int end)
+        {
+            for (int i = first; i < end; i++)
             {
                 w.Write(actions[i]); w.Write(rewards[i]); w.Write(discounts[i]); w.Write(sumTree[leafCount + i]);
                 for (int j = 0; j < dimension; j++) w.Write(states[i * dimension + j]);
@@ -68,7 +88,32 @@ namespace TanksAI.Core
             Count = r.ReadInt32(); position = r.ReadInt32(); maxPriority = r.ReadDouble();
             if (Count < 0 || Count > capacity || position < 0 || position >= capacity || (Count < capacity && position != Count)) throw new InvalidDataException("Invalid replay header.");
             Array.Clear(sumTree, 0, sumTree.Length); for (int i = 0; i < minTree.Length; i++) minTree[i] = double.PositiveInfinity;
-            for (int i = 0; i < Count; i++)
+            int batch = RecordsPerBlock;
+            if (batch == 0) { ReadRecords(r, 0, Count); return; }
+            var bytes = new byte[(int)(batch * RecordBytes)];
+            using (var stream = new MemoryStream(bytes, false))
+            using (var block = new BinaryReader(stream))
+            {
+                for (int first = 0; first < Count; first += batch)
+                {
+                    int end = Math.Min(first + batch, Count);
+                    // GZipStream может вернуть неполный блок. После последней записи сразу идут данные среды.
+                    int length = (int)((end - first) * RecordBytes);
+                    int offset = 0;
+                    while (offset < length)
+                    {
+                        int read = r.Read(bytes, offset, length - offset);
+                        if (read == 0) throw new EndOfStreamException();
+                        offset += read;
+                    }
+                    stream.Position = 0;
+                    ReadRecords(block, first, end);
+                }
+            }
+        }
+        private void ReadRecords(BinaryReader r, int first, int end)
+        {
+            for (int i = first; i < end; i++)
             {
                 actions[i] = r.ReadInt32(); rewards[i] = r.ReadSingle(); discounts[i] = r.ReadSingle(); SetPriority(i, r.ReadDouble());
                 for (int j = 0; j < dimension; j++) states[i * dimension + j] = r.ReadSingle();
