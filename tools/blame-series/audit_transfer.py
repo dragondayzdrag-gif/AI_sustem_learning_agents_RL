@@ -102,6 +102,11 @@ def audit(number):
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
               "Настройки отличаются от исходного дизайна")
         train = read_json(folder / "Обучение.json")
+        if number in (35, 36):
+            from replay_routing import audit_replay
+            report = folder / "Повтор обучения.json"
+            check(digest(report) == status["trainingReplay"], "Изменился отчёт повторного обучения")
+            audit_replay(read_json(report), reg, train)
         if "stages" in reg:
             from stage_selection import validate_selection
             from stage_training import check_public_training

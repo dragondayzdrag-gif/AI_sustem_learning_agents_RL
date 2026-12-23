@@ -73,6 +73,7 @@ internal static class Training
     {
         string inputEncoding = TransferInputEncoding.Resolve(settings);
         var batchPlan = TransferBatchPlan.Resolve(settings, replayDrawsPerStep);
+        var exploration = TransferExploration.Resolve(settings, steps, checkpointPath, samplingSeed, replayDrawsPerStep);
         string settingsJson = settings.ToJson();
         string inputCheckpointSha256 = null;
         using var engine = checkpointPath == null
@@ -115,6 +116,7 @@ internal static class Training
         long extraReplayDraws = 0, batchExamples = 0;
         var random = replayDrawsPerStep.HasValue ? TrainingRandom(engine) : null;
         var timer = Stopwatch.StartNew();
+        engine.ExplorationRouting = exploration;
         while (engine.Steps < steps)
         {
             if (batchPlan != null) engine.Settings.BatchSize = batchPlan.SizeForNextStep(engine.Steps);
@@ -131,6 +133,7 @@ internal static class Training
                 if (batchPlan != null) batchExamples = checked(batchExamples + examples);
                 for (long i = 0; i < extra; i++) random.NextUInt();
                 extraReplayDraws += extra;
+                exploration?.CheckReserve(engine.Steps, random);
             }
             CheckLoss(engine);
         }
@@ -169,6 +172,7 @@ internal static class Training
                 extended["batchSwitchStep"] = TransferBatchPlan.SwitchStep;
                 extended["batchExamples"] = batchExamples;
             }
+            if (exploration != null) extended["explorationRouting"] = JsonSerializer.SerializeToNode(exploration.Summary());
             summary = JsonSerializer.SerializeToUtf8Bytes(extended);
         }
         else summary = JsonSerializer.SerializeToUtf8Bytes(metadata);

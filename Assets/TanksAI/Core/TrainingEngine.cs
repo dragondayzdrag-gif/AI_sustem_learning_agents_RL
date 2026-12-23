@@ -138,11 +138,22 @@ namespace TanksAI.Core
             return q.Length - 1;
         }
         private int Action(float[] state) { return SelectAction(Settings, Steps, state, Online, rng); }
+#if BLAME_TRANSFER
+        internal global::TransferExploration ExplorationRouting;
+#endif
         public void Step()
         {
             if (Settings.Device == TrainingDevice.GPU && gpu == null) ActivateTrainingDevice(TrainingDevice.GPU);
             int env = environmentCursor; environmentCursor = (environmentCursor + 1) % environments.Length;
-            int action = Action(observations[env]); var outcome = environments[env].Step(action); environments[env].Observe(nextObservations[env]);
+            int action =
+#if BLAME_TRANSFER
+                ExplorationRouting != null ? ExplorationRouting.Action(Settings, Steps, env, observations[env], Online, rng) :
+#endif
+                Action(observations[env]);
+            var outcome = environments[env].Step(action); environments[env].Observe(nextObservations[env]);
+#if BLAME_TRANSFER
+            ExplorationRouting?.Observe(env, outcome.Captures, outcome.Done);
+#endif
             accumulators[env].Push(observations[env], action, outcome.Reward, nextObservations[env], outcome.Terminated, outcome.Truncated, Replay);
             Steps++; episodeReturns[env] += outcome.Reward; episodeLengths[env]++;
             if (outcome.Done)

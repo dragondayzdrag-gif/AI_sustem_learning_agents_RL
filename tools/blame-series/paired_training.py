@@ -23,6 +23,9 @@ def verify_draws(cfg, settings, summary, group=None):
         raise ValueError("Расход генератора или число обновлений расходятся с планом")
     if cfg["round"] in (18, 19, 20) and plan["copies"] != list(range(2024, 81025, 1000)):
         raise ValueError("Не совпали моменты копирования целевой сети")
+    if "explorationModes" in cfg or cfg["round"] in (35, 36):
+        from routing_study import verify_summary
+        verify_summary(cfg, settings, summary, group)
 
 
 def group_stats(rows, cfg):

@@ -112,10 +112,16 @@ def _check_record(row, cfg, bins, active):
 
 def validate_recovery(case, cfg):
     """Проверка сырых данных оценщика перед переносом в таблицу."""
-    check(cfg["horizon"] == HORIZON and type(cfg["recoveryPause"]) is int
-          and cfg["adaptive"]["hotTemperature"] == 6 and cfg["adaptive"]["patience"] == PAUSE,
-          "Изменились условия опыта восстановления")
     policy = case.get("policy")
+    check(cfg["horizon"] == HORIZON and type(cfg["recoveryPause"]) is int,
+          "Изменились условия наблюдения за паузами")
+    if cfg.get("round") in (35, 36):
+        check("adaptive" not in cfg and (policy == "uniform" or
+              (policy == "normalized" and case.get("temperature") == 1.8)),
+              "Оценка перераспределения требует постоянной политики")
+    else:
+        check(cfg["adaptive"]["hotTemperature"] == 6 and cfg["adaptive"]["patience"] == PAUSE,
+              "Изменились условия опыта восстановления")
     active = policy == "adaptive"
     check((active and case.get("temperature") == 1.8 and case.get("hotTemperature") == 6
            and case.get("patience") == PAUSE)
@@ -125,6 +131,13 @@ def validate_recovery(case, cfg):
           "Задано переключение у постоянной политики")
     validate_case(case, HORIZON, evaluation_targets(cfg))
     _check_record(case, cfg, [w["captures"] for w in case["windows"]], active)
+
+
+def check_observation(row, cfg):
+    """Проверить поля и окна CSV при наблюдении паузы без смены политики."""
+    check("adaptive" not in cfg and row["arm"] in [*cfg["pair"], "uniform"],
+          "Ожидается наблюдение при постоянной политике")
+    _check_record(row, cfg, row["bins"], False)
 
 
 def _paired(a, b):

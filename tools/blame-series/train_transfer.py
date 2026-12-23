@@ -185,6 +185,12 @@ def design(number):
                    maps=[[i // 4, 33122000 + d] for i, d in enumerate((1, 2, 3, 4, 25, 27, 29, 30, 52, 54, 56, 57))],
                    **design_fields())
         return cfg
+    if number in (35, 36):
+        from routing_study import design_fields
+        cfg = design(number - 10)
+        del cfg["probe"]
+        cfg.update(design_fields())
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -350,6 +356,9 @@ def train(number, dotnet, dll):
                   and payload == (folder / "weights" / (name + ".gz")).read_bytes(), "Повреждение снимка в БД")
     final = dict(cfg, weights=weights, designSha256=digest(folder / "registration/design.json"),
                  trainMs={k: v["trainMs"] for k, v in stats.items()}, trainingDatabase=digest(db_path))
+    if "explorationModes" in cfg:
+        from routing_study import receipt
+        final["routingReceipt"] = {name: receipt(s) for name, s in stats.items()}
     if "stages" in cfg and "probe" in cfg:
         from stage_selection import validate_selection
         validate_selection(final, folder, local=True)

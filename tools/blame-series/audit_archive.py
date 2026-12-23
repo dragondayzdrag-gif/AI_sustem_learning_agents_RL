@@ -141,6 +141,9 @@ def audit_archive(number, series=SERIES):
     if number >= 18:
         verify_memory(series, memo, history[:number-1], number)
     check_training(series, folder, cfg)
+    if number in (35, 36):
+        from replay_routing import audit_replay
+        audit_replay(read_json(folder / "replay-training/report.json"), cfg, None, folder)
     if "stages" in cfg:
         from stage_selection import validate_selection
         validate_selection(cfg, folder, local=True)

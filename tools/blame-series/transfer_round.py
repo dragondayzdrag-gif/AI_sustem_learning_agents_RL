@@ -192,7 +192,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in range(12, 35), "Для этого раунда не задан критерий")
+    check(number in range(12, 37), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -254,6 +254,9 @@ def summarize(rows, cfg):
         result.update(outcomes(arms, cfg))
     if number in (33, 34):
         from network_depth import outcomes
+        result.update(outcomes(arms, cfg))
+    if number in (35, 36):
+        from routing_study import outcomes
         result.update(outcomes(arms, cfg))
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])

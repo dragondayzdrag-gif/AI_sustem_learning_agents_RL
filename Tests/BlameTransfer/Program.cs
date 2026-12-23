@@ -237,6 +237,7 @@ internal static partial class TransferTests
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         Check(args.Length == 1 && !Path.Exists(args[0]), "Укажите новый каталог для проверки.");
         Environment.CurrentDirectory = Directory.CreateDirectory(args[0]).FullName;
+        VerifyExplorationParity();
         VerifyGradientParity();
         VerifyReplayStorage();
         VerifyBatchPlan();
