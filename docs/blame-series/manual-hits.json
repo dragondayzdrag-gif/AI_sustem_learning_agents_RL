@@ -1,0 +1,761 @@
+{
+  "profiles": {
+    "E134": {
+      "run": 134,
+      "layers": [
+        128,
+        64
+      ],
+      "first100k": {
+        "after": 0,
+        "through": 100000,
+        "episodes": 50,
+        "score": 39,
+        "hits": 28,
+        "contacts": 11,
+        "scoreByStart": [
+          6,
+          22,
+          3,
+          1,
+          7
+        ],
+        "hitsByStart": [
+          5,
+          18,
+          1,
+          0,
+          4
+        ],
+        "anyScore": 23,
+        "anyHit": 18
+      },
+      "blocks": [
+        {
+          "after": 0,
+          "through": 500000,
+          "episodes": 250,
+          "score": 232,
+          "hits": 149,
+          "contacts": 83,
+          "scoreByStart": [
+            39,
+            127,
+            17,
+            5,
+            44
+          ],
+          "hitsByStart": [
+            32,
+            85,
+            2,
+            0,
+            30
+          ],
+          "anyScore": 126,
+          "anyHit": 87
+        },
+        {
+          "after": 500000,
+          "through": 1000000,
+          "episodes": 250,
+          "score": 345,
+          "hits": 227,
+          "contacts": 118,
+          "scoreByStart": [
+            48,
+            141,
+            36,
+            58,
+            62
+          ],
+          "hitsByStart": [
+            41,
+            77,
+            16,
+            44,
+            49
+          ],
+          "anyScore": 158,
+          "anyHit": 128
+        },
+        {
+          "after": 1000000,
+          "through": 1500000,
+          "episodes": 250,
+          "score": 336,
+          "hits": 267,
+          "contacts": 69,
+          "scoreByStart": [
+            35,
+            161,
+            26,
+            39,
+            75
+          ],
+          "hitsByStart": [
+            31,
+            123,
+            16,
+            33,
+            64
+          ],
+          "anyScore": 156,
+          "anyHit": 136
+        },
+        {
+          "after": 1500000,
+          "through": 2000000,
+          "episodes": 250,
+          "score": 270,
+          "hits": 189,
+          "contacts": 81,
+          "scoreByStart": [
+            46,
+            130,
+            29,
+            10,
+            55
+          ],
+          "hitsByStart": [
+            31,
+            90,
+            13,
+            6,
+            49
+          ],
+          "anyScore": 141,
+          "anyHit": 108
+        }
+      ],
+      "first2m": {
+        "after": 0,
+        "through": 2000000,
+        "episodes": 1000,
+        "score": 1183,
+        "hits": 832,
+        "contacts": 351,
+        "scoreByStart": [
+          168,
+          559,
+          108,
+          112,
+          236
+        ],
+        "hitsByStart": [
+          135,
+          375,
+          47,
+          83,
+          192
+        ],
+        "anyScore": 581,
+        "anyHit": 459
+      },
+      "later": {
+        "after": 2000000,
+        "through": 9600000,
+        "episodes": 3800,
+        "score": 4867,
+        "hits": 3166,
+        "contacts": 1701,
+        "scoreByStart": [
+          695,
+          2126,
+          460,
+          231,
+          1355
+        ],
+        "hitsByStart": [
+          554,
+          1427,
+          133,
+          32,
+          1020
+        ],
+        "anyScore": 2351,
+        "anyHit": 1772
+      },
+      "website": {
+        "points": 40,
+        "sha256": "f7d40c3e06957d6840567fe1bef871e43aad88511a16624aaebb3c6294971e99"
+      }
+    },
+    "E142": {
+      "run": 141,
+      "layers": [
+        128,
+        64,
+        32,
+        16,
+        8
+      ],
+      "first100k": {
+        "after": 0,
+        "through": 100000,
+        "episodes": 50,
+        "score": 44,
+        "hits": 17,
+        "contacts": 27,
+        "scoreByStart": [
+          4,
+          23,
+          4,
+          2,
+          11
+        ],
+        "hitsByStart": [
+          4,
+          8,
+          0,
+          0,
+          5
+        ],
+        "anyScore": 26,
+        "anyHit": 13
+      },
+      "blocks": [
+        {
+          "after": 0,
+          "through": 500000,
+          "episodes": 250,
+          "score": 230,
+          "hits": 118,
+          "contacts": 112,
+          "scoreByStart": [
+            28,
+            121,
+            19,
+            11,
+            51
+          ],
+          "hitsByStart": [
+            28,
+            62,
+            0,
+            1,
+            27
+          ],
+          "anyScore": 140,
+          "anyHit": 84
+        },
+        {
+          "after": 500000,
+          "through": 1000000,
+          "episodes": 250,
+          "score": 239,
+          "hits": 110,
+          "contacts": 129,
+          "scoreByStart": [
+            34,
+            126,
+            23,
+            15,
+            41
+          ],
+          "hitsByStart": [
+            27,
+            53,
+            1,
+            0,
+            29
+          ],
+          "anyScore": 144,
+          "anyHit": 83
+        },
+        {
+          "after": 1000000,
+          "through": 1500000,
+          "episodes": 250,
+          "score": 219,
+          "hits": 122,
+          "contacts": 97,
+          "scoreByStart": [
+            31,
+            118,
+            18,
+            7,
+            45
+          ],
+          "hitsByStart": [
+            27,
+            59,
+            2,
+            0,
+            34
+          ],
+          "anyScore": 137,
+          "anyHit": 90
+        },
+        {
+          "after": 1500000,
+          "through": 2000000,
+          "episodes": 250,
+          "score": 233,
+          "hits": 120,
+          "contacts": 113,
+          "scoreByStart": [
+            34,
+            121,
+            18,
+            11,
+            49
+          ],
+          "hitsByStart": [
+            26,
+            64,
+            0,
+            0,
+            30
+          ],
+          "anyScore": 141,
+          "anyHit": 86
+        }
+      ],
+      "first2m": {
+        "after": 0,
+        "through": 2000000,
+        "episodes": 1000,
+        "score": 921,
+        "hits": 470,
+        "contacts": 451,
+        "scoreByStart": [
+          127,
+          486,
+          78,
+          44,
+          186
+        ],
+        "hitsByStart": [
+          108,
+          238,
+          3,
+          1,
+          120
+        ],
+        "anyScore": 562,
+        "anyHit": 343
+      },
+      "later": {
+        "after": 2000000,
+        "through": 9600000,
+        "episodes": 3800,
+        "score": 3460,
+        "hits": 1930,
+        "contacts": 1530,
+        "scoreByStart": [
+          528,
+          1826,
+          276,
+          166,
+          664
+        ],
+        "hitsByStart": [
+          434,
+          1021,
+          33,
+          4,
+          438
+        ],
+        "anyScore": 2092,
+        "anyHit": 1365
+      },
+      "website": {
+        "points": 54,
+        "sha256": "70cf6747c0ec3fbb8cc194c59a0edb97b03adb0e8c9e3e0082f014675bb90602"
+      }
+    },
+    "E143": {
+      "run": 142,
+      "layers": [
+        128,
+        32,
+        16,
+        32,
+        64
+      ],
+      "first100k": {
+        "after": 0,
+        "through": 100000,
+        "episodes": 50,
+        "score": 40,
+        "hits": 17,
+        "contacts": 23,
+        "scoreByStart": [
+          5,
+          25,
+          2,
+          1,
+          7
+        ],
+        "hitsByStart": [
+          4,
+          8,
+          1,
+          0,
+          4
+        ],
+        "anyScore": 23,
+        "anyHit": 13
+      },
+      "blocks": [
+        {
+          "after": 0,
+          "through": 500000,
+          "episodes": 250,
+          "score": 207,
+          "hits": 73,
+          "contacts": 134,
+          "scoreByStart": [
+            26,
+            131,
+            8,
+            4,
+            38
+          ],
+          "hitsByStart": [
+            18,
+            36,
+            1,
+            0,
+            18
+          ],
+          "anyScore": 114,
+          "anyHit": 55
+        },
+        {
+          "after": 500000,
+          "through": 1000000,
+          "episodes": 250,
+          "score": 212,
+          "hits": 89,
+          "contacts": 123,
+          "scoreByStart": [
+            30,
+            128,
+            10,
+            5,
+            39
+          ],
+          "hitsByStart": [
+            23,
+            43,
+            2,
+            0,
+            21
+          ],
+          "anyScore": 122,
+          "anyHit": 67
+        },
+        {
+          "after": 1000000,
+          "through": 1500000,
+          "episodes": 250,
+          "score": 228,
+          "hits": 109,
+          "contacts": 119,
+          "scoreByStart": [
+            25,
+            129,
+            20,
+            14,
+            40
+          ],
+          "hitsByStart": [
+            21,
+            63,
+            0,
+            0,
+            25
+          ],
+          "anyScore": 131,
+          "anyHit": 73
+        },
+        {
+          "after": 1500000,
+          "through": 2000000,
+          "episodes": 250,
+          "score": 239,
+          "hits": 118,
+          "contacts": 121,
+          "scoreByStart": [
+            26,
+            124,
+            22,
+            21,
+            46
+          ],
+          "hitsByStart": [
+            20,
+            69,
+            0,
+            2,
+            27
+          ],
+          "anyScore": 134,
+          "anyHit": 78
+        }
+      ],
+      "first2m": {
+        "after": 0,
+        "through": 2000000,
+        "episodes": 1000,
+        "score": 886,
+        "hits": 389,
+        "contacts": 497,
+        "scoreByStart": [
+          107,
+          512,
+          60,
+          44,
+          163
+        ],
+        "hitsByStart": [
+          82,
+          211,
+          3,
+          2,
+          91
+        ],
+        "anyScore": 501,
+        "anyHit": 273
+      },
+      "later": null,
+      "website": {
+        "points": 200,
+        "sha256": "a5097b7302f9d358ef7bcd8d42eb6a5debdc054128c236ded0faeaa7bc0551aa"
+      }
+    },
+    "E144": {
+      "run": 143,
+      "layers": [
+        128,
+        32,
+        4,
+        32,
+        64
+      ],
+      "first100k": {
+        "after": 0,
+        "through": 100000,
+        "episodes": 50,
+        "score": 46,
+        "hits": 24,
+        "contacts": 22,
+        "scoreByStart": [
+          6,
+          24,
+          4,
+          2,
+          10
+        ],
+        "hitsByStart": [
+          6,
+          12,
+          0,
+          0,
+          6
+        ],
+        "anyScore": 29,
+        "anyHit": 18
+      },
+      "blocks": [
+        {
+          "after": 0,
+          "through": 500000,
+          "episodes": 250,
+          "score": 220,
+          "hits": 88,
+          "contacts": 132,
+          "scoreByStart": [
+            30,
+            128,
+            12,
+            6,
+            44
+          ],
+          "hitsByStart": [
+            22,
+            44,
+            0,
+            0,
+            22
+          ],
+          "anyScore": 128,
+          "anyHit": 66
+        },
+        {
+          "after": 500000,
+          "through": 1000000,
+          "episodes": 250,
+          "score": 221,
+          "hits": 88,
+          "contacts": 133,
+          "scoreByStart": [
+            27,
+            128,
+            16,
+            8,
+            42
+          ],
+          "hitsByStart": [
+            22,
+            44,
+            0,
+            0,
+            22
+          ],
+          "anyScore": 129,
+          "anyHit": 66
+        },
+        {
+          "after": 1000000,
+          "through": 1500000,
+          "episodes": 250,
+          "score": 210,
+          "hits": 92,
+          "contacts": 118,
+          "scoreByStart": [
+            30,
+            127,
+            8,
+            4,
+            41
+          ],
+          "hitsByStart": [
+            23,
+            46,
+            0,
+            0,
+            23
+          ],
+          "anyScore": 122,
+          "anyHit": 69
+        },
+        {
+          "after": 1500000,
+          "through": 2000000,
+          "episodes": 250,
+          "score": 223,
+          "hits": 84,
+          "contacts": 139,
+          "scoreByStart": [
+            29,
+            129,
+            16,
+            8,
+            41
+          ],
+          "hitsByStart": [
+            21,
+            42,
+            0,
+            0,
+            21
+          ],
+          "anyScore": 130,
+          "anyHit": 63
+        }
+      ],
+      "first2m": {
+        "after": 0,
+        "through": 2000000,
+        "episodes": 1000,
+        "score": 874,
+        "hits": 352,
+        "contacts": 522,
+        "scoreByStart": [
+          116,
+          512,
+          52,
+          26,
+          168
+        ],
+        "hitsByStart": [
+          88,
+          176,
+          0,
+          0,
+          88
+        ],
+        "anyScore": 509,
+        "anyHit": 264
+      },
+      "later": {
+        "after": 2000000,
+        "through": 9600000,
+        "episodes": 3800,
+        "score": 3410,
+        "hits": 1622,
+        "contacts": 1788,
+        "scoreByStart": [
+          464,
+          1879,
+          244,
+          139,
+          684
+        ],
+        "hitsByStart": [
+          356,
+          855,
+          19,
+          8,
+          384
+        ],
+        "anyScore": 2014,
+        "anyHit": 1158
+      },
+      "website": {
+        "points": 46,
+        "sha256": "22706c0e033b58c41f2157c75b5c2c754f50c3930aef146b5adc07e8ad438801"
+      }
+    }
+  },
+  "earlyWinners": {
+    "score": {
+      "all": [
+        "E144"
+      ],
+      "withoutOne": [
+        [
+          "E142",
+          "E144"
+        ],
+        [
+          "E144"
+        ],
+        [
+          "E144"
+        ],
+        [
+          "E144"
+        ],
+        [
+          "E144"
+        ]
+      ]
+    },
+    "hits": {
+      "all": [
+        "E134"
+      ],
+      "withoutOne": [
+        [
+          "E134"
+        ],
+        [
+          "E144"
+        ],
+        [
+          "E134"
+        ],
+        [
+          "E134"
+        ],
+        [
+          "E134"
+        ]
+      ]
+    }
+  }
+}
