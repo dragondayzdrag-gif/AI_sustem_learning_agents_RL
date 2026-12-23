@@ -165,6 +165,16 @@ def design(number):
                    modes=["normalized:1.8", "adaptive:1.8", "normalized:6", "uniform"],
                    pair=["A/normalized:1.8", "A/adaptive:1.8"])
         return cfg
+    if number in (31, 32):
+        from batch_schedule import design_fields
+        cfg = design(number - 6)
+        del cfg["probe"]
+        seeds = list(range(1141, 1147))
+        cfg.update(trainingSeeds=seeds, samplingSeeds={str(s): 310000 + s for s in seeds},
+                   starts=[831201, 831223, 831247], policySeed=220031,
+                   maps=[[i // 4, 31122000 + d] for i, d in enumerate((1, 3, 4, 5, 25, 27, 28, 30, 53, 54, 55, 57))],
+                   **design_fields())
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -296,7 +306,7 @@ def train(number, dotnet, dll):
                 check_encoding(cfg, group, s.get("inputEncoding"), read_json(profile))
             if "replayDrawsPerStep" in cfg:
                 from paired_training import verify_draws
-                verify_draws(cfg, read_json(profile), s)
+                verify_draws(cfg, read_json(profile), s, group)
             if "HiddenLayers" in cfg["profiles"][group]:
                 first, second = cfg["profiles"][group]["HiddenLayers"]
                 expected = 39 * first + (first + 6) * second + 5

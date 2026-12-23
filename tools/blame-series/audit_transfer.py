@@ -92,7 +92,11 @@ def audit(number):
     text = (DOCS / f"round-{number:03}-preregistration.md").read_text(encoding="utf-8")
     check(hashlib.sha256(text.encode("utf-8")).hexdigest() == reg["files"]["protocol.md"],
           "Первоначальный протокол изменился")
-    registered_sections(text, status, number)
+    forecast, _ = registered_sections(text, status, number)
+    if number >= 21:
+        from forecast_binding import bind_forecasts
+        from forecast_errors import POINTS
+        bind_forecasts(number, forecast, reg, POINTS.get(number))
     if number != 12:
         design = read_json(folder / "design.json")
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
@@ -150,7 +154,7 @@ def audit(number):
                 from paired_training import verify_draws
                 settings = {"GradientSteps": 1, **reg["defaults"]}
                 settings.update(reg["profiles"][group])
-                verify_draws(reg, settings, r)
+                verify_draws(reg, settings, r, group)
             check(r["model"].endswith("-seed" + str(r["seed"])) and r["seed"] in reg["trainingSeeds"]
                   and math.isfinite(r["trainMs"]) and r["trainMs"] > 0 and r["parameterCount"] > 0
                   and r["totalUpdates"] > 0 and r["completedEpisodeCaptures"] >= 0

@@ -70,7 +70,7 @@ def check_training(series, folder, cfg):
                 check(stats["samplingSeed"] == cfg["samplingSeeds"][suffix], "Неверное зерно выборки " + model)
             if "replayDrawsPerStep" in cfg:
                 from paired_training import verify_draws
-                verify_draws(cfg, settings, stats)
+                verify_draws(cfg, settings, stats, group)
             check(digest(storage / "checkpoint.gz") == stats["checkpointSha256"] == cfg["weights"][model + ".gz"]
                   and checkpoint == (storage / "checkpoint.gz").read_bytes()
                   and checkpoint == (origin / "weights" / (model + ".gz")).read_bytes(), "Повреждены веса " + model)

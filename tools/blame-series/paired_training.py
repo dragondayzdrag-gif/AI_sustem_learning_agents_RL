@@ -11,9 +11,12 @@ def schedule(settings, steps):
     return dict(first=first, updates=updates, examples=updates * settings["BatchSize"], copies=copies)
 
 
-def verify_draws(cfg, settings, summary):
+def verify_draws(cfg, settings, summary, group=None):
     """Расписание для прогретого n-шагового буфера с достаточным числом переходов."""
     plan = schedule(settings, cfg["steps"])
+    if "batchPlans" in cfg or cfg["round"] in (31, 32):
+        from batch_schedule import verify_plan
+        plan["examples"] = verify_plan(cfg, settings, summary, group, plan)
     draws = cfg["replayDrawsPerStep"]
     if (summary["totalUpdates"] != plan["updates"] or summary["replayDrawsPerStep"] != draws
             or summary["extraReplayDraws"] != cfg["steps"] * draws - plan["examples"]):
