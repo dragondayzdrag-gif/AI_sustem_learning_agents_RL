@@ -1,0 +1,470 @@
+{
+  "through": 28,
+  "arm": "A/normalized:1.8",
+  "hardRuns": 144,
+  "pairs": 4,
+  "rows": [
+    {
+      "number": 19,
+      "targets": 3,
+      "actual": {
+        "mean": 182.72222222222223,
+        "late": 89
+      },
+      "forecast": null,
+      "error": null,
+      "registered": {
+        "mean": 150,
+        "late": 90
+      },
+      "registeredError": {
+        "mean": 32.72222222222223,
+        "late": -1,
+        "latePP": -0.6944444444444444
+      }
+    },
+    {
+      "number": 20,
+      "targets": 1,
+      "actual": {
+        "mean": 81.40972222222223,
+        "late": 91
+      },
+      "forecast": null,
+      "error": null,
+      "registered": {
+        "mean": 38,
+        "late": 55
+      },
+      "registeredError": {
+        "mean": 43.40972222222223,
+        "late": 36,
+        "latePP": 25.0
+      }
+    },
+    {
+      "number": 23,
+      "targets": 3,
+      "actual": {
+        "mean": 126.46527777777777,
+        "late": 86
+      },
+      "forecast": {
+        "mean": 182.72222222222223,
+        "late": 89,
+        "sources": [
+          19
+        ],
+        "previousErrors": null
+      },
+      "error": {
+        "mean": -56.25694444444446,
+        "late": -3,
+        "latePP": -2.0833333333333335
+      },
+      "registered": {
+        "mean": 160,
+        "late": 92
+      },
+      "registeredError": {
+        "mean": -33.53472222222223,
+        "late": -6,
+        "latePP": -4.166666666666667
+      }
+    },
+    {
+      "number": 24,
+      "targets": 1,
+      "actual": {
+        "mean": 68.59027777777777,
+        "late": 56
+      },
+      "forecast": {
+        "mean": 81.40972222222223,
+        "late": 91,
+        "sources": [
+          20
+        ],
+        "previousErrors": null
+      },
+      "error": {
+        "mean": -12.819444444444457,
+        "late": -35,
+        "latePP": -24.305555555555557
+      },
+      "registered": {
+        "mean": 80,
+        "late": 83
+      },
+      "registeredError": {
+        "mean": -11.409722222222229,
+        "late": -27,
+        "latePP": -18.75
+      }
+    },
+    {
+      "number": 25,
+      "targets": 3,
+      "actual": {
+        "mean": 89.76388888888889,
+        "late": 56
+      },
+      "forecast": {
+        "mean": 154.59375,
+        "late": 87.5,
+        "sources": [
+          19,
+          23
+        ],
+        "previousErrors": {
+          "mean": {
+            "count": 1,
+            "mae": 56.25694444444446,
+            "bias": -56.25694444444446
+          },
+          "late": {
+            "count": 1,
+            "mae": 3,
+            "bias": -3
+          },
+          "latePP": {
+            "count": 1,
+            "mae": 2.0833333333333335,
+            "bias": -2.0833333333333335
+          }
+        }
+      },
+      "error": {
+        "mean": -64.82986111111111,
+        "late": -31.5,
+        "latePP": -21.875
+      },
+      "registered": {
+        "mean": 155,
+        "late": 90
+      },
+      "registeredError": {
+        "mean": -65.23611111111111,
+        "late": -34,
+        "latePP": -23.61111111111111
+      }
+    },
+    {
+      "number": 26,
+      "targets": 1,
+      "actual": {
+        "mean": 56.798611111111114,
+        "late": 35
+      },
+      "forecast": {
+        "mean": 75.0,
+        "late": 73.5,
+        "sources": [
+          20,
+          24
+        ],
+        "previousErrors": {
+          "mean": {
+            "count": 1,
+            "mae": 12.819444444444457,
+            "bias": -12.819444444444457
+          },
+          "late": {
+            "count": 1,
+            "mae": 35,
+            "bias": -35
+          },
+          "latePP": {
+            "count": 1,
+            "mae": 24.305555555555557,
+            "bias": -24.305555555555557
+          }
+        }
+      },
+      "error": {
+        "mean": -18.201388888888886,
+        "late": -38.5,
+        "latePP": -26.73611111111111
+      },
+      "registered": {
+        "mean": 84,
+        "late": 85
+      },
+      "registeredError": {
+        "mean": -27.201388888888886,
+        "late": -50,
+        "latePP": -34.72222222222222
+      }
+    },
+    {
+      "number": 27,
+      "targets": 3,
+      "actual": {
+        "mean": 144.25,
+        "late": 89
+      },
+      "forecast": {
+        "mean": 132.9837962962963,
+        "late": 77,
+        "sources": [
+          19,
+          23,
+          25
+        ],
+        "previousErrors": {
+          "mean": {
+            "count": 2,
+            "mae": 60.543402777777786,
+            "bias": -60.543402777777786
+          },
+          "late": {
+            "count": 2,
+            "mae": 17.25,
+            "bias": -17.25
+          },
+          "latePP": {
+            "count": 2,
+            "mae": 11.979166666666666,
+            "bias": -11.979166666666666
+          }
+        }
+      },
+      "error": {
+        "mean": 11.266203703703695,
+        "late": 12,
+        "latePP": 8.333333333333334
+      },
+      "registered": null,
+      "registeredError": null
+    },
+    {
+      "number": 28,
+      "targets": 1,
+      "actual": {
+        "mean": 69.6875,
+        "late": 74
+      },
+      "forecast": {
+        "mean": 68.93287037037037,
+        "late": 60.666666666666664,
+        "sources": [
+          20,
+          24,
+          26
+        ],
+        "previousErrors": {
+          "mean": {
+            "count": 2,
+            "mae": 15.510416666666671,
+            "bias": -15.510416666666671
+          },
+          "late": {
+            "count": 2,
+            "mae": 36.75,
+            "bias": -36.75
+          },
+          "latePP": {
+            "count": 2,
+            "mae": 25.520833333333336,
+            "bias": -25.520833333333336
+          }
+        }
+      },
+      "error": {
+        "mean": 0.7546296296296333,
+        "late": 13.333333333333336,
+        "latePP": 9.25925925925926
+      },
+      "registered": null,
+      "registeredError": null
+    }
+  ],
+  "nextForecasts": {
+    "three": {
+      "mean": 135.80034722222223,
+      "late": 80,
+      "sources": [
+        19,
+        23,
+        25,
+        27
+      ],
+      "previousErrors": {
+        "mean": {
+          "count": 3,
+          "mae": 44.117669753086425,
+          "bias": -36.60686728395063
+        },
+        "late": {
+          "count": 3,
+          "mae": 15.5,
+          "bias": -7.5
+        },
+        "latePP": {
+          "count": 3,
+          "mae": 10.76388888888889,
+          "bias": -5.208333333333333
+        }
+      }
+    },
+    "one": {
+      "mean": 69.12152777777777,
+      "late": 64,
+      "sources": [
+        20,
+        24,
+        26,
+        28
+      ],
+      "previousErrors": {
+        "mean": {
+          "count": 3,
+          "mae": 10.591820987654325,
+          "bias": -10.088734567901236
+        },
+        "late": {
+          "count": 3,
+          "mae": 28.944444444444446,
+          "bias": -20.055555555555554
+        },
+        "latePP": {
+          "count": 3,
+          "mae": 20.10030864197531,
+          "bias": -13.92746913580247
+        }
+      }
+    }
+  },
+  "comparison": {
+    "rounds": [
+      23,
+      24,
+      25,
+      26
+    ],
+    "baseline": {
+      "mean": {
+        "count": 4,
+        "mae": 38.02690972222223,
+        "bias": -38.02690972222223
+      },
+      "late": {
+        "count": 4,
+        "mae": 27.0,
+        "bias": -27.0
+      },
+      "latePP": {
+        "count": 4,
+        "mae": 18.75,
+        "bias": -18.75
+      }
+    },
+    "registered": {
+      "mean": {
+        "count": 4,
+        "mae": 34.345486111111114,
+        "bias": -34.345486111111114
+      },
+      "late": {
+        "count": 4,
+        "mae": 29.25,
+        "bias": -29.25
+      },
+      "latePP": {
+        "count": 4,
+        "mae": 20.3125,
+        "bias": -20.3125
+      }
+    }
+  },
+  "byTask": {
+    "three": {
+      "rounds": [
+        23,
+        25
+      ],
+      "baseline": {
+        "mean": {
+          "count": 2,
+          "mae": 60.543402777777786,
+          "bias": -60.543402777777786
+        },
+        "late": {
+          "count": 2,
+          "mae": 17.25,
+          "bias": -17.25
+        },
+        "latePP": {
+          "count": 2,
+          "mae": 11.979166666666666,
+          "bias": -11.979166666666666
+        }
+      },
+      "registered": {
+        "mean": {
+          "count": 2,
+          "mae": 49.38541666666667,
+          "bias": -49.38541666666667
+        },
+        "late": {
+          "count": 2,
+          "mae": 20,
+          "bias": -20
+        },
+        "latePP": {
+          "count": 2,
+          "mae": 13.88888888888889,
+          "bias": -13.88888888888889
+        }
+      }
+    },
+    "one": {
+      "rounds": [
+        24,
+        26
+      ],
+      "baseline": {
+        "mean": {
+          "count": 2,
+          "mae": 15.510416666666671,
+          "bias": -15.510416666666671
+        },
+        "late": {
+          "count": 2,
+          "mae": 36.75,
+          "bias": -36.75
+        },
+        "latePP": {
+          "count": 2,
+          "mae": 25.520833333333336,
+          "bias": -25.520833333333336
+        }
+      },
+      "registered": {
+        "mean": {
+          "count": 2,
+          "mae": 19.305555555555557,
+          "bias": -19.305555555555557
+        },
+        "late": {
+          "count": 2,
+          "mae": 38.5,
+          "bias": -38.5
+        },
+        "latePP": {
+          "count": 2,
+          "mae": 26.73611111111111,
+          "bias": -26.73611111111111
+        }
+      }
+    }
+  },
+  "missingRegistered": [
+    27,
+    28
+  ],
+  "missingHistory": [
+    19,
+    20
+  ]
+}
