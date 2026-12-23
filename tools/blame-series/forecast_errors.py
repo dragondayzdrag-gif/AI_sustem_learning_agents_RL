@@ -4,6 +4,7 @@ import json
 import statistics
 
 from audit_transfer import read_cases
+from forecast_binding import bind_forecasts
 from protocol_memory import registered_sections
 from scientist_review import read_json
 from transfer_round import check, DOCS
@@ -46,10 +47,11 @@ def for_round(number):
         from stage_selection import selected_rows
         rows = list(selected_rows(rows, reg))
     results = []
-    for arm, expected, late in POINTS[number]:
+    for arm, expected, late in bind_forecasts(number, forecast, reg, POINTS.get(number)):
         if "/" not in arm:
             arm += "/normalized:1.8"
-        check(str(expected) in forecast and (late is None or str(late) in forecast), "Проверьте транскрипцию")
+        if number <= 20:
+            check(str(expected) in forecast and (late is None or str(late) in forecast), "Проверьте транскрипцию")
         hard = number >= 14
         subset = [r for r in rows if r["arm"] == arm and (not hard or r["family"] != 0)]
         n = len(subset)
@@ -100,6 +102,6 @@ def reference_table(through=20):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("through", type=int, choices=sorted(POINTS))
+    parser.add_argument("through", type=int)
     args = parser.parse_args()
     print(json.dumps(evaluate(args.through), ensure_ascii=False, indent=2))

@@ -26,6 +26,26 @@ def summarize(rows):
 
 
 def transfers(through):
+    def screen(path, stage, sha, models, horizons):
+        """Одна база показов. Пакеты 025–026 разделены по длине, 027–028 по ступени."""
+        from audit_archive import archive_db
+
+        check(digest(path) == sha, "Изменена база показов отбора")
+        missing = {(m, h) for m in models for h in horizons}
+        runs = Counter()
+        with archive_db(path) as db:
+            for model, payload in db.execute("SELECT model,payload FROM packets"):
+                packet = json.loads(payload)
+                h, cases = packet["steps"], packet["cases"]
+                check(packet["model"] == model and (model, h) in missing and len(cases) * h == 12000
+                      and all(r["horizon"] == h for r in cases), "Неверная модель, длина или бюджет показа")
+                missing.remove((model, h))
+                runs[h] += len(cases)
+        check(not missing, "Не хватает пакетов отбора")
+        return dict(stage=stage, database=sha, packets=len(models) * len(horizons), runs=sum(runs.values()),
+                    steps=sum(h * count for h, count in runs.items()),
+                    byHorizon={str(h): runs[h] for h in horizons})
+
     result = []
     for n in range(12, through + 1):
         audit(n)
@@ -36,19 +56,53 @@ def transfers(through):
         check(digest(raw) == digest(folder / "Заезды.csv"), "Публичная таблица изменилась")
         data = read_cases(raw, cfg)
         report = read_json(folder / "Итог.json")
+        # Выборки трёх стратегий ссылаются на те же заезды. Счётчики нагрузки берём только из data.
+        views = data
+        if "stages" in cfg:
+            from stage_selection import selected_rows
+            views = data + list(selected_rows(data, cfg))
         arms = {}
         for arm in sorted(report["metrics"]):
-            full = [r for r in data if r["arm"] == arm]
-            check(sum(r["captures"] for r in full) == report["metrics"][arm]["goals"], "Итог не сходится")
+            full = [r for r in views if r["arm"] == arm]
+            check(len(full) == report["metrics"][arm]["shows"]
+                  and sum(r["captures"] for r in full) == report["metrics"][arm]["goals"], "Итог не сходится")
             hard = [r for r in full if r["family"] > 0]
             arms[arm] = dict(all=summarize(full), hard=summarize(hard),
                              family=[summarize([r for r in full if r["family"] == f]) for f in (0, 1, 2)])
-        trained = 0 if n == 12 or "sourceRound" in cfg else len(cfg["weights"])
+        trained = 0 if n == 12 or "sourceRound" in cfg or "sourceGroups" in cfg else len(cfg["weights"])
+        goals = sum(r["captures"] for r in data)
         local.update(trained=trained, learningSteps=trained * cfg.get("steps", 0), metrics=arms,
                      differentTraces=len({r["traceSha256"] for r in data}), primary=report["pair"],
-                     fractionAfter500=sum(r["captures"] - r["bins"][0] for r in data) / sum(r["captures"] for r in data))
+                     fractionAfter500=(goals - sum(r["bins"][0] for r in data)) / goals if goals else None)
         if n >= 14:
-            local["hardSensitivity"] = compare(data, *report["pair"])
+            local["hardSensitivity"] = compare(views, *report["pair"])
+        if n >= 21:
+            screens, repeated = [], 0
+            base = SERIES / f"round-{n:03}"
+            if "stages" in cfg:
+                direct = cfg["directResult"]["weights"]
+                check(direct == cfg["weights"], "Не совпали снимки непрерывных повторов")
+                repeated = len(direct)
+                for step in cfg["stages"]:
+                    archive = base / "stages" / str(step) / "screen/probes.sqlite3"
+                    sha = cfg["stageScreens"][str(step)]["database"]
+                    screens.append(screen(archive, step, sha, cfg["profileHashes"], (500,)))
+            elif "probe" in cfg:
+                screens.append(screen(base / "screen/probes.sqlite3", cfg["steps"], cfg["probeDatabase"],
+                                      cfg["profileHashes"], (500, 2000)))
+            repeated_steps = repeated * cfg["steps"]
+            total_learning = local["learningSteps"] + repeated_steps
+            screen_steps = sum(s["steps"] for s in screens)
+            local.update(repeatedNetworks=repeated, repeatedSteps=repeated_steps, totalLearningSteps=total_learning,
+                         screenRuns=sum(s["runs"] for s in screens), screenSteps=screen_steps,
+                         screenPackets=sum(s["packets"] for s in screens), screenDatabases=len(screens),
+                         screens=screens, totalSteps=total_learning + screen_steps + local["steps"])
+            if "recoveryPause" in cfg:
+                from recovery import recovery_outcomes
+                groups = {arm: [r for r in data if r["arm"] == arm] for arm in arms}
+                recovery = recovery_outcomes(groups, cfg)["recovery"]
+                check(recovery == report["recovery"], "Не совпали результаты восстановления A и B")
+                local["recovery"] = recovery
         result.append(local)
     return result
 

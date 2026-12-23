@@ -187,7 +187,12 @@ def prepare(number, dll):
     memo = (SERIES / "knowledge/next-context.md").read_bytes()
     verify_memory(SERIES, memo, evidence, number)
     protocol = (DOCS / f"round-{number:03}-preregistration.md").read_bytes()
-    sections(protocol.decode("utf-8"))
+    forecast, _ = sections(protocol.decode("utf-8"))
+    cfg = design(number)
+    if number >= 21:
+        from forecast_binding import bind_forecasts
+        from forecast_errors import POINTS
+        bind_forecasts(number, forecast, cfg, POINTS.get(number))
     files = {"next-context.md": memo, "protocol.md": protocol, "request.md": memo + b"\n" + protocol}
     for name, data in files.items():
         path = reg / name
@@ -195,7 +200,6 @@ def prepare(number, dll):
             with publish_new(path) as stage:
                 stage.write_bytes(data)
         check(path.read_bytes() == data, "Изменились входные данные опыта")
-    cfg = design(number)
     if number >= 15:
         selection = folder / "map-selection.json"
         selection_data = read_json(selection)
