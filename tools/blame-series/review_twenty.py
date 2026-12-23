@@ -26,25 +26,41 @@ def summarize(rows):
 
 
 def transfers(through):
-    def screen(path, stage, sha, models, horizons):
-        """Одна база показов. Пакеты 025–026 разделены по длине, 027–028 по ступени."""
+    def screen(path, stage, sha, models, horizons, probe=None):
+        """Пакеты 025–026 различаются по длине, 027–028 по ступени, 037–038 по числу стартов."""
         from audit_archive import archive_db
 
         check(digest(path) == sha, "Изменена база показов отбора")
-        missing = {(m, h) for m in models for h in horizons}
-        runs = Counter()
+        variable_starts = probe is not None
+        variants = (2, 3) if variable_starts else horizons
+        missing = {(m, v) for m in models for v in variants}
+        runs, by_starts = Counter(), Counter()
         with archive_db(path) as db:
-            for model, payload in db.execute("SELECT model,payload FROM packets"):
+            query = ("SELECT model,starts,payload FROM packets" if variable_starts
+                     else "SELECT model,NULL,payload FROM packets")
+            for model, width, payload in db.execute(query):
                 packet = json.loads(payload)
                 h, cases = packet["steps"], packet["cases"]
-                check(packet["model"] == model and (model, h) in missing and len(cases) * h == 12000
+                key = model, width if variable_starts else h
+                check(packet["model"] == model and key in missing and h in horizons
                       and all(r["horizon"] == h for r in cases), "Неверная модель, длина или бюджет показа")
-                missing.remove((model, h))
+                if variable_starts:
+                    check(type(width) is int and len(cases) * h == 4000 * width
+                          and [(r["family"], r["mapSeed"], r["start"]) for r in cases]
+                          == [(f, m, s) for f, m in probe["maps"] for s in probe["starts"][:width]],
+                          "Состав показов расходится с числом стартов")
+                    by_starts[str(width)] += len(cases)
+                else:
+                    check(len(cases) * h == 12000, "Неверный бюджет показа")
+                missing.remove(key)
                 runs[h] += len(cases)
         check(not missing, "Не хватает пакетов отбора")
-        return dict(stage=stage, database=sha, packets=len(models) * len(horizons), runs=sum(runs.values()),
-                    steps=sum(h * count for h, count in runs.items()),
-                    byHorizon={str(h): runs[h] for h in horizons})
+        result = dict(stage=stage, database=sha, packets=len(models) * len(variants), runs=sum(runs.values()),
+                      steps=sum(h * count for h, count in runs.items()),
+                      byHorizon={str(h): runs[h] for h in horizons})
+        if variable_starts:
+            result["byStarts"] = dict(by_starts)
+        return result
 
     result = []
     for n in range(12, through + 1):
@@ -69,6 +85,8 @@ def transfers(through):
             hard = [r for r in full if r["family"] > 0]
             arms[arm] = dict(all=summarize(full), hard=summarize(hard),
                              family=[summarize([r for r in full if r["family"] == f]) for f in (0, 1, 2)])
+        if n in (37, 38, 39, 40):
+            check(cfg.get("sourceRound") == n - 6, "Неверный источник замороженных сетей")
         trained = 0 if n == 12 or "sourceRound" in cfg or "sourceGroups" in cfg else len(cfg["weights"])
         goals = sum(r["captures"] for r in data)
         local.update(trained=trained, learningSteps=trained * cfg.get("steps", 0), metrics=arms,
@@ -87,9 +105,19 @@ def transfers(through):
                     archive = base / "stages" / str(step) / "screen/probes.sqlite3"
                     sha = cfg["stageScreens"][str(step)]["database"]
                     screens.append(screen(archive, step, sha, cfg["profileHashes"], (500,)))
+            elif n in (37, 38):
+                check(cfg.get("probeWidths") == [2, 3], "Ожидаются два и три старта отбора")
+                screens.append(screen(base / "screen/probes.sqlite3", cfg["steps"], cfg["probeDatabase"],
+                                      cfg["profileHashes"], (500,), cfg["probe"]))
             elif "probe" in cfg:
                 screens.append(screen(base / "screen/probes.sqlite3", cfg["steps"], cfg["probeDatabase"],
                                       cfg["profileHashes"], (500, 2000)))
+            if n in (35, 36):
+                replay = read_json(base / "replay-training/report.json")
+                check(replay == read_json(folder / "Повтор обучения.json") and replay["round"] == n
+                      and [(r["model"], r["steps"]) for r in replay["checks"]] ==
+                      [(g + "-seed1341", cfg["steps"]) for g in ("A", "B")], "Не подтверждены повторы обучения")
+                repeated = len(replay["checks"])
             repeated_steps = repeated * cfg["steps"]
             total_learning = local["learningSteps"] + repeated_steps
             screen_steps = sum(s["steps"] for s in screens)
@@ -97,11 +125,27 @@ def transfers(through):
                          screenRuns=sum(s["runs"] for s in screens), screenSteps=screen_steps,
                          screenPackets=sum(s["packets"] for s in screens), screenDatabases=len(screens),
                          screens=screens, totalSteps=total_learning + screen_steps + local["steps"])
-            if "recoveryPause" in cfg:
-                from recovery import recovery_outcomes
+            if n in (35, 36):
+                from recovery import check_observation
+                from routing_study import pause_counts
+                for row in data:
+                    check_observation(row, cfg)
+                pauses = {g: pause_counts([r for r in data if r["arm"] == arm])
+                          for g, arm in zip(cfg["groups"], cfg["pair"], strict=True)}
+                check(pauses == report["pauses"], "Не совпали наблюдения пауз")
+                local["pauses"] = pauses
+            elif "recoveryPause" in cfg:
                 groups = {arm: [r for r in data if r["arm"] == arm] for arm in arms}
-                recovery = recovery_outcomes(groups, cfg)["recovery"]
-                check(recovery == report["recovery"], "Не совпали результаты восстановления A и B")
+                if n in (39, 40):
+                    from yoked_study import outcomes
+                    result_yoked = outcomes(groups, cfg)
+                    check(result_yoked["schedules"] == report["schedules"], "Не совпали результаты чужого расписания")
+                    local["schedules"] = result_yoked["schedules"]
+                    recovery = result_yoked["recovery"]
+                else:
+                    from recovery import recovery_outcomes
+                    recovery = recovery_outcomes(groups, cfg)["recovery"]
+                check(recovery == report["recovery"], "Не совпали результаты восстановления")
                 local["recovery"] = recovery
         result.append(local)
     return result

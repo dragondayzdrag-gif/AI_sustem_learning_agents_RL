@@ -21,11 +21,17 @@ def recount(n):
     reg = read_json(folder / "registration.json")
     rows = read_cases(folder / "Заезды.csv", reg)
     outcome = read_json(folder / "Итог.json")
-    trained = 0 if n in (12, 15, 21, 22, 29, 30) else len(reg["weights"])
+    if n in (37, 38, 39, 40):
+        check(reg.get("sourceRound") == n - 6, "Неверный источник замороженных сетей")
+    trained = 0 if n == 12 or "sourceRound" in reg or "sourceGroups" in reg else len(reg["weights"])
     repeated = 0
     probes = []
-    if n in (25, 26):
+    if n in (25, 26, 37, 38):
         groups = read_json(folder / "Короткий отбор.json")["packets"]
+        if n in (37, 38):
+            from short_probe import decisions
+            check(reg.get("probeWidths") == [2, 3] and decisions(reg, groups) == reg["probeDecisions"],
+                  "Не подтверждены показы отбора по двум и трём стартам")
         probes = [p for variants in groups.values() for p in variants.values()]
     if n in (27, 28):
         direct = reg["directResult"]["weights"]
@@ -33,6 +39,11 @@ def recount(n):
         repeated = len(direct)
         probes = [p for step in (20480, 40960, 81920)
                   for p in read_json(folder / f"stages/{step}/screen/selection.json").values()]
+    if n in (35, 36):
+        from replay_routing import audit_replay
+        replay = read_json(folder / "Повтор обучения.json")
+        audit_replay(replay, reg, read_json(folder / "Обучение.json"))
+        repeated = len(replay["checks"])
     count = len(rows)
     captures = sum(r["captures"] for r in rows)
     hit = sum(r["bins"][0] for r in rows)
@@ -46,8 +57,9 @@ def recount(n):
                 repeatedNetworks=repeated, repeatedSteps=repeated * reg.get("steps", 0))
 
 
-def totals(entries):
-    check([r["round"] for r in entries] == list(range(12, 31)), "Неполная последовательность раундов")
+def totals(entries, through=30):
+    check(type(through) is int and through >= 12 and [r["round"] for r in entries] == list(range(12, through + 1)),
+          "Неполная последовательность раундов")
     fields = ("trained", "learningSteps", "repeatedNetworks", "repeatedSteps",
               "screenRuns", "screenSteps", "packets", "cases", "steps")
     return {k: sum(row[k] for row in entries) for k in fields}
