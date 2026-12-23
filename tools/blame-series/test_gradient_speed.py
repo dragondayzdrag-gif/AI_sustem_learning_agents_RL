@@ -8,6 +8,27 @@ from transfer_round import DOCS, read_json
 
 
 class GradientSpeedTest(unittest.TestCase):
+    def test_full_process_before_replay_and_after_adam(self):
+        combined = read_json(DOCS / "combined-speed.json")
+        adam = read_json(DOCS / "adam-speed.json")
+        verify(combined)
+        self.assertEqual(identify(combined["binaries"]), "combined")
+        for row, original in zip(combined["runs"], adam["runs"], strict=True):
+            for key in ("round", "first", "model", "steps", "updates", "checkpoint", "settings"):
+                self.assertEqual(row[key], original[key])
+            for version in ("candidate", "reference"):
+                self.assertGreater(row["wallMs"][version], row["trainMs"][version])
+        for field in ("checkpoint", "wallMs", "model", "first"):
+            changed = copy.deepcopy(combined)
+            row = changed["runs"][0]
+            row[field] = combined["runs"][1][field]
+            with self.assertRaises(ValueError):
+                verify(changed)
+        changed = copy.deepcopy(combined)
+        changed["results"]["total"]["wallMs"]["medianRatio"] *= .99
+        with self.assertRaises(ValueError):
+            verify(changed)
+
     def test_only_archived_pair_for_end_to_end_times(self):
         from benchmark_gradient import BEFORE_REPLAY, ADAM_OPTIMIZED, DENSE_OPTIMIZED
         self.assertEqual(identify(dict(reference=BEFORE_REPLAY, candidate=ADAM_OPTIMIZED)), "combined")
