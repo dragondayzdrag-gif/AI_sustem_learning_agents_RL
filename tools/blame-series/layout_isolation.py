@@ -58,7 +58,7 @@ def audit_layout(cfg, report):
 
 
 def verify(number, dll):
-    check(number in (35, 37, 39), "Укажите первый номер проверяемой пары")
+    check(number in (35, 37, 39, 41), "Укажите первый номер проверяемой пары")
     cfg = design(number)
     mate = design(number + 1)
     check(all(cfg.get(k) == mate.get(k) for k in ("maps", "starts", "policySeed", "probe")),

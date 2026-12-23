@@ -106,7 +106,7 @@ def audit(number):
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
               "Настройки отличаются от исходного дизайна")
         train = read_json(folder / "Обучение.json")
-        if 35 <= number <= 40:
+        if 35 <= number <= 42:
             from layout_isolation import audit_layout
             data = folder / "Разделение карт.json"
             check(digest(data) == status["isolation"], "Сводка геометрии изменена")

@@ -239,9 +239,10 @@ def _group(index, cfg, group):
 def recovery_outcomes(arms, cfg):
     """Итог A задаёт решение. Дополнительная группа B и фиксированная T = 6 его не меняют."""
     seeds, maps, starts = cfg["trainingSeeds"], cfg["maps"], cfg["starts"]
-    repeat = cfg.get("round") in (37, 38, 39, 40)
+    repeat = cfg.get("round") in (37, 38, 39, 40, 41, 42)
     policies = (CONTROL, ADAPTIVE) if repeat else (CONTROL, ADAPTIVE, HOT)
-    check(cfg["groups"] == (list("ABCD") if repeat else ["A", "B"])
+    groups = list("ADE") if cfg.get("round") in (41, 42) else list("ABCD") if repeat else ["A", "B"]
+    check(cfg["groups"] == groups
           and cfg["pair"] == ["A/" + CONTROL, "A/" + ADAPTIVE]
           and sorted(cfg["modes"]) == sorted((*policies, "uniform"))
           and cfg["horizon"] == HORIZON and cfg["recoveryPause"] == cfg["adaptive"]["patience"] == PAUSE
