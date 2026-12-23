@@ -139,8 +139,9 @@ def _check_summary(cfg, model, step, prior, s):
           and s["extraReplayDraws"] + s["updates"] * settings["BatchSize"] == (step - start) * 32,
           "Нарушен баланс счётчиков или расход replay " + model)
     if "HiddenLayers" in settings:
-        a, b = settings["HiddenLayers"]
-        check(s["parameterCount"] == 39 * a + (a + 6) * b + 5, "Не совпала архитектура " + model)
+        from network_depth import geometry
+        expected = geometry(settings["HiddenLayers"])["parameters"]
+        check(s["parameterCount"] == expected, "Не совпала архитектура " + model)
     if "TrainEvery" in settings and "WarmupSteps" in settings:
         # В профилях 019 и 020 к моменту прогрева уже собрана полная партия.
         period = settings["TrainEvery"]

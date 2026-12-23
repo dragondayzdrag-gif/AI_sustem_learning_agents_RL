@@ -148,8 +148,9 @@ def audit(number):
             if "samplingSeeds" in reg:
                 check(r["samplingSeed"] == reg["samplingSeeds"][suffix], "Неверное зерно выборки")
             if "sourceRound" not in reg and "HiddenLayers" in reg["profiles"][group]:
-                u, v = reg["profiles"][group]["HiddenLayers"]
-                check(r["parameterCount"] == 39 * u + (u + 6) * v + 5, "Неверное число параметров сети")
+                from network_depth import geometry
+                expected = geometry(reg["profiles"][group]["HiddenLayers"])["parameters"]
+                check(r["parameterCount"] == expected, "Неверное число параметров сети")
             if "replayDrawsPerStep" in reg:
                 from paired_training import verify_draws
                 settings = {"GradientSteps": 1, **reg["defaults"]}

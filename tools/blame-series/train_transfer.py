@@ -175,6 +175,16 @@ def design(number):
                    maps=[[i // 4, 31122000 + d] for i, d in enumerate((1, 3, 4, 5, 25, 27, 28, 30, 53, 54, 55, 57))],
                    **design_fields())
         return cfg
+    if number in (33, 34):
+        from network_depth import design_fields
+        cfg = design(number - 8)
+        del cfg["probe"]
+        seeds = list(range(1241, 1247))
+        cfg.update(trainingSeeds=seeds, samplingSeeds={str(s): 330000 + s for s in seeds},
+                   starts=[833201, 833223, 833247], policySeed=220033,
+                   maps=[[i // 4, 33122000 + d] for i, d in enumerate((1, 2, 3, 4, 25, 27, 29, 30, 52, 54, 56, 57))],
+                   **design_fields())
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -308,8 +318,8 @@ def train(number, dotnet, dll):
                 from paired_training import verify_draws
                 verify_draws(cfg, read_json(profile), s, group)
             if "HiddenLayers" in cfg["profiles"][group]:
-                first, second = cfg["profiles"][group]["HiddenLayers"]
-                expected = 39 * first + (first + 6) * second + 5
+                from network_depth import geometry
+                expected = geometry(cfg["profiles"][group]["HiddenLayers"])["parameters"]
                 check(s["parameterCount"] == expected, "Архитектура не совпадает с зарегистрированной")
             cp = target / "checkpoint.gz"
             check(s["steps"] == cfg["steps"] and s["seed"] == seed and s["initialSteps"] == 0
