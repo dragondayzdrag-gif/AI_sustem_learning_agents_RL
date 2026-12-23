@@ -224,6 +224,15 @@ def design(number):
                    maps=[[i // 4, 41122000 + d] for i, d in enumerate((0, 1, 2, 3, 25, 26, 29, 30, 49, 60, 61, 62))],
                    evaluationTargets=cfg["defaults"]["TargetCount"], **compact_fields())
         return cfg
+    if number in (43, 44):
+        from shape_batch import setup
+        cfg = design(number - 2)
+        seeds = list(range(1541, 1547))
+        cfg.update(trainingSeeds=seeds, samplingSeeds={str(s): 430000 + s for s in seeds},
+                   starts=[843201, 843223, 843247], policySeed=220043,
+                   maps=[[i // 4, 43122000 + d] for i, d in enumerate((1, 2, 3, 5, 24, 25, 29, 30, 53, 56, 59, 63))],
+                   **setup())
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
