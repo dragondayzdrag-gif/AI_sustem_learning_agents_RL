@@ -112,23 +112,45 @@ namespace TanksAI.Core
             }
             return Output;
         }
-        public float[] Backward(float[] upstream)
+        public float[] Backward(float[] upstream) => Backward(upstream, true);
+        internal float[] Backward(float[] upstream, bool needInputGradient)
         {
-            Array.Clear(InputGradient, 0, InputGradient.Length); var weights = Weights;
+            if (needInputGradient) Array.Clear(InputGradient, 0, InputGradient.Length);
+            var weights = Weights;
+            var gradient = Mean.Gradient;
+            int width = Vector<float>.Count;
+            bool vectorize = !usingNoise && Vector.IsHardwareAccelerated && InputSize >= width;
             for (int o = 0; o < OutputSize; o++)
             {
                 float derivative = !hidden ? 1 : activation == ActivationKind.Tanh ? 1 - Output[o] * Output[o] : Output[o] > 0 ? 1 : activation == ActivationKind.LeakyRelu ? 0.01f : 0;
                 float g = upstream[o] * derivative; int offset = o * InputSize;
-                for (int i = 0; i < InputSize; i++)
+                int i = 0;
+                if (vectorize)
                 {
-                    int p = offset + i; float dw = g * input[i]; Mean.Gradient[p] += dw;
-                    if (usingNoise) Sigma.Gradient[p] += dw * noise[p];
-                    InputGradient[i] += g * weights[p];
+                    // Соседние столбцы независимы. Умножение и сложение раздельные, порядок суммирования по o прежний.
+                    var scale = new Vector<float>(g);
+                    for (; i <= InputSize - width; i += width)
+                    {
+                        int p = offset + i;
+                        var dw = scale * new Vector<float>(input, i);
+                        (new Vector<float>(gradient, p) + dw).CopyTo(gradient, p);
+                        if (needInputGradient)
+                        {
+                            var dx = scale * new Vector<float>(weights, p);
+                            (new Vector<float>(InputGradient, i) + dx).CopyTo(InputGradient, i);
+                        }
+                    }
                 }
-                int bias = InputSize * OutputSize + o; Mean.Gradient[bias] += g;
+                for (; i < InputSize; i++)
+                {
+                    int p = offset + i; float dw = g * input[i]; gradient[p] += dw;
+                    if (usingNoise) Sigma.Gradient[p] += dw * noise[p];
+                    if (needInputGradient) InputGradient[i] += g * weights[p];
+                }
+                int bias = InputSize * OutputSize + o; gradient[bias] += g;
                 if (usingNoise) Sigma.Gradient[bias] += g * noise[bias];
             }
-            return InputGradient;
+            return needInputGradient ? InputGradient : null;
         }
     }
     public sealed class QNetwork
@@ -179,7 +201,9 @@ namespace TanksAI.Core
             for (int i = 0; i < derivatives.Length; i++) advantageGradient[i] = derivatives[i] - (value != null ? sum / derivatives.Length : 0);
             var gShared = advantage.Backward(advantageGradient); Array.Copy(gShared, sharedGradient, gShared.Length);
             if (value != null) { valueGradient[0] = sum; var gv = value.Backward(valueGradient); for (int i = 0; i < gv.Length; i++) sharedGradient[i] += gv[i]; }
-            gShared = sharedGradient; for (int i = trunk.Count - 1; i >= 0; i--) gShared = trunk[i].Backward(gShared);
+            // У первого слоя нет обучаемого предшественника, которому нужен градиент наблюдения.
+            gShared = sharedGradient;
+            for (int i = trunk.Count - 1; i >= 0; i--) gShared = trunk[i].Backward(gShared, i != 0);
         }
         public void Optimize(float learningRate, float clip)
         {

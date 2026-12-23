@@ -1,0 +1,495 @@
+{
+  "binaries": {
+    "reference": "964b3721f437bac683c1687f09e0f955982fee92ce95b17069414352febe8d61",
+    "candidate": "de50dfa46235913d73ad7a971000abfb9c8b61342b4acd232e1dab8f14323f7c"
+  },
+  "runs": [
+    {
+      "round": 25,
+      "model": "A-seed941",
+      "first": "reference",
+      "settings": "38640a6624ef90b51a846923e7b2443f3a2b88b2a617a2932b1518613114f6a6",
+      "trainMs": {
+        "reference": 22102.4299,
+        "candidate": 13972.8921
+      },
+      "wallMs": {
+        "reference": 22634.5666,
+        "candidate": 14603.2306
+      },
+      "checkpoint": "a7d5a3e865baf42efbbc22fb40681d4a587675bc0a6d2c6afc14a3d4392dbe4d",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 25,
+      "model": "B-seed942",
+      "first": "candidate",
+      "settings": "32841410c04dfaff5bb757fea134450574a0e6a2607337f800a35037caa57a1d",
+      "trainMs": {
+        "candidate": 9331.4113,
+        "reference": 15394.5954
+      },
+      "wallMs": {
+        "candidate": 9851.4407,
+        "reference": 15929.9206
+      },
+      "checkpoint": "76803859e6e859e67d5639750bad41a41d0f450a24b4c24f1665c39c506bbe2a",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 25,
+      "model": "C-seed943",
+      "first": "reference",
+      "settings": "9254abea53fbc9e5c0c2577f58e05d5fb3481aa81cb651b2e826536909ba2296",
+      "trainMs": {
+        "reference": 13923.7736,
+        "candidate": 9449.7397
+      },
+      "wallMs": {
+        "reference": 14491.7697,
+        "candidate": 9977.9981
+      },
+      "checkpoint": "f9d91f27858d3b49ccb93158a7ad2e915c75925f50dd7ddaff3e25b2cf95cf52",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 25,
+      "model": "D-seed944",
+      "first": "candidate",
+      "settings": "9f28c39a3b607ecd4e19b56949a203c347408c45d629d2737f780eafda3a5509",
+      "trainMs": {
+        "candidate": 5966.9932,
+        "reference": 9625.9766
+      },
+      "wallMs": {
+        "candidate": 6467.058,
+        "reference": 10180.2357
+      },
+      "checkpoint": "e592926de8d122fd10bad04e1351f2d12ab1d4047c3b8457dd3e75996b2751b8",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 26,
+      "model": "D-seed945",
+      "first": "candidate",
+      "settings": "5fe1855a2ffbc1615caf853273f26cf643a0df8a61678bbaa936d5cfc467ce68",
+      "trainMs": {
+        "candidate": 6849.8563,
+        "reference": 9577.1726
+      },
+      "wallMs": {
+        "candidate": 7350.2921,
+        "reference": 10192.804
+      },
+      "checkpoint": "86000819af9e2c76accf55292cea6e2219ac0a193b43873364a41506cda9f1a4",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 26,
+      "model": "C-seed944",
+      "first": "reference",
+      "settings": "468efae0ba5f0ed1d16abec7b9ed83cd462f0dbe9349ee451b4e46c501acf64d",
+      "trainMs": {
+        "reference": 13805.6404,
+        "candidate": 9819.1109
+      },
+      "wallMs": {
+        "reference": 14470.9369,
+        "candidate": 10339.8058
+      },
+      "checkpoint": "36840da6c30ee5f2125ae4ffa43f4818e9aa27950e9f100660dfe1815b67b7f7",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 26,
+      "model": "B-seed943",
+      "first": "candidate",
+      "settings": "62f392b165fd726b6bd6586070e9a12db1d8700f9ccac4d41a7f64612b7aec8f",
+      "trainMs": {
+        "candidate": 10029.681,
+        "reference": 16382.7863
+      },
+      "wallMs": {
+        "candidate": 10611.1649,
+        "reference": 17048.1931
+      },
+      "checkpoint": "330fc994c3ce643cb6a8459947291a5e405bfc767233760916c6aadd1d14c389",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 26,
+      "model": "A-seed942",
+      "first": "reference",
+      "settings": "f753e549a1e37f38223510569239c35bbf62e315c1822b5c4379ccc74d7d7572",
+      "trainMs": {
+        "reference": 21879.1248,
+        "candidate": 13362.3815
+      },
+      "wallMs": {
+        "reference": 22407.7387,
+        "candidate": 13917.0556
+      },
+      "checkpoint": "40168ef61a841604c13d17c3feef461bb10f7fc0bb4ca8bedee1789e0791cc08",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 26,
+      "model": "B-seed944",
+      "first": "reference",
+      "settings": "17a2ecfa7f1b3dc52af1a1404ee21df36f122555119c1208fce96cdfec7d43b1",
+      "trainMs": {
+        "reference": 14854.6432,
+        "candidate": 9370.3343
+      },
+      "wallMs": {
+        "reference": 15360.9985,
+        "candidate": 9851.8359
+      },
+      "checkpoint": "944c7254e5790265bd53651a4f9dc285ab78c3143a20da3a98d69e17eeee2f43",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 26,
+      "model": "D-seed946",
+      "first": "reference",
+      "settings": "8715a63c7e9077fc3a678cabe9953adfc9fd92d09c8d7618f16169b95b47add5",
+      "trainMs": {
+        "reference": 8457.6278,
+        "candidate": 5936.7911
+      },
+      "wallMs": {
+        "reference": 9035.0555,
+        "candidate": 6437.0991
+      },
+      "checkpoint": "16ff4bf90d0561d728207d23bcd5b1c47c5494f643c1dc32aca3359b3154187c",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 26,
+      "model": "A-seed943",
+      "first": "candidate",
+      "settings": "f2d951a7b222c37f8160e5fe2befb9d364f5842abd82cefb20babf953d04ae4a",
+      "trainMs": {
+        "candidate": 13823.3946,
+        "reference": 21839.1772
+      },
+      "wallMs": {
+        "candidate": 14395.9329,
+        "reference": 22374.8278
+      },
+      "checkpoint": "c13669497a5923a80c88cbf9981a28a49985d451bfc9fe1179498e697c86c425",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 26,
+      "model": "C-seed945",
+      "first": "candidate",
+      "settings": "8f9acca0a4a4f57f1196bd9ef6e50c0ddfab6102cc2adcaba8cc81b141819b9f",
+      "trainMs": {
+        "candidate": 9404.4131,
+        "reference": 13347.5833
+      },
+      "wallMs": {
+        "candidate": 9933.7148,
+        "reference": 13887.0752
+      },
+      "checkpoint": "c2e7620b6ffa841347113e4fbaba70b5971e0da6e2f1a4c1d3a56baad7e8547a",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 25,
+      "model": "C-seed946",
+      "first": "candidate",
+      "settings": "2f98b3bd4e37da5146cf8446812af1e1988b26c7f8f69270b061fbf931e404eb",
+      "trainMs": {
+        "candidate": 9318.6135,
+        "reference": 13243.9448
+      },
+      "wallMs": {
+        "candidate": 9888.0665,
+        "reference": 13833.54
+      },
+      "checkpoint": "f84a8cb9475dd6fa43cf9239746906060d7747b41e65b432d145d8ceee6e0a86",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 25,
+      "model": "A-seed944",
+      "first": "candidate",
+      "settings": "560fea1226165677ea37f247b29abb0eac51247e3d36f95d55d8381ed167fb05",
+      "trainMs": {
+        "candidate": 14599.1685,
+        "reference": 23320.7661
+      },
+      "wallMs": {
+        "candidate": 15264.0714,
+        "reference": 23906.9961
+      },
+      "checkpoint": "f0595daa6aa306200997d094857563f21ecfbaa7eaa5eed2f0f189ac1be1ae72",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 25,
+      "model": "D-seed941",
+      "first": "reference",
+      "settings": "0230db50f9476311224cd0034898554b2a42207458e506559aaa97f773e6d01a",
+      "trainMs": {
+        "reference": 9296.3894,
+        "candidate": 6329.4685
+      },
+      "wallMs": {
+        "reference": 9804.3342,
+        "candidate": 6922.1166
+      },
+      "checkpoint": "c8a4a86dce550c3c43a4cea6a4beb98d27c8b92637942377cdcd41c36c0ff06c",
+      "steps": 81920,
+      "updates": 20224
+    },
+    {
+      "round": 25,
+      "model": "B-seed945",
+      "first": "reference",
+      "settings": "e63eafb2fca8c2c829831a545ce183dfe989d172e06229a9f9c4068b941180b8",
+      "trainMs": {
+        "reference": 15573.5372,
+        "candidate": 9896.5252
+      },
+      "wallMs": {
+        "reference": 16099.8967,
+        "candidate": 10413.2281
+      },
+      "checkpoint": "f0f103d210162c87a827c16c9264cfde12b7b2f6c9f720c6ffce75c7b07f2587",
+      "steps": 81920,
+      "updates": 20224
+    }
+  ],
+  "results": {
+    "total": {
+      "pairs": 16,
+      "trainMs": {
+        "medianRatio": 0.634216885220844,
+        "faster": 16,
+        "minRatio": 0.6061485253454598,
+        "maxRatio": 0.7152274043802865,
+        "medianMs": {
+          "candidate": 9427.0764,
+          "reference": 14389.2084
+        }
+      },
+      "wallMs": {
+        "medianRatio": 0.645981179694624,
+        "faster": 16,
+        "minRatio": 0.6184237164371051,
+        "maxRatio": 0.7211256196037911,
+        "medianMs": {
+          "candidate": 9955.85645,
+          "reference": 14926.3841
+        }
+      }
+    },
+    "profiles": {
+      "A": {
+        "pairs": 4,
+        "trainMs": {
+          "medianRatio": 0.6291019356520327,
+          "faster": 4,
+          "minRatio": 0.6107365638318403,
+          "maxRatio": 0.6329631594362447,
+          "medianMs": {
+            "candidate": 13898.143349999998,
+            "reference": 21990.77735
+          }
+        },
+        "wallMs": {
+          "medianRatio": 0.640937889315867,
+          "faster": 4,
+          "minRatio": 0.6210825548407524,
+          "maxRatio": 0.6451738554605239,
+          "medianMs": {
+            "candidate": 14499.581750000001,
+            "reference": 22521.15265
+          }
+        }
+      },
+      "B": {
+        "pairs": 4,
+        "trainMs": {
+          "medianRatio": 0.6215051031127952,
+          "faster": 4,
+          "minRatio": 0.6061485253454598,
+          "maxRatio": 0.6354706110054432,
+          "medianMs": {
+            "candidate": 9633.42975,
+            "reference": 15484.0663
+          }
+        },
+        "wallMs": {
+          "medianRatio": 0.6318877744670828,
+          "faster": 4,
+          "minRatio": 0.6184237164371051,
+          "maxRatio": 0.646788503928724,
+          "medianMs": {
+            "candidate": 10132.532,
+            "reference": 16014.90865
+          }
+        }
+      },
+      "C": {
+        "pairs": 4,
+        "trainMs": {
+          "medianRatio": 0.7040955500060943,
+          "faster": 4,
+          "minRatio": 0.6786766268592589,
+          "maxRatio": 0.711239074429318,
+          "medianMs": {
+            "candidate": 9427.0764,
+            "reference": 13576.611850000001
+          }
+        },
+        "wallMs": {
+          "medianRatio": 0.7146557590828562,
+          "faster": 4,
+          "minRatio": 0.6885286135895466,
+          "maxRatio": 0.7153208762058119,
+          "medianMs": {
+            "candidate": 9955.85645,
+            "reference": 14179.00605
+          }
+        }
+      },
+      "D": {
+        "pairs": 4,
+        "trainMs": {
+          "medianRatio": 0.6913987631272506,
+          "faster": 4,
+          "minRatio": 0.6198844489191881,
+          "maxRatio": 0.7152274043802865,
+          "medianMs": {
+            "candidate": 6148.23085,
+            "reference": 9436.780999999999
+          }
+        },
+        "wallMs": {
+          "medianRatio": 0.7092421734355889,
+          "faster": 4,
+          "minRatio": 0.6352562151385159,
+          "maxRatio": 0.7211256196037911,
+          "medianMs": {
+            "candidate": 6694.5873,
+            "reference": 9992.28495
+          }
+        }
+      }
+    },
+    "byRound": {
+      "25": {
+        "pairs": 8,
+        "trainMs": {
+          "medianRatio": 0.6338293314360421,
+          "faster": 8,
+          "minRatio": 0.6061485253454598,
+          "maxRatio": 0.7036131334525043,
+          "medianMs": {
+            "candidate": 9390.575499999999,
+            "reference": 14659.1845
+          }
+        },
+        "wallMs": {
+          "medianRatio": 0.645981179694624,
+          "faster": 8,
+          "minRatio": 0.6184237164371051,
+          "maxRatio": 0.7147893091717666,
+          "medianMs": {
+            "candidate": 9933.0323,
+            "reference": 15210.845150000001
+          }
+        }
+      },
+      "26": {
+        "pairs": 8,
+        "trainMs": {
+          "medianRatio": 0.667454171583657,
+          "faster": 8,
+          "minRatio": 0.6107365638318403,
+          "maxRatio": 0.7152274043802865,
+          "medianMs": {
+            "candidate": 9611.761999999999,
+            "reference": 14330.141800000001
+          }
+        },
+        "wallMs": {
+          "medianRatio": 0.6779283849992541,
+          "faster": 8,
+          "minRatio": 0.6210825548407524,
+          "maxRatio": 0.7211256196037911,
+          "medianMs": {
+            "candidate": 10136.7603,
+            "reference": 14915.967700000001
+          }
+        }
+      }
+    },
+    "byFirst": {
+      "reference": {
+        "pairs": 8,
+        "trainMs": {
+          "medianRatio": 0.6570736189323511,
+          "faster": 8,
+          "minRatio": 0.6107365638318403,
+          "maxRatio": 0.711239074429318,
+          "medianMs": {
+            "candidate": 9634.425299999999,
+            "reference": 14389.2084
+          }
+        },
+        "wallMs": {
+          "medianRatio": 0.6676585587591353,
+          "faster": 8,
+          "minRatio": 0.6210825548407524,
+          "maxRatio": 0.7145222089939456,
+          "medianMs": {
+            "candidate": 10158.90195,
+            "reference": 14926.3841
+          }
+        }
+      },
+      "candidate": {
+        "pairs": 8,
+        "trainMs": {
+          "medianRatio": 0.6294894894368344,
+          "faster": 8,
+          "minRatio": 0.6061485253454598,
+          "maxRatio": 0.7152274043802865,
+          "medianMs": {
+            "candidate": 9367.912199999999,
+            "reference": 14371.08935
+          }
+        },
+        "wallMs": {
+          "medianRatio": 0.640937889315867,
+          "faster": 8,
+          "minRatio": 0.6184237164371051,
+          "maxRatio": 0.7211256196037911,
+          "medianMs": {
+            "candidate": 9910.890650000001,
+            "reference": 14908.497899999998
+          }
+        }
+      }
+    }
+  }
+}
