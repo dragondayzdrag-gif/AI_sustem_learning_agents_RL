@@ -51,3 +51,33 @@ class GradientSpeedTest(unittest.TestCase):
                     value["shapes"][1]["medianUs"]["11"] = 1.
                 with self.assertRaises(ValueError):
                     verify_probe(changed)
+
+    def test_dense_full_length_and_balanced_order(self):
+        sample = read_json(DOCS / "dense-speed.json")
+        verify(sample)
+        self.assertEqual(identify(sample["binaries"]), "dense38")
+        for n in (33, 34):
+            for group in "ABCD":
+                ordered = [r for r in sample["runs"] if r["round"] == n and r["model"][0] == group]
+                self.assertEqual(sorted(r["first"] for r in ordered), ["candidate", "reference"])
+                self.assertEqual(len({r["model"] for r in ordered}), 2)
+        for key, value in (("round", 25), ("model", "A-seed941"), ("first", "candidate"),
+                           ("checkpoint", "0" * 64), ("settings", "0" * 64), ("updates", 20223),
+                           ("steps", 81919)):
+            with self.subTest(key=key):
+                changed = copy.deepcopy(sample)
+                changed["runs"][0][key] = value
+                with self.assertRaises(ValueError):
+                    verify(changed)
+        changed = copy.deepcopy(sample)
+        changed["runs"][0]["wallMs"]["candidate"] = True
+        with self.assertRaises(ValueError):
+            verify(changed)
+        changed = copy.deepcopy(sample)
+        changed["binaries"]["reference"] = read_json(DOCS / "gradient-speed.json")["binaries"]["reference"]
+        with self.assertRaises(ValueError):
+            verify(changed)
+        changed = copy.deepcopy(sample)
+        changed["results"]["profiles"]["D"]["wallMs"]["medianRatio"] += .001
+        with self.assertRaises(ValueError):
+            verify(changed)

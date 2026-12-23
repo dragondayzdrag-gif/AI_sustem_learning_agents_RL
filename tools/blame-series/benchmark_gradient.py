@@ -1,4 +1,4 @@
-"""Побайтовая проверка и замер полного обучения на исходных профилях 025 и 026."""
+"""Побайтовая проверка и замер полного обучения на профилях 025–026 и 033–034."""
 import argparse
 import json
 from pathlib import Path
@@ -14,30 +14,35 @@ from transfer_round import SERIES, DOCS, check, digest, read_json
 REFERENCE = "964b3721f437bac683c1687f09e0f955982fee92ce95b17069414352febe8d61"
 SIMD_ONLY = "3189a47633d586a1ef2adaa0ef40617f00df3408826928ed17225590d2506cb5"
 OPTIMIZED = "de50dfa46235913d73ad7a971000abfb9c8b61342b4acd232e1dab8f14323f7c"
+DENSE_REFERENCE = "40f2510953778efe9f9f92a8b81b1c2a891ee56aedcb9afa8049073b90878cb4"
+DENSE_OPTIMIZED = "69454b7f89f455d7ba2e7bfe0bc4aaf07e27ad4142ca239a416628a532346bb4"
 
 
 def identify(signature):
+    if signature == {"reference": DENSE_REFERENCE, "candidate": DENSE_OPTIMIZED}:
+        return "dense38"
     check(signature["reference"] in (REFERENCE, SIMD_ONLY) and signature["candidate"] == OPTIMIZED,
           "Сравниваем только проверенные сборки")
     return "onlySimd" if signature["reference"] == SIMD_ONLY else "original"
 
 
-def cases():
+def cases(dense=False):
     """Каждый профиль в каждой задаче проверяем дважды, меняем порядок сборок."""
     for i, order in enumerate(("ABCD", "DCBA", "BDAC", "CADB")):
-        task = 25 if i in (0, 3) else 26
+        task = (33 if dense else 25) + int(i in (1, 2))
         for group in order:
             j = "ABCD".index(group)
-            name = f"{group}-seed{941 + (i + j) % 6}"
+            name = f"{group}-seed{(1241 if dense else 941) + (i + j) % 6}"
             first = (j + i // 2) % 2
             yield task, name, ("reference", "candidate")[first]
 
 
-def aggregate(rows):
+def aggregate(rows, dense=False):
     for row in rows:
         for clock in ("trainMs", "wallMs"):
             values = row[clock]
-            check(all(0 < values[k] < float("inf") for k in ("candidate", "reference")), "Неверное время")
+            check(all(type(values[k]) in (int, float) and 0 < values[k] < float("inf")
+                      for k in ("candidate", "reference")), "Неверное время")
     def stats(runs):
         data = {"pairs": len(runs)}
         for clock in ("trainMs", "wallMs"):
@@ -47,16 +52,17 @@ def aggregate(rows):
                                minRatio=min(ratios), maxRatio=max(ratios), medianMs={
                                    k: median(x[k] for x in times) for k in ("candidate", "reference")})
         return data
-    check([(r["round"], r["model"], r["first"]) for r in rows] == list(cases()), "Число или порядок запусков")
+    check([(r["round"], r["model"], r["first"]) for r in rows] == list(cases(dense)), "Число или порядок запусков")
+    tasks = (33, 34) if dense else (25, 26)
     return dict(total=stats(rows),
                 profiles={g: stats([r for r in rows if r["model"].split("-")[0] == g]) for g in "ABCD"},
-                byRound={str(n): stats([r for r in rows if r["round"] == n]) for n in (25, 26)},
+                byRound={str(n): stats([r for r in rows if r["round"] == n]) for n in tasks},
                 byFirst={k: stats([r for r in rows if r["first"] == k]) for k in ("reference", "candidate")})
 
 
 def verify(data):
-    identify(data["binaries"])
-    check(data["results"] == aggregate(data["runs"]), "Пересчёт времени не совпал")
+    dense = identify(data["binaries"]) == "dense38"
+    check(data["results"] == aggregate(data["runs"], dense), "Пересчёт времени не совпал")
     for record in data["runs"]:
         cfg = read_json(DOCS / f"review-{record['round']:03}/registration.json")
         model = record["model"]
@@ -66,12 +72,12 @@ def verify(data):
               "Отклонение от полного обучения на профиле " + model)
 
 
-def compare(dotnet, reference, candidate, scratch):
+def compare(dotnet, reference, candidate, scratch, on_pair=None):
     binaries = dict(reference=reference, candidate=candidate)
     signature = {k: digest(v) for k, v in binaries.items()}
-    identify(signature)
+    dense = identify(signature) == "dense38"
     runs = []
-    for n, model, first in cases():
+    for n, model, first in cases(dense):
         folder = SERIES / f"round-{n:03}"
         cfg = read_json(folder / "registration/registration.json")
         profile = folder / f"profiles/{model}.json"
@@ -97,8 +103,10 @@ def compare(dotnet, reference, candidate, scratch):
                   "Результат не совпал с исходной серией")
             runs.append(dict(round=n, model=model, first=first, settings=settings, trainMs=train,
                              wallMs=wall, checkpoint=row["checkpointSha256"], steps=row["steps"], updates=row["updates"]))
+            if on_pair is not None:
+                on_pair(len(runs), dict(runs[-1]))
     check({k: digest(v) for k, v in binaries.items()} == signature, "Сборка изменилась во время измерения")
-    data = dict(binaries=signature, runs=runs, results=aggregate(runs))
+    data = dict(binaries=signature, runs=runs, results=aggregate(runs, dense))
     verify(data)
     return data
 

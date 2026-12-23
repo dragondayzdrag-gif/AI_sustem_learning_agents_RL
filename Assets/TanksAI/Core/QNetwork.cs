@@ -95,9 +95,39 @@ namespace TanksAI.Core
             Refresh();
         }
         public void Refresh() { if (usingNoise) for (int i = 0; i < effective.Length; i++) effective[i] = Mean.Value[i] + Sigma.Value[i] * noise[i]; }
+        // Для 38 входов оставляем четыре векторные группы и шесть последовательных сложений.
+        private float[] Forward38(float[] x, float[] weights)
+        {
+            var a = new Vector<float>(x, 0);
+            var b = new Vector<float>(x, 8);
+            var c = new Vector<float>(x, 16);
+            var d = new Vector<float>(x, 24);
+            float e = x[32], f = x[33], g = x[34], h = x[35], j = x[36], k = x[37];
+            for (int o = 0; o < OutputSize; o++)
+            {
+                int offset = o * 38;
+                float sum = weights[38 * OutputSize + o];
+                var v = Vector<float>.Zero;
+                v += a * new Vector<float>(weights, offset);
+                v += b * new Vector<float>(weights, offset + 8);
+                v += c * new Vector<float>(weights, offset + 16);
+                v += d * new Vector<float>(weights, offset + 24);
+                sum += Vector.Dot(v, Vector<float>.One);
+                sum += e * weights[offset + 32];
+                sum += f * weights[offset + 33];
+                sum += g * weights[offset + 34];
+                sum += h * weights[offset + 35];
+                sum += j * weights[offset + 36];
+                sum += k * weights[offset + 37];
+                Output[o] = sum >= 0 ? sum : 0;
+            }
+            return Output;
+        }
         public float[] Forward(float[] x)
         {
             input = x; var weights = Weights; int vectorWidth = Vector<float>.Count;
+            if (InputSize == 38 && vectorWidth == 8 && Vector.IsHardwareAccelerated && hidden && activation == ActivationKind.Relu && Sigma == null)
+                return Forward38(x, weights);
             for (int o = 0; o < OutputSize; o++)
             {
                 int offset = o * InputSize, i = 0; float sum = weights[InputSize * OutputSize + o];
@@ -112,12 +142,40 @@ namespace TanksAI.Core
             }
             return Output;
         }
+        // Первому слою не нужен dX. Колонки 30 и 31 есть в двух векторах.
+        // Оба читаем до обеих записей, поэтому в эти колонки попадут одинаковые биты.
+        private float[] Backward38(float[] upstream, float[] gradient)
+        {
+            var a = new Vector<float>(input, 0);
+            var b = new Vector<float>(input, 8);
+            var c = new Vector<float>(input, 16);
+            var d = new Vector<float>(input, 24);
+            var e = new Vector<float>(input, 30);
+            for (int o = 0; o < OutputSize; o++)
+            {
+                float derivative = Output[o] > 0 ? 1 : 0;
+                float g = upstream[o] * derivative;
+                int p = 38 * o;
+                var scale = new Vector<float>(g);
+                (new Vector<float>(gradient, p) + scale * a).CopyTo(gradient, p);
+                (new Vector<float>(gradient, p + 8) + scale * b).CopyTo(gradient, p + 8);
+                (new Vector<float>(gradient, p + 16) + scale * c).CopyTo(gradient, p + 16);
+                var penultimate = new Vector<float>(gradient, p + 24) + scale * d;
+                var last = new Vector<float>(gradient, p + 30) + scale * e;
+                penultimate.CopyTo(gradient, p + 24);
+                last.CopyTo(gradient, p + 30);
+                gradient[38 * OutputSize + o] += g;
+            }
+            return null;
+        }
         public float[] Backward(float[] upstream) => Backward(upstream, true);
         internal float[] Backward(float[] upstream, bool needInputGradient)
         {
             if (needInputGradient) Array.Clear(InputGradient, 0, InputGradient.Length);
             var weights = Weights;
             var gradient = Mean.Gradient;
+            if (InputSize == 38 && Vector<float>.Count == 8 && Vector.IsHardwareAccelerated && hidden && activation == ActivationKind.Relu && Sigma == null && !needInputGradient)
+                return Backward38(upstream, gradient);
             int width = Vector<float>.Count;
             bool vectorize = !usingNoise && Vector.IsHardwareAccelerated && InputSize >= width;
             for (int o = 0; o < OutputSize; o++)

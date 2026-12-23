@@ -9,9 +9,48 @@ internal static partial class TransferTests
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static float ScalarProduct(float a, float b) => a * b;
 
+    private static float[] FirstLayerReference(float[] input, float[] weights, int rows, ActivationKind activation)
+    {
+        const int columns = 38;
+        Check(input.Length == columns && weights.Length == (columns + 1) * rows,
+            "Неверная размерность первого слоя Lidar.");
+        int width = Vector<float>.Count;
+        int end = Vector.IsHardwareAccelerated ? columns / width * width : 0;
+        var lanes = new float[width];
+        var result = new float[rows];
+        for (int row = 0; row < rows; row++)
+        {
+            int offset = row * columns;
+            float sum = weights[rows * columns + row];
+            if (Vector.IsHardwareAccelerated)
+            {
+                // Считаем каждую компоненту отдельно. Порядок финальной свёртки задаёт
+                // Vector.Dot на текущей платформе. Без SIMD все 38 слагаемых идут по одному.
+                for (int lane = 0; lane < width; lane++)
+                {
+                    float partial = 0;
+                    for (int i = lane; i < end; i += width)
+                        partial += ScalarProduct(input[i], weights[offset + i]);
+                    lanes[lane] = partial;
+                }
+                sum += Vector.Dot(new Vector<float>(lanes), Vector<float>.One);
+            }
+            for (int i = end; i < columns; i++)
+                sum += ScalarProduct(input[i], weights[offset + i]);
+            result[row] = activation switch
+            {
+                ActivationKind.Tanh => (float)Math.Tanh(sum),
+                ActivationKind.Relu => sum >= 0 ? sum : 0f,
+                ActivationKind.LeakyRelu => sum >= 0 ? sum : ScalarProduct(sum, 0.01f),
+                _ => throw new ArgumentOutOfRangeException(nameof(activation))
+            };
+        }
+        return result;
+    }
+
     private static void VerifyGradientParity()
     {
-        int w = Vector<float>.Count, cases = 0, compared = 0;
+        int w = Vector<float>.Count, cases = 0, compared = 0, forwardCompared = 0;
         (SensorKind Sensor, int[] Shape)[] shapes =
         [
             (SensorKind.Coordinates, [4]), (SensorKind.Coordinates, [w]), (SensorKind.Coordinates, [w + 1]),
@@ -36,13 +75,35 @@ internal static partial class TransferTests
             var net = new QNetwork(settings, rng);
             var expected = net.ParameterBlocks.Select(p => new float[p.Value.Length]).ToArray();
 
-            // Из сети берём только состояние прямого прохода. Все градиенты вычисляем отдельно.
+            // Состояние слоёв нужно скалярному эталону градиентов и для сверки фактического выхода.
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var layers = ((IEnumerable<object>)typeof(QNetwork).GetProperty("Layers", flags).GetValue(net)).ToArray();
             var type = layers[0].GetType();
             var outputs = layers.Select(layer => (float[])type.GetField("Output").GetValue(layer)).ToArray();
             var weights = type.GetProperty("Weights", flags);
             var noise = type.GetProperty("Noise", flags);
+
+            void ForwardChecked(float[] input, int example)
+            {
+                if (sensor != SensorKind.Lidar)
+                {
+                    net.Forward(input);
+                    return;
+                }
+                var values = noisy ? (float[])weights.GetValue(layers[0]) : net.ParameterBlocks[0].Value;
+                var reference = FirstLayerReference(input, values, shape[0], activation);
+                net.Forward(input);
+                Check(outputs[0].Length == reference.Length, "Изменилось число выходов первого слоя.");
+                for (int row = 0; row < reference.Length; row++)
+                {
+                    int want = BitConverter.SingleToInt32Bits(reference[row]);
+                    int got = BitConverter.SingleToInt32Bits(outputs[0][row]);
+                    if (want != got) throw new InvalidOperationException(
+                        $"Прямой проход 38→{string.Join(",", shape)} {activation} Noisy={noisy} Dueling={dueling} " +
+                        $"пример {example}, выход {row}: {got:X8} вместо {want:X8}.");
+                    forwardCompared++;
+                }
+            }
 
             float[] ScalarLayer(int index, float[] input, float[] upstream)
             {
@@ -93,7 +154,7 @@ internal static partial class TransferTests
                 // Первые два примера идентичны. Потом отключаем шум и снова включаем без сброса градиентов.
                 if (example >= 2) net.ResetNoise(rng, noisy && example == 3);
                 var input = example == 2 ? b : a;
-                net.Forward(input);
+                ForwardChecked(input, example);
                 var delta = example == 2 ? new float[net.ActionCount] : derivatives;
                 if (example == 2) delta[1] = -0.371f;
                 float sum = 0f;
@@ -125,8 +186,21 @@ internal static partial class TransferTests
                     }
                 }
             }
+            if (sensor == SensorKind.Lidar && activation == ActivationKind.Relu && !noisy)
+            {
+                // Начальные смещения равны нулю. После проверок градиентов меняем только их
+                // и снова используем ту же сеть, в том числе с нулевым входом между повторами.
+                var values = net.ParameterBlocks[0].Value;
+                for (int row = 0; row < shape[0]; row++)
+                    values[38 * shape[0] + row] = (row + 1) / 128f;
+                ForwardChecked(a, 4);
+                ForwardChecked(new float[38], 5);
+                ForwardChecked(a, 6);
+            }
             cases++;
         }
+        Check(forwardCompared > 0, "Нет сверок прямого прохода Lidar.");
+        Console.WriteLine($"Первый слой Lidar совпал побитно. Сравнений {forwardCompared}.");
         Console.WriteLine($"Градиенты совпали побитно. Сетей {cases}, примеров на сеть 4, сравнений {compared}, SIMD {Vector.IsHardwareAccelerated}, ширина {w}.");
     }
 }
