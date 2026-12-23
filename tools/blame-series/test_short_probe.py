@@ -1,5 +1,6 @@
 """Синтетические проверки отбора сетей с одинаковым бюджетом."""
 import copy
+from contextlib import chdir
 from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -160,6 +161,9 @@ class ScreeningTest(unittest.TestCase):
             with patch("short_probe.collect", side_effect=synthetic):
                 verified = run_screen(cfg, folder, None, dll)
             save(folder / "registration/registration.json", verified)
+            with chdir(folder):
+                self.assertEqual(validate_screen(verified, Path("."), local=True)["decisions"],
+                                 verified["probeDecisions"])
             self.assertEqual(run_screen(cfg, folder, None, dll), verified)
             with patch("short_probe.DOCS", folder):
                 save(folder / "picks-026.json", receipt(verified))

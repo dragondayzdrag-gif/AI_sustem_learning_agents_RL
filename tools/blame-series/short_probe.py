@@ -132,7 +132,7 @@ def validate_screen(cfg, folder, local):
     if local:
         archive = folder / "screen/probes.sqlite3"
         check(digest(archive) == cfg["probeDatabase"], "Изменена БД коротких заездов")
-        with closing(sqlite3.connect(archive.as_uri() + "?mode=ro", uri=True)) as db:
+        with closing(sqlite3.connect(archive.resolve(strict=True).as_uri() + "?mode=ro", uri=True)) as db:
             check(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "Ошибка архива отбора")
             restored = {(model, steps): json.loads(body) for model, steps, body in db.execute(
                 "SELECT model,steps,payload FROM packets")}
