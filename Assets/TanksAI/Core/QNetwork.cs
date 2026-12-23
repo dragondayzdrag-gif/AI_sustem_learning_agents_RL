@@ -269,13 +269,46 @@ namespace TanksAI.Core
             if (double.IsNaN(norm) || double.IsInfinity(norm)) throw new ArithmeticException("Градиент не является конечным числом.");
             float scale = (float)Math.Min(1, clip / (Math.Sqrt(norm) + 1e-12)); adamStep++;
             double correction1 = 1 - Math.Pow(0.9, adamStep), correction2 = 1 - Math.Pow(0.999, adamStep);
-            foreach (var p in parameters) for (int i = 0; i < p.Value.Length; i++)
+            var scales = new Vector<float>(scale);
+            var rates = new Vector<float>(learningRate);
+            var c1 = new Vector<double>(correction1);
+            var c2 = new Vector<double>(correction2);
+            var epsilon = new Vector<double>(1e-8);
+            int width = Vector<float>.Count;
+            foreach (var p in parameters)
             {
-                float g = p.Gradient[i] * scale;
-                p.FirstMoment[i] = 0.9f * p.FirstMoment[i] + 0.1f * g;
-                p.SecondMoment[i] = 0.999f * p.SecondMoment[i] + 0.001f * g * g;
-                p.Value[i] -= learningRate * (float)((p.FirstMoment[i] / correction1) / (Math.Sqrt(p.SecondMoment[i] / correction2) + 1e-8));
-                if (!ExperimentSettings.Finite(p.Value[i])) throw new ArithmeticException("Параметр сети не является конечным числом.");
+                int i = 0;
+                if (Vector.IsHardwareAccelerated)
+                {
+                    for (; i <= p.Value.Length - width; i += width)
+                    {
+                        var g = new Vector<float>(p.Gradient, i) * scales;
+                        var first = new Vector<float>(0.9f) * new Vector<float>(p.FirstMoment, i) + new Vector<float>(0.1f) * g;
+                        var second = new Vector<float>(0.999f) * new Vector<float>(p.SecondMoment, i) + new Vector<float>(0.001f) * g * g;
+
+                        // Как в скалярной формуле, поправка вычисляется в double и округляется до умножения на скорость.
+                        Vector.Widen(first, out var firstLo, out var firstHi);
+                        Vector.Widen(second, out var secondLo, out var secondHi);
+                        var lo = (firstLo / c1) / (Vector.SquareRoot(secondLo / c2) + epsilon);
+                        var hi = (firstHi / c1) / (Vector.SquareRoot(secondHi / c2) + epsilon);
+                        var delta = rates * Vector.Narrow(lo, hi);
+                        var next = new Vector<float>(p.Value, i) - delta;
+
+                        // При ошибке повторяем всю незаписанную группу по одному параметру до первого сбоя.
+                        if (!Vector.LessThanOrEqualAll(Vector.Abs(next), new Vector<float>(float.MaxValue))) break;
+                        first.CopyTo(p.FirstMoment, i);
+                        second.CopyTo(p.SecondMoment, i);
+                        next.CopyTo(p.Value, i);
+                    }
+                }
+                for (; i < p.Value.Length; i++)
+                {
+                    float g = p.Gradient[i] * scale;
+                    p.FirstMoment[i] = 0.9f * p.FirstMoment[i] + 0.1f * g;
+                    p.SecondMoment[i] = 0.999f * p.SecondMoment[i] + 0.001f * g * g;
+                    p.Value[i] -= learningRate * (float)((p.FirstMoment[i] / correction1) / (Math.Sqrt(p.SecondMoment[i] / correction2) + 1e-8));
+                    if (!ExperimentSettings.Finite(p.Value[i])) throw new ArithmeticException("Параметр сети не является конечным числом.");
+                }
             }
             foreach (var l in all) l.Refresh();
         }

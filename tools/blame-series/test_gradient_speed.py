@@ -52,6 +52,24 @@ class GradientSpeedTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify_probe(changed)
 
+    def test_adam_reuses_dense_cases_and_exact_snapshots(self):
+        adam = read_json(DOCS / "adam-speed.json")
+        dense = read_json(DOCS / "dense-speed.json")
+        self.assertEqual(identify(adam["binaries"]), "adam")
+        verify(adam)
+        for a, b in zip(adam["runs"], dense["runs"], strict=True):
+            for name in ("round", "first", "model", "settings", "steps", "updates", "checkpoint"):
+                self.assertEqual(a[name], b[name])
+        for field in ("reference", "candidate"):
+            corrupted = copy.deepcopy(adam)
+            corrupted["binaries"][field] = dense["binaries"][field]
+            with self.assertRaises(ValueError):
+                verify(corrupted)
+        altered = copy.deepcopy(adam)
+        altered["runs"][2]["trainMs"]["candidate"] = float("nan")
+        with self.assertRaises(ValueError):
+            verify(altered)
+
     def test_dense_full_length_and_balanced_order(self):
         sample = read_json(DOCS / "dense-speed.json")
         verify(sample)

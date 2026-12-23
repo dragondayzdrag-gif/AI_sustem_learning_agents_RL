@@ -239,6 +239,7 @@ internal static partial class TransferTests
         Environment.CurrentDirectory = Directory.CreateDirectory(args[0]).FullName;
         VerifyExplorationParity();
         VerifyGradientParity();
+        VerifyAdamParity();
         VerifyReplayStorage();
         VerifyBatchPlan();
         float[] q = [-4, 2, -1, 1], flat = [3, 3, 3, 3], tiny = [0, 1e-9f, -2e-9f, 4e-9f];
