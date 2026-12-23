@@ -1,0 +1,126 @@
+{
+  "stage": 20480,
+  "results": {
+    "weights": {
+      "A-seed1041.gz": "4eef6eb0f9a9c953002d341b0d626444f3f4f0613eefb57429fc95f2ed8f55e2",
+      "B-seed1041.gz": "eb4a6af047d6a5e000aec26ce99bc9010df45cbb7bd2e0ea7f5c23c4aa301e77",
+      "C-seed1041.gz": "3789e961aca52f2e0ecd1ed43035937ce9d900e839279180b6072c582dc12e58",
+      "D-seed1041.gz": "2b712df558d622fa61331d0c38464cb4de5cf63b952d6abdffe5e334cb29d385",
+      "D-seed1042.gz": "ce51522389c4d119ae254d8f245cddd2a594b66105db723a93f5bd9089dfbe81",
+      "C-seed1042.gz": "b12853c115799f8048ebe4122e0acb94588e7622f9f63e50ae027852b5efa5ad",
+      "B-seed1042.gz": "7a93f67c1d911962cb6519995f3fc94c6acfd838a5810c6d9b4b83e67b72be8c",
+      "A-seed1042.gz": "d08e62307a999f09af033c4ce869b21d2f8755c758e986e5f15398b9cdc435a3",
+      "B-seed1043.gz": "0dd7a8c2108b82b519e289d0e3f5b58c1b5e53c0bb35664ee1a68706bb4735d5",
+      "D-seed1043.gz": "50a7f7cb9220ccb67c69e018c8265ae6f75cf56745f9c120eb7b16b51f6af5a1",
+      "A-seed1043.gz": "c5d8f48d14425fed83ca2d25075f27c5feae71d5e0e17d43202380d5a04899b0",
+      "C-seed1043.gz": "33086f1a68f9089df847402a27b7db6ebc059420462f8c4c7849128719a34cf4",
+      "C-seed1044.gz": "2819af5f9443c78e9bca18d7e231f7a3eb1bfbc163a2d1906be43aae8b450df2",
+      "A-seed1044.gz": "2361d730cc0a3322156253f73e46ec55223782c3b7d3fe57eec97cc6707e81b4",
+      "D-seed1044.gz": "3173231ec1b4593a02e420a573a49d531be6847d20b060104f03beb0cf8701ef",
+      "B-seed1044.gz": "68d60b5bc5dd6c4d58c2415dc6b03d15bede4dd0eacb2de878ab79badfc3cd6f",
+      "A-seed1045.gz": "bf42fd2ed3b8d7503fc8021b3bb87ffb1b9fb079f75ec89a95db866a56fb74bf",
+      "C-seed1045.gz": "8e7d5481731c53895a38eaa63ca6df0a7b6279df09286a6bfec20b40e675f8a0",
+      "B-seed1045.gz": "46a1bcae6f6b08a117952195eac6242b5b298ac842e3d90213ec22e37b6afc97",
+      "D-seed1045.gz": "20f079ca0fc7ac08dd2a7aaafcc0fdbde6de7a817058add3f4e39bd4f1eef5a1",
+      "D-seed1046.gz": "0a8f63938beb888a4b4073d22fd6a0225817f1f200dabb296162f4fb3a43474e",
+      "B-seed1046.gz": "f25d298a933e206e7ef8f2f954aa4d0a0e874bed1d44a99cd6713824b489668e",
+      "C-seed1046.gz": "5e284393f4c4ef0bcb91bc7c823f86a8dabfb077f4123ea1175034611dcb67ea",
+      "A-seed1046.gz": "42ee1f8a2cb9f949652c5a155a6ca2314ad1ab1f63bc96cdc88598d0f62c806f"
+    },
+    "stageReport": "9342df09e2b922964b98c2d7dfd4a319589c11aaf5fcfaf3da7de86fbfb82e89",
+    "stageDatabase": "4937f1f8f5393a61dd50f6554d2fb09e56cfb6a59dd1f53a246a0804e056f879"
+  },
+  "design": "7cbbbd58bb8f0c12ed70aaa0f61179be6c274acd5f7138ec9c3fb1daaa5faad4",
+  "evidence": "24dee69de08daa40856345a640bbd7faadbe5f15f437996b7f3b8650ee77ecec",
+  "database": "45ad73ef2203591c05bff626d40af776e468aedfa9332a2847e464b2a3e48f11",
+  "scores": {
+    "A-seed1041": 189,
+    "A-seed1042": 183,
+    "A-seed1043": 229,
+    "A-seed1044": 164,
+    "A-seed1045": 187,
+    "A-seed1046": 168,
+    "B-seed1041": 186,
+    "B-seed1042": 197,
+    "B-seed1043": 196,
+    "B-seed1044": 165,
+    "B-seed1045": 164,
+    "B-seed1046": 125,
+    "C-seed1041": 151,
+    "C-seed1042": 134,
+    "C-seed1043": 214,
+    "C-seed1044": 184,
+    "C-seed1045": 225,
+    "C-seed1046": 190,
+    "D-seed1041": 215,
+    "D-seed1042": 177,
+    "D-seed1043": 126,
+    "D-seed1044": 138,
+    "D-seed1045": 167,
+    "D-seed1046": 92
+  },
+  "wallMs": {
+    "A-seed1041": 860.0304,
+    "A-seed1042": 769.1495,
+    "A-seed1043": 848.2359,
+    "A-seed1044": 673.108,
+    "A-seed1045": 742.6549,
+    "A-seed1046": 802.0031,
+    "B-seed1041": 651.9395,
+    "B-seed1042": 632.6355,
+    "B-seed1043": 624.1086,
+    "B-seed1044": 615.9836,
+    "B-seed1045": 705.1913,
+    "B-seed1046": 649.3981,
+    "C-seed1041": 777.6701,
+    "C-seed1042": 738.1885,
+    "C-seed1043": 739.7783,
+    "C-seed1044": 674.2694,
+    "C-seed1045": 759.1712,
+    "C-seed1046": 989.3987,
+    "D-seed1041": 650.5318,
+    "D-seed1042": 664.3165,
+    "D-seed1043": 633.1313,
+    "D-seed1044": 645.3466,
+    "D-seed1045": 623.5095,
+    "D-seed1046": 651.5974
+  },
+  "choices": {
+    "1041": {
+      "retained": [
+        "D",
+        "A"
+      ]
+    },
+    "1042": {
+      "retained": [
+        "B",
+        "A"
+      ]
+    },
+    "1043": {
+      "retained": [
+        "A",
+        "C"
+      ]
+    },
+    "1044": {
+      "retained": [
+        "C",
+        "B"
+      ]
+    },
+    "1045": {
+      "retained": [
+        "C",
+        "A"
+      ]
+    },
+    "1046": {
+      "retained": [
+        "C",
+        "A"
+      ]
+    }
+  }
+}
