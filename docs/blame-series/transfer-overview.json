@@ -1510,5 +1510,78 @@
     "hardDifference": 45.46527777777777,
     "hardLateChange": 39,
     "hardActiveChange": 0.18298611111111107
+  },
+  {
+    "number": 38,
+    "criterionMet": true,
+    "primaryDomain": "family>0",
+    "screenRuns": 960,
+    "screenSteps": 480000,
+    "screenCriterion": true,
+    "recoveryCriterion": true,
+    "chosenSame": 4,
+    "shortToRandom": 1.354315263908702,
+    "shortToFull": 1.0,
+    "shortToFullOverall": 1.0,
+    "shortWins": 4,
+    "shortStable": 8,
+    "recoveryDifference": 0.24195116689395865,
+    "recoveryInterval95": [
+      0.15871529944756488,
+      0.32814645308924484
+    ],
+    "recoveryImprovedSeeds": 6,
+    "runs": 1764,
+    "steps": 35280000,
+    "newNetworks": 0,
+    "trainingSteps": 0,
+    "timeRatio": null,
+    "reference": {
+      "arm": "A/normalized:1.8",
+      "total": 216,
+      "mean": 140.77314814814815,
+      "hard": 144,
+      "hardMean": 104.5625,
+      "hardMedian": 69.5,
+      "hardLate": 78,
+      "hardEmpty": 65,
+      "hardActive": 0.43975694444444446,
+      "trainMs": [
+        13015.4056,
+        13584.8264,
+        13451.0826,
+        12955.6563,
+        13311.682,
+        13234.5188
+      ]
+    },
+    "candidate": {
+      "arm": "A/adaptive:1.8",
+      "total": 216,
+      "mean": 171.87962962962962,
+      "hard": 144,
+      "hardMean": 139.63888888888889,
+      "hardMedian": 132.5,
+      "hardLate": 127,
+      "hardEmpty": 14,
+      "hardActive": 0.6032986111111112,
+      "trainMs": [
+        13015.4056,
+        13584.8264,
+        13451.0826,
+        12955.6563,
+        13311.682,
+        13234.5188
+      ]
+    },
+    "improvedSeeds": 6,
+    "difference": 35.07638888888889,
+    "interval95": [
+      24.52083333333334,
+      47.82638888888889
+    ],
+    "hardDifference": 35.076388888888886,
+    "hardLateChange": 49,
+    "hardActiveChange": 0.1635416666666667
   }
 ]

@@ -61,6 +61,30 @@ def metrics(rows, arm, cfg):
                 trainMs=steps)
 
 
+def schedule_results(rows, reg, result):
+    """Сверить стороны сравнения и бюджет на сложных картах по строкам обоих режимов."""
+    from yoked_study import ADAPTIVE, YOKED, scores
+
+    check(reg["pair"] == result["pair"] == ["D/" + YOKED, "D/" + ADAPTIVE]
+          and reg["groups"] == list("ABCD") and reg["yokedOffset"] == 1
+          and result["criterionMet"] == result["schedules"]["D"]["criterionMet"],
+          "Решение о расписании должно относиться к паре D")
+    summary = {}
+    for group in [*reg["groups"], "all"]:
+        groups = reg["groups"] if group == "all" else [group]
+        comparison = result["schedules"][group]
+        for side, mode in (("donor", YOKED), ("own", ADAPTIVE)):
+            arms = {g + "/" + mode for g in groups}
+            actual = scores([r for r in rows if r["arm"] in arms], reg["trainingSeeds"])
+            check(actual == comparison[side] and actual["count"] == 144 * len(groups),
+                  "Сводка расписания расходится с заездами группы " + group)
+        check(all(comparison["donor"][k] == comparison["own"][k] for k in ("hotSteps", "hotSwitches")),
+              "Различается бюджет высокой температуры в группе " + group)
+        summary[group] = {k: comparison[k] for k in ("donor", "own", "mean", "interval95", "improvedSeeds",
+                                                     "thresholds", "criterionMet")}
+    return summary
+
+
 def study(n):
     folder = DOCS / f"review-{n:03}"
     reg = read_json(folder / "registration.json")
@@ -99,6 +123,8 @@ def study(n):
         r = result["recovery"]["A"]
         screen.update(recoveryDifference=r["meanDifference"], recoveryInterval95=r["interval95"],
                       recoveryImprovedSeeds=r["improvedSeeds"])
+    if n in (39, 40):
+        screen["schedules"] = schedule_results(rows, reg, result)
     return dict(number=n, criterionMet=result["criterionMet"], primaryDomain=result.get("pairedDomain", "all"), **screen,
                 runs=len(rows), steps=len(rows) * reg["horizon"], newNetworks=count,
                 trainingSteps=count * reg.get("steps", 0), timeRatio=ratio, reference=left, candidate=right,
@@ -110,6 +136,53 @@ def study(n):
 
 def fmt(v, n=2):
     return f"{v:,.{n}f}".replace(",", " ").replace(".", ",")
+
+
+def schedule_lines(studies):
+    lines = ["", "## Своё и чужое расписание температуры", "",
+             "В 039 и 040 слева стоит контроль с чужим расписанием, справа — кандидат со своим. "
+             "В обоих случаях сеть начинает с температуры 1,8. При своём расписании после 1 000 ходов "
+             "подряд без цели температура со следующего хода повышается до 6 и остаётся такой до захвата. "
+             "При чужом расписании сеть берёт только моменты включения и выключения нагрева из заезда "
+             "той же сети на той же карте со следующего старта по кругу. Действия она выбирает сама.", "",
+             "Решение определяет заранее выбранный профиль **D с одним слоем из 104 нейронов**. "
+             "Вспомогательная оценка восстановления A в разделе «Возобновление сбора» сравнивает своё "
+             "расписание с постоянной температурой 1,8.", "",
+             "### Пять условий для D", "",
+             "Первые два столбца после номера раунда показывают отношение числа захватов при своём расписании "
+             "к числу захватов при чужом. При нулевом счёте контроля условие не выполнено. "
+             "Победа означает рост среднего счёта для одного из шести номеров обучения. "
+             "Победы и изменения долей в процентных пунктах считаются на сложных картах. Нужны все пять условий.", "",
+             "| Раунд | Сложные ≥ 110 % | Все ≥ 90 % | Побед ≥ 4 | Поздний сбор ≥ −5 п. п. | Окна с целью ≥ −5 п. п. | Решение |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | --- |"]
+    labels = dict(hard="сложные карты", all="все карты", wins="победы", late="поздний сбор", active="окна с целью")
+    for study in studies:
+        d = study["schedules"]["D"]
+        a, b = d["donor"], d["own"]
+        ratios = [fmt(100 * b[k] / a[k]) + " %" if a[k] else "Нет базы" for k in ("goals", "allGoals")]
+        late = 100 * (b["late"] - a["late"]) / a["count"]
+        active = 100 * (b["active"] - a["active"]) / (40 * a["count"])
+        failed = [label for key, label in labels.items() if not d["thresholds"][key]]
+        decision = "Выполнены все" if not failed else "Не пройдены — " + ", ".join(failed)
+        lines.append(f"| {study['number']:03} | {ratios[0]} | {ratios[1]} | {d['improvedSeeds']}/6 | "
+                     f"{fmt(late)} | {fmt(active)} | {decision} |")
+    lines += ["", "### Счёт и бюджет на сложных картах", "",
+              "На каждый режим приходится 144 заезда на профиль. Строка «Все четыре» объединяет те же 576 заездов "
+              "на режим. Перестановка между тремя стартами сохраняет общее число ходов при температуре 6 и число "
+              "включений, поэтому для каждого бюджета указано одно значение на режим. "
+              "Стрелка ведёт от чужого расписания к своему. Положительная разность означает преимущество своего.", "",
+              "| Раунд | Профиль | Целей за заезд | Разность | Интервал 95 % | Ходов при T = 6 | Включений | Захватов при T = 6 |",
+              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    profiles = {"D": "**D · 104**", "A": "A · 64 × 64", "B": "B · 40 × 64", "C": "C · 160", "all": "Все четыре"}
+    for study in studies:
+        for key, label in profiles.items():
+            item = study["schedules"][key]
+            a, b = item["donor"], item["own"]
+            low, high = item["interval95"]
+            lines.append(f"| {study['number']:03} | {label} | {fmt(a['goals']/a['count'])} → {fmt(b['goals']/b['count'])} "
+                         f"| {fmt(item['mean'])} | {fmt(low)} … {fmt(high)} | {fmt(a['hotSteps'], 0)} "
+                         f"| {fmt(a['hotSwitches'], 0)} | {fmt(a['hotCaptures'], 0)} → {fmt(b['hotCaptures'], 0)} |")
+    return lines
 
 
 def markdown(studies):
@@ -199,6 +272,9 @@ def markdown(studies):
                          f"{s['shortWins']}/4 | {percent(s['shortToFull'])} | {percent(s['shortToFullOverall'])} | "
                          f"{s['shortStable']}/8 |")
         lines += ["", "¹ Средний счёт на сложных картах. Победа требует превысить среднее по шести сетям профиля."]
+    schedules = [s for s in studies if "schedules" in s]
+    if schedules:
+        lines += schedule_lines(schedules)
     lines += ["", "[Сводка в JSON](transfer-overview.json) · [Итоги с первоисточниками](literature.md) · "
               "[Команды воспроизведения](../../tools/blame-series/transfer/README.md)", ""]
     return "\n".join(lines)
