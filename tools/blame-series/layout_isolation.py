@@ -36,6 +36,27 @@ def separate(first, second, hashes):
     check({hashes[m] for m in a[0]}.isdisjoint(hashes[m] for m in b[0]), "Одинаковые геометрии")
 
 
+def audit_layout(cfg, report):
+    n = cfg["round"]
+    check(report["first"] == (n if n % 2 else n - 1) and report["last"] == report["first"] + 1
+          and report["engine"] == cfg["dll"] and report["previousFrom"] == 12,
+          "Подтверждение геометрии относится к другой паре или сборке")
+    expected = dict(samples(cfg))
+    check(set(report["checked"]) == set(expected), "Не совпали наборы геометрий")
+    used = {report["training"]}
+    count = 0
+    for name, data in expected.items():
+        subset = report["checked"][name]
+        hashes = subset["hashes"]
+        check(subset["maps"] == data["maps"] and len(hashes) == len(data["maps"]) == len(set(hashes))
+              and subset["starts"] == data["starts"] and subset["policySeeds"] == sorted(keys(data)[2])
+              and used.isdisjoint(hashes), "Совпадение или пропуск проверяемых карт")
+        used.update(hashes)
+        count += len(hashes)
+    check(all(len(x) == 64 and len(bytes.fromhex(x)) == 32 for x in used) and
+          count <= report["distinctLayouts"] <= report["distinctMapKeys"], "Неверные отпечатки геометрии")
+
+
 def verify(number, dll):
     check(number in (35, 37, 39), "Укажите первый номер проверяемой пары")
     cfg = design(number)

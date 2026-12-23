@@ -121,7 +121,10 @@ def evaluate(task):
         command.extend(["--target-count", str(evaluation_targets(cfg))])
     if "recoveryPause" in cfg:
         command.extend(["--recovery-pause", str(cfg["recoveryPause"])])
-    if policy == "adaptive":
+    if "yokedOffset" in cfg:
+        from yoked_study import arguments
+        command.extend(arguments(policy, model, family, map_seed, dst))
+    if policy in ("adaptive", "yoked"):
         command.extend(["--hot-temperature", str(cfg["adaptive"]["hotTemperature"]),
                         "--patience", str(cfg["adaptive"]["patience"])])
     receipt = destination.with_suffix(".sha256")
@@ -192,7 +195,7 @@ def aggregate(rows):
 
 def summarize(rows, cfg):
     number = cfg["round"]
-    check(number in range(12, 39), "Для этого раунда не задан критерий")
+    check(number in range(12, 41), "Для этого раунда не задан критерий")
     arms = defaultdict(list)
     for r in rows:
         arms[r["arm"]].append(r)
@@ -261,6 +264,9 @@ def summarize(rows, cfg):
     if number in (37, 38):
         from screen_transfer import outcomes
         result.update(outcomes(arms, cfg))
+    if number in (39, 40):
+        from yoked_study import outcomes
+        result.update(outcomes(arms, cfg))
     if number in (13, 14, 15):
         times = {g: statistics.median(cfg["trainMs"][f"{g}-seed{s}"] for s in cfg["trainingSeeds"])
                  for g in cfg["groups"]}
@@ -306,6 +312,11 @@ def register_results(folder, cfg, rows, summary):
     results = folder / "results"
     csv_path = results / "cases.csv"
     flat = [{**r, "bins": " ".join(map(str, r["bins"]))} for r in rows]
+    if "yokedOffset" in cfg:
+        from yoked_study import COLUMNS
+        for r in flat:
+            for key in COLUMNS:
+                r.setdefault(key, "")
     if not csv_path.exists():
         with publish_new(csv_path) as stage, stage.open("x", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(stream, fieldnames=flat[0], lineterminator="\n")
@@ -413,9 +424,18 @@ def run(dotnet, dll, number, workers):
                                      family, subset[0]["mapSeed"], [r["start"] for r in subset], folder / "replay"))
             check(all(r["traceSha256"].lower() == s["traceSha256"].lower() for r, s in zip(actual, subset)),
                   "Не воспроизведены исходные траектории 011")
+    def batches(executor):
+        if "yokedOffset" not in cfg:
+            yield from executor.map(evaluate, tasks)
+            return
+        # Отдельный проход гарантирует, что проверена и записана вся тройка доноров.
+        for second in (False, True):
+            batch = [task for task in tasks if task[5].startswith("yoked:") == second]
+            yield from executor.map(evaluate, batch)
+
     rows = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        for i, (model, mode, cases) in enumerate(pool.map(evaluate, tasks), 1):
+        for i, (model, mode, cases) in enumerate(batches(pool), 1):
             group, seed = model.rsplit("-seed", 1)
             for case in cases:
                 row = {k: case[k] for k in ("family", "mapSeed", "start", "policySeed", "checkpointSha256",
@@ -423,7 +443,11 @@ def run(dotnet, dll, number, workers):
                        "maxStationaryRun", "stationaryTail")}
                 if "adaptive" in cfg:
                     row.update({k: case.get(k, 0) for k in ("hotSteps", "hotSwitches", "hotCaptures")})
-                    validate_hot(row, cfg, mode.startswith("adaptive:"))
+                    if "yokedOffset" not in cfg or not mode.startswith("yoked:"):
+                        validate_hot(row, cfg, mode.startswith("adaptive:"))
+                if "yokedOffset" in cfg:
+                    from yoked_study import fields
+                    row.update(fields(case, model, mode, folder / "raw"))
                 if "recoveryPause" in cfg:
                     from recovery import recovery_fields
                     row.update(recovery_fields(case))

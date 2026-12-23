@@ -308,6 +308,7 @@ internal static partial class TransferTests
         VerifyInputEncoding(common);
         VerifyMaps(checkpoint);
         VerifyRecovery(common, checkpoint, q);
+        VerifyYoked(q, flat);
         Check(!Directory.EnumerateFileSystemEntries(".", "*.tmp").Any(), "После отказа остались временные файлы.");
         Console.WriteLine($"BlameTransfer — успешно проверено сценариев: {runs}.");
     }

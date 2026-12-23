@@ -38,6 +38,11 @@ internal static class Evaluation
                 throw new InvalidDataException("Для --target-count нужен современный формат наблюдений и отключённая стрельба.");
             settings.TargetCount = targetCount;
         }
+        if (options.RecordMasks && (settings.Shooting || settings.TargetCount is not (1 or 3) ||
+                                    playback.EvaluationActionRepeat != 1))
+            throw new InvalidDataException("Для масок нужны одна или три цели, Shooting=false и EvaluationActionRepeat=1.");
+        var donors = options.YokedFrom == null ? null : EvaluationMasks.ReadDonors(options, checkpointSha256,
+            playback.CheckpointStep, settings.TargetCount, inputEncoding);
         string temporary = Path.Combine(Path.GetDirectoryName(options.OutputPath), $".eval-{Guid.NewGuid():N}.tmp");
         var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         try
@@ -52,9 +57,11 @@ internal static class Evaluation
                     var mapSettings = options.Maps.Length == 1 ? settings : settings.Copy();
                     if (map.Family >= 0)
                         new BlameArena(mapSettings, map.Family, map.Seed).Apply(mapSettings);
-                    foreach (int start in options.Starts)
+                    for (int i = 0; i < options.Starts.Length; i++)
                     {
-                        var result = Simulate(options, map, mapSettings, start, playback, checkpointSha256, inputEncoding);
+                        var donor = donors?[(i + 1) % options.Starts.Length];
+                        var result = Simulate(options, map, mapSettings, options.Starts[i], playback, checkpointSha256,
+                                              inputEncoding, donor);
                         JsonSerializer.Serialize(json, result);
                         json.Flush();
                     }
@@ -74,7 +81,7 @@ internal static class Evaluation
     }
 
     private static object Simulate(EvaluationOptions options, EvaluationMap map, ExperimentSettings mapSettings,
-        int start, CheckpointPlayback playback, string checkpointSha256, string inputEncoding)
+        int start, CheckpointPlayback playback, string checkpointSha256, string inputEncoding, EvaluationMasks.Donor donor)
     {
         var rules = Rules(playback);
         var network = Network(playback);
@@ -85,7 +92,8 @@ internal static class Evaluation
         int horizon = options.Steps, tailWindow = Math.Min(5000, horizon);
         int first128 = 0, tailCaptures = 0, stationarySteps = 0, stationaryTail = 0, maxStationaryRun = 0;
         int action = 0, direction = environment.Snapshot().Direction;
-        bool adaptive = options.Policy == "adaptive", hot = false;
+        bool adaptive = options.Policy is "adaptive" or "yoked", hot = false;
+        var masks = options.RecordMasks ? new EvaluationMasks() : null;
         int lastCaptureStep = 0, hotSteps = 0, hotSwitches = 0, hotCaptures = 0;
         int pauseStep = 0, recoveryStep = 0;
         string prefixSha256 = null;
@@ -99,7 +107,8 @@ internal static class Evaluation
             for (int step = from; step <= to; step++)
             {
                 // Учитываем только завершённые ходы. Смена режима прерывает повтор действия.
-                bool useHot = adaptive && environment.Steps - lastCaptureStep >= options.Patience.Value;
+                bool useHot = donor != null ? donor.IsHot(step) :
+                    adaptive && environment.Steps - lastCaptureStep >= options.Patience.Value;
                 if (useHot != hot || environment.Steps % playback.EvaluationActionRepeat == 0)
                     action = rules.MapAction(ChooseAction(options, network, environment, observation, random, useHot));
                 if (useHot && !hot) hotSwitches++;
@@ -108,6 +117,7 @@ internal static class Evaluation
                 var result = environment.StepDemonstration(action);
                 if (result.Done || environment.Steps != step)
                     throw new InvalidDataException("Во время непрерывной оценки произошёл сброс или завершение эпизода.");
+                masks?.Record(step, hot, result.Captures);
                 if (result.Captures > 0)
                 {
                     lastCaptureStep = step;
@@ -177,7 +187,7 @@ internal static class Evaluation
             extended["hotSwitches"] = hotSwitches;
             extended["hotCaptures"] = hotCaptures;
         }
-        if (options.TargetCount.HasValue) extended["targetCount"] = environment.Targets.Count;
+        if (options.TargetCount.HasValue || options.RecordMasks) extended["targetCount"] = environment.Targets.Count;
         if (options.RecoveryPause is int recoveryPause)
         {
             extended["recoveryPause"] = recoveryPause;
@@ -185,6 +195,13 @@ internal static class Evaluation
             extended["prefixSha256"] = prefixSha256 ?? summary.traceSha256;
             extended["recoveryStep"] = recoveryStep;
             extended["actionRepeat"] = playback.EvaluationActionRepeat;
+        }
+        masks?.Write(extended);
+        if (donor != null)
+        {
+            extended["donorStart"] = donor.Start;
+            extended["donorTraceSha256"] = donor.TraceSha256;
+            extended["donorFileSha256"] = donor.FileSha256;
         }
         return extended;
     }
@@ -202,7 +219,7 @@ internal static class Evaluation
         if (options.Policy is "greedy" or "epsilon") return greedy;
 
         double scale = 1, maximum = q[greedy];
-        if (options.Policy is "normalized" or "adaptive")
+        if (options.Policy is "normalized" or "adaptive" or "yoked")
         {
             double mean = 0, sumSquares = 0;
             foreach (double value in q) mean += value;

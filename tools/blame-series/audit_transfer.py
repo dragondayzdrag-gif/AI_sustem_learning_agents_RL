@@ -50,7 +50,11 @@ def read_cases(csv_path, cfg):
         if "adaptive" in cfg:
             for field in ("hotSteps", "hotSwitches", "hotCaptures"):
                 row[field] = int(row[field])
-            validate_hot(row, cfg, "/adaptive:" in row["arm"])
+            if "yokedOffset" not in cfg or "/yoked:" not in row["arm"]:
+                validate_hot(row, cfg, "/adaptive:" in row["arm"])
+        if "yokedOffset" in cfg:
+            from yoked_study import parse_row
+            parse_row(row)
         if "recoveryPause" in cfg:
             from recovery import read_recovery
             read_recovery(row)
@@ -102,6 +106,11 @@ def audit(number):
         check(digest(folder / "design.json") == reg["designSha256"] and all(reg[k] == v for k, v in design.items()),
               "Настройки отличаются от исходного дизайна")
         train = read_json(folder / "Обучение.json")
+        if 35 <= number <= 40:
+            from layout_isolation import audit_layout
+            data = folder / "Разделение карт.json"
+            check(digest(data) == status["isolation"], "Сводка геометрии изменена")
+            audit_layout(reg, read_json(data))
         if number in (35, 36):
             from replay_routing import audit_replay
             report = folder / "Повтор обучения.json"

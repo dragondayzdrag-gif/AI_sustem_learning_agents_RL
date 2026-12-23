@@ -90,6 +90,7 @@ def check_cases(folder, cfg, rows):
         check(digest(src) == src.with_suffix(".sha256").read_text(encoding="ascii").strip(),
               "Повреждён пакет " + src.name)
         cases = read_json(src)
+        packet_hash = digest(src) if "yokedOffset" in cfg and mode == "adaptive:1.8" else None
         check([r["start"] for r in cases] == starts, "Не совпали старты " + src.name)
         policy, _, arg = mode.partition(":")
         for r in cases:
@@ -105,12 +106,14 @@ def check_cases(folder, cfg, rows):
             if arg:
                 check(math.isclose(float(arg), r["epsilon" if policy == "epsilon" else "temperature"], abs_tol=1e-7),
                       "Не совпал параметр " + src.name)
-            if policy == "adaptive":
+            if policy in ("adaptive", "yoked"):
                 check(all(r[k] == v for k, v in cfg["adaptive"].items()), "Ошибочный порог смены температуры")
             for key, value in row.items():
                 if key in ("arm", "trainSeed"):
                     continue
                 actual = [w["captures"] for w in r["windows"]] if key == "bins" else r.get(key)
+                if key == "adaptivePacketSha256":
+                    actual = packet_hash
                 if key == "inputEncoding":
                     actual = r.get(key, "")
                 if key in ("hotSteps", "hotSwitches", "hotCaptures") and policy != "adaptive":

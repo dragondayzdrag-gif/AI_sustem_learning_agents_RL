@@ -208,6 +208,13 @@ def design(number):
                    forecastArms=[g + "/" + mode for g in cfg["groups"]
                                  for mode in ("normalized:1.8", "adaptive:1.8")])
         return cfg
+    if number in (39, 40):
+        from yoked_study import design_fields
+        source = number - 6
+        cfg = design(source)
+        del cfg["orders"]
+        cfg.update(sourceRound=source, evaluationTargets=cfg["defaults"]["TargetCount"], **design_fields())
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 

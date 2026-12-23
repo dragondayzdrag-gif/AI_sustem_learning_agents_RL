@@ -115,6 +115,12 @@ def validate_recovery(case, cfg):
     policy = case.get("policy")
     check(cfg["horizon"] == HORIZON and type(cfg["recoveryPause"]) is int,
           "Изменились условия наблюдения за паузами")
+    if "yokedOffset" in cfg:
+        from yoked_study import validate_raw
+        validate_raw(case, cfg)
+        if policy == "yoked":
+            validate_case(case, HORIZON, evaluation_targets(cfg))
+            return
     if cfg.get("round") in (35, 36):
         check("adaptive" not in cfg and (policy == "uniform" or
               (policy == "normalized" and case.get("temperature") == 1.8)),

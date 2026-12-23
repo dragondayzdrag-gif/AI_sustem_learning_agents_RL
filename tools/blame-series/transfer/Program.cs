@@ -10,7 +10,8 @@ internal readonly record struct EvaluationMap(int Family, int Seed);
 internal sealed record EvaluationOptions(
     string CheckpointPath, EvaluationMap[] Maps, int[] Starts, string Policy,
     int BasePolicySeed, double? Epsilon, double? Temperature, int Steps, string OutputPath,
-    double? HotTemperature, int? Patience, int? TargetCount = null, int? RecoveryPause = null);
+    double? HotTemperature, int? Patience, int? TargetCount = null, int? RecoveryPause = null,
+    bool RecordMasks = false, string YokedFrom = null);
 
 internal static class Program
 {
@@ -26,7 +27,7 @@ internal static class Program
           и сохраните рядом с checkpoint его summary.json. Без сводки доступно только обычное продолжение без резерва.
         BlameTransfer eval --checkpoint <вход.gz> (--family <номер> --seed <карта> | --maps "1:101,2:102,1:103")
           (--start <старт> | --starts <1,2,3>)
-          --policy <greedy|uniform|epsilon|softmax|normalized|adaptive> --policy-seed <целое> --steps <длина> --out <новый файл.json>
+          --policy <greedy|uniform|epsilon|softmax|normalized|adaptive|yoked> --policy-seed <целое> --steps <длина> --out <новый файл.json>
           --maps принимает до 72 разных пар семейство:зерно (семейства 0…2, зерно Int32).
           Результаты идут в порядке карт, для каждой карты — в порядке стартов.
           [--target-count <1…32>] меняет число целей только для этой оценки. Доступно для современных профилей без стрельбы.
@@ -34,7 +35,11 @@ internal static class Program
           Для adaptive также укажите --hot-temperature <выше базовой> и --patience <целое число ходов без захвата от 1>.
           После этого числа ходов температура повышается со следующего хода и возвращается к базовой после захвата.
           [--recovery-pause <1…2000000>] отмечает первую паузу из N ходов без захвата и первый захват после неё.
-          Доступно для normalized, uniform и adaptive. Для adaptive укажите N, равное --patience.
+          Доступно для normalized, uniform, adaptive и yoked. Для adaptive и yoked укажите N, равное --patience.
+          --policy adaptive --record-masks 1 сохраняет маски температуры и захватов для трёх стартов на одной карте.
+          --policy yoked --yoked-from <adaptive.json> берёт расписание температуры следующего старта по кругу.
+          В обоих случаях нужны --steps 20000 --temperature 1.8 --hot-temperature 6 --patience 1000 --recovery-pause 1000,
+          одна или три цели, отключённая стрельба и повтор действия 1.
           --family -1 оставляет исходную карту. Длина оценки от 1 до 2 000 000 ходов.
           Зерно политики равно сумме --policy-seed и старта по модулю 2^32.
           При оценке из состояния обучения загружаются только настройки и веса. Сверьте checkpointSha256 с источником.
@@ -170,9 +175,10 @@ internal static class Program
             case "softmax":
             case "normalized":
             case "adaptive":
+            case "yoked":
                 temperature = Number(options, "--temperature");
                 if (temperature <= 0) throw new UsageException("Температура должна быть больше нуля.");
-                if (policy == "adaptive")
+                if (policy is "adaptive" or "yoked")
                 {
                     hotTemperature = Number(options, "--hot-temperature");
                     if (hotTemperature <= temperature)
@@ -189,13 +195,26 @@ internal static class Program
         {
             if (recoveryPause is < 1 or > 2_000_000)
                 throw new UsageException("Укажите --recovery-pause от 1 до 2 000 000.");
-            if (policy is not ("normalized" or "adaptive" or "uniform"))
-                throw new UsageException("--recovery-pause доступен только для normalized, adaptive и uniform.");
-            if (policy == "adaptive" && recoveryPause != patience)
-                throw new UsageException("Для adaptive значение --recovery-pause должно совпадать с --patience.");
+            if (policy is not ("normalized" or "adaptive" or "uniform" or "yoked"))
+                throw new UsageException("--recovery-pause доступен только для normalized, adaptive, uniform и yoked.");
+            if ((policy is "adaptive" or "yoked") && recoveryPause != patience)
+                throw new UsageException("Для adaptive и yoked значение --recovery-pause должно совпадать с --patience.");
+        }
+        bool recordMasks = options.Remove("--record-masks", out var flag);
+        if (recordMasks && (flag != "1" || policy != "adaptive"))
+            throw new UsageException("Ключ --record-masks 1 доступен только для adaptive.");
+        string yokedFrom = policy == "yoked" ? CheckedPath(Take(options, "--yoked-from")) : null;
+        if (recordMasks || yokedFrom != null)
+        {
+            if (maps.Length != 1 || starts.Length != 3 || (targetCount.HasValue && targetCount is not (1 or 3)))
+                throw new UsageException("Для масок нужны одна карта, три разных старта и одна или три цели.");
+            if (steps != EvaluationMasks.Horizon || temperature != 1.8 || hotTemperature != 6 ||
+                patience != 1000 || recoveryPause != 1000)
+                throw new UsageException("Для масок нужны --steps 20000 --temperature 1.8 --hot-temperature 6 --patience 1000 --recovery-pause 1000.");
         }
         return new EvaluationOptions(checkpoint, maps, starts, policy, baseSeed, epsilon, temperature,
-                                     steps, output, hotTemperature, patience, targetCount, recoveryPause);
+                                     steps, output, hotTemperature, patience, targetCount, recoveryPause,
+                                     recordMasks || yokedFrom != null, yokedFrom);
     }
 
     private static string CheckedPath(string value)
