@@ -1,0 +1,370 @@
+{
+  "dllSha256": "109e62fc79e8744ac2e76f91892c6b3c185bc5ac062726a245939c22fcc3b189",
+  "rounds": [
+    {
+      "round": 30,
+      "registrationSha256": "803b71d90198de22c32512b1542b3515e1f2f64e55c7699e243ab26a2f2c4bab",
+      "casesSha256": "89b6262d6d88d7e3350d4329c44cdc84efe11a3f6b1f31f1000bd63661153b7a",
+      "publicCsvChecked": true,
+      "model": "A-seed941",
+      "targetCount": 1,
+      "checkpointSha256": "ce1c55ef66508677b5682df328e81cb7b6e1db4750acc38031449331cb55350e",
+      "cases": 36,
+      "packets": [
+        {
+          "family": 0,
+          "mapSeed": 29122001,
+          "mode": "normalized:1.8",
+          "sha256": "a1a564f98801c6ee4708326c775f6fa31115f0ea4b6b40083db0b323f8e31812",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 5902,
+              "recoveryStep": 6443,
+              "prefixSha256": "362e1c3bc88f7cf81078fad11db2dfa042e4cf4e8d32df3c8b05ad25ef605898",
+              "traceSha256": "4952b4190d58d08570abf743e29a4fed8dcbf3611c77ee3c6fbf1d94ac7e43a9"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 3960,
+              "recoveryStep": 4476,
+              "prefixSha256": "926e7b6125e9b7390357da670e0bef8d9deb4df9af984d1b99f867c22120bc2d",
+              "traceSha256": "86b0acc744495bdd4e193ed3824f249d7968e8cfbe4090233df16fc4eff9c2b3"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 4801,
+              "recoveryStep": 5327,
+              "prefixSha256": "e144f1246afc1eb61bd2e99ac4561313007f8a581f55a6dfb89d92e74c8565ee",
+              "traceSha256": "c05032cbcc5cb7bf89a25b3327ca98a164f726ac074acabea6853efa60be4924"
+            }
+          ]
+        },
+        {
+          "family": 0,
+          "mapSeed": 29122001,
+          "mode": "adaptive:1.8",
+          "sha256": "5710b35680ebb570bb4508c2780f54d908e1bcf6ddfa92fe07726bcca7ccf1a5",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 5902,
+              "recoveryStep": 6141,
+              "prefixSha256": "362e1c3bc88f7cf81078fad11db2dfa042e4cf4e8d32df3c8b05ad25ef605898",
+              "traceSha256": "07ea1ab877eeed0fe3a33622459544e5aca25ea7495b11c06611e39feb11073f"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 3960,
+              "recoveryStep": 4817,
+              "prefixSha256": "926e7b6125e9b7390357da670e0bef8d9deb4df9af984d1b99f867c22120bc2d",
+              "traceSha256": "02fcaa1bdfd7527e7f724e6bf220befd6ae9faf8b0ad564534821f88d8163a53"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 4801,
+              "recoveryStep": 5335,
+              "prefixSha256": "e144f1246afc1eb61bd2e99ac4561313007f8a581f55a6dfb89d92e74c8565ee",
+              "traceSha256": "d31318bb3043e64eb994f4b8465127a167345a44f1b16b5d397bc4bcd71b455f"
+            }
+          ]
+        },
+        {
+          "family": 0,
+          "mapSeed": 29122001,
+          "mode": "normalized:6",
+          "sha256": "b72453e3525efbe22c8c888e445821753ea592549b328c58dd2c9131a418f075",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 15677,
+              "recoveryStep": 15728,
+              "prefixSha256": "f4c55f0c3da0eaabe59c66191c09464939a1197e032bd2e2c1563b003f68d0d2",
+              "traceSha256": "9fc6ebb831c99aa789556787236d47247f1a1d6f7bb72ac2747059265d78b4f3"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 4239,
+              "recoveryStep": 4370,
+              "prefixSha256": "ce02626a13409d161c92dde99cfd2432ce78a9a497ea3aa2d796e2b6b08f5eca",
+              "traceSha256": "8be3670b658c5a01bacfb535fd7e62292140ad2a3be401d21316ede1116410de"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 11833,
+              "recoveryStep": 12417,
+              "prefixSha256": "b76d0ad3427cd05bd307a0339a22c482e4a8d2de505f4becf930ed5d50d253cb",
+              "traceSha256": "3805de7c20e38e4f6f021fe9a2aae93171a7cdb6e5e26d7b84143737bb650434"
+            }
+          ]
+        },
+        {
+          "family": 0,
+          "mapSeed": 29122001,
+          "mode": "uniform",
+          "sha256": "96f83ce95ecb2a46d3f405d8fd0ae9a99e955e2eebedcafb5459079d8df4469b",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 2239,
+              "recoveryStep": 3086,
+              "prefixSha256": "fc9dfe5a580734d75b81c56f9add6989fe98be1194983e125f325f99a64e6203",
+              "traceSha256": "5fffc61926ea6413788a8c5b656f5ea02f5ce63b105a37372a2134e1d9e3c17c"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 1000,
+              "recoveryStep": 2327,
+              "prefixSha256": "a7f5f6396863c99b36d36a659744c6ae6b9dd208b207870f4b1efd353b2ab145",
+              "traceSha256": "12672b798cc87af2dfd42bb01a9018d9b2a816eabb7956fe45033eff4365a2b8"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 2059,
+              "recoveryStep": 6218,
+              "prefixSha256": "e574c5895339dc56d620f1b631fe032ecd3799625d8d28e21a03b8169c635b3f",
+              "traceSha256": "64b6c9d98c9de792d6188af2b6dbea45faeaa0e4401f5f9de35b13faf353e3f4"
+            }
+          ]
+        },
+        {
+          "family": 1,
+          "mapSeed": 29122026,
+          "mode": "normalized:1.8",
+          "sha256": "a9fc748b0850cfd377d0c52ce1f5b75c96c19efc9613d20d79c3901577e55e52",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 1921,
+              "recoveryStep": 2694,
+              "prefixSha256": "903dd434a3de92dee857cf6872c658162266604f7bb52708dffa5c7007b7847b",
+              "traceSha256": "d8df83747d68dc5b25cd2c7ea581d241bc1cddcead77c993353dd3514791408d"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 1570,
+              "recoveryStep": 4416,
+              "prefixSha256": "55bf168c6b16caac5a5dbb69c100985a12da138d5bd2cab601a2bc34774cf2f6",
+              "traceSha256": "fe10b0b16b558634b152ad8c7d1de872e16dc33eaa2798bf78ef3c0973ed1d1a"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 1993,
+              "recoveryStep": 10012,
+              "prefixSha256": "1c1cfbac99e1e0ac19b4ba0b19ca394c46b4faf5f8a2d6e5a2e9109cea463ef9",
+              "traceSha256": "049ce7a55e92f00a5092b81f51b65452490ae958c1ad7ec616e30f7abc00b901"
+            }
+          ]
+        },
+        {
+          "family": 1,
+          "mapSeed": 29122026,
+          "mode": "adaptive:1.8",
+          "sha256": "69d800d29c9047ce4965c96631e252afe830a0fc6f79d50b4672b96fcf33c145",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 1921,
+              "recoveryStep": 2723,
+              "prefixSha256": "903dd434a3de92dee857cf6872c658162266604f7bb52708dffa5c7007b7847b",
+              "traceSha256": "3894cafc3b9344019fb2d3b460dd901012e8d4178cad129aa63d10c9df10ff7c"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 1570,
+              "recoveryStep": 2095,
+              "prefixSha256": "55bf168c6b16caac5a5dbb69c100985a12da138d5bd2cab601a2bc34774cf2f6",
+              "traceSha256": "8f76abd9a53ce51810c6043739852e7abe4868d9fb545aac4d02e7a6d05b2714"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 1993,
+              "recoveryStep": 3707,
+              "prefixSha256": "1c1cfbac99e1e0ac19b4ba0b19ca394c46b4faf5f8a2d6e5a2e9109cea463ef9",
+              "traceSha256": "b6de9a867d0807ad8553563859dab2be66ff5a3ecaa26be663d2fcadbbc1e57a"
+            }
+          ]
+        },
+        {
+          "family": 1,
+          "mapSeed": 29122026,
+          "mode": "normalized:6",
+          "sha256": "cbad6b8c7240e3d4e14ed3cb2425192ac7bc57b17f551b69372689521f5e7194",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 1673,
+              "recoveryStep": 1685,
+              "prefixSha256": "cddca7f7405cc2dfaedab7e9dc132da5f30f1c3219b62b2afdadd231980511ca",
+              "traceSha256": "bd5dd19f94ae2a10c720ced29fcf10c09a0c88e7fd452e02e203c5a00a1ffe68"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 3214,
+              "recoveryStep": 4415,
+              "prefixSha256": "49a7bc2dcdcf7e032245e0deb2adf935474cac319abf55488ba614b6abdb9ad1",
+              "traceSha256": "600f3db8793d71a8e66b72b0730fa3a7a8814f2fc54ef1cb498b264b22f91afa"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 11314,
+              "recoveryStep": 12843,
+              "prefixSha256": "c1dbc427ce00e402219294851d3886015db24f8aba07e95bdb80155738c67747",
+              "traceSha256": "da8efa8cdcd6da974605147f220143e1c5910a73af09c7d553cc0258d95ef98b"
+            }
+          ]
+        },
+        {
+          "family": 1,
+          "mapSeed": 29122026,
+          "mode": "uniform",
+          "sha256": "5362c38bb8e79db34949d52a198e3ef3d175dd358ce4460c8ad34eafa7d9d7b2",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 1000,
+              "recoveryStep": 6443,
+              "prefixSha256": "a551194d45a3245b981872e66b94eea3b6fc2e95c4ec47bcc2e53dcd9b65cb87",
+              "traceSha256": "9d5bf89eb3afd708f1ffee3f0d84bde6b16b64fabc90381e3c8fb9390a310c5b"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 3539,
+              "recoveryStep": 5595,
+              "prefixSha256": "78d5afee910524fa487e6cf1f60cb5cc786392659f9379cdb89dc2190ae6f960",
+              "traceSha256": "08f98ef04abdfcd868043e421c5a0ce78bf12624c61da530bb9818df59836374"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 2059,
+              "recoveryStep": 6215,
+              "prefixSha256": "c1a9ed73d6bdb481ad5f8164036bd29d2842af266c876db728571c3814c2ed7d",
+              "traceSha256": "d5308380a5af7309fc259b056bd83628eb0cb2cd5a42032fad6b99ff84b32e71"
+            }
+          ]
+        },
+        {
+          "family": 2,
+          "mapSeed": 29122051,
+          "mode": "normalized:1.8",
+          "sha256": "031c2560c461d542847da7e92e89a59157842989a05e850c92b3899bb68d9a39",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 1079,
+              "recoveryStep": 1102,
+              "prefixSha256": "74fcc61912ccca899e40836382a316ed3166257bb2da522106b5b8483378c49e",
+              "traceSha256": "b2d115fe15e0f1fedae81e22f6cce13e3c614cd822c209c042e27ba65e5aee3a"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 1485,
+              "recoveryStep": 2721,
+              "prefixSha256": "21ceaf60aa5bbb5ef5474b39cb76ea92419662edc8c7e76094daefe7ef61006f",
+              "traceSha256": "e6ae2335f08f57aaa3cd0b3551b2f55da7bc41eb26bbfdb8e2b58e76a627f739"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 2158,
+              "recoveryStep": 0,
+              "prefixSha256": "1280d70b303b283b38ae53ae030e7738d0cc56bd399c26f8792991851c64507d",
+              "traceSha256": "45d4689356445d41065b8552e65d7f251aa5498c3173b9a7f8876785a71a539e"
+            }
+          ]
+        },
+        {
+          "family": 2,
+          "mapSeed": 29122051,
+          "mode": "adaptive:1.8",
+          "sha256": "ad553f73a7ff467ea34e8cea0033db45da12310cb7f65de95f5ccb64ea47740a",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 1079,
+              "recoveryStep": 1204,
+              "prefixSha256": "74fcc61912ccca899e40836382a316ed3166257bb2da522106b5b8483378c49e",
+              "traceSha256": "64316017a9a0010d2a067cadc7dba6233c99e4e1607e8165b6538746547a54c6"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 1485,
+              "recoveryStep": 2145,
+              "prefixSha256": "21ceaf60aa5bbb5ef5474b39cb76ea92419662edc8c7e76094daefe7ef61006f",
+              "traceSha256": "ef8d72acef2da4811ddb82b547132b8568ba569f5cc0d27b23d74896dd85be60"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 2158,
+              "recoveryStep": 0,
+              "prefixSha256": "1280d70b303b283b38ae53ae030e7738d0cc56bd399c26f8792991851c64507d",
+              "traceSha256": "bb601573f84b466af59b1f597f9d21902fa9b6d716cef9ec437d24de4dacfdc9"
+            }
+          ]
+        },
+        {
+          "family": 2,
+          "mapSeed": 29122051,
+          "mode": "normalized:6",
+          "sha256": "f40dfbaf87842d86fd2bb98473a7188d2d481e702a7f914ad359e40d44330244",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 3089,
+              "recoveryStep": 4374,
+              "prefixSha256": "87ac86efe2bab2d9fcd3bdd65129750fa8d878b8065bb74dc9d97610b807cfe6",
+              "traceSha256": "06da1a80298a9520cd2167884c0d86ea1c4ad670fa7513a8d6f1debb5caeae9c"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 1762,
+              "recoveryStep": 5309,
+              "prefixSha256": "fa16a58a3ca2c8c213c1e333c33e2af69a85b56e80b80bc98432cd32a113b0fb",
+              "traceSha256": "10af92004e0bccb362b36824220a62fc30e1ba8dbdaeffaab0b0a2a72d912fd7"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 1000,
+              "recoveryStep": 1045,
+              "prefixSha256": "ee67a97ed563222c336cf651ea3997bccd1cb90bbade6e107272c7ae690a618d",
+              "traceSha256": "3a79b9015605a3639e035e9ba2da9e8bc83179fdb82d9c4a23718148b94b8323"
+            }
+          ]
+        },
+        {
+          "family": 2,
+          "mapSeed": 29122051,
+          "mode": "uniform",
+          "sha256": "71c6b02042db68f811deffb24192fddea691e7f1b2fbf6497b54279c1e4aeeef",
+          "events": [
+            {
+              "start": 829201,
+              "pauseStep": 2160,
+              "recoveryStep": 2722,
+              "prefixSha256": "235c9a20ee9539f53ce5389359982b4cfaa15af184123129c5b6fa1aaba4b2db",
+              "traceSha256": "3a747858d16c79d84be9ec25663f5044af808aec0f15f66d71468feabe4e2e46"
+            },
+            {
+              "start": 829223,
+              "pauseStep": 1000,
+              "recoveryStep": 2569,
+              "prefixSha256": "7c328a9263c303f5deb4751b40375b596a4756e3a20ff6825c9c1eb66f434e74",
+              "traceSha256": "2d9af6dc795b9364a3dfc8507bf3d07b618692a2310d6e5d54448243f169bc56"
+            },
+            {
+              "start": 829247,
+              "pauseStep": 1000,
+              "recoveryStep": 6110,
+              "prefixSha256": "60829d70e071b8e91edae9aa3e321d20e594ecf3148e888678715c6e0a063bdf",
+              "traceSha256": "bf76fb7404a049beb0c84c83e4f9328cb124454629bab93a883a354b6173bae9"
+            }
+          ]
+        }
+      ],
+      "primarySample": {
+        "eligible": 6,
+        "control": 2,
+        "adaptive": 4
+      }
+    }
+  ]
+}
