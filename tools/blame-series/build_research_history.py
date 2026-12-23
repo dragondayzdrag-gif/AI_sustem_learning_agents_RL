@@ -429,6 +429,9 @@ def main():
     if any(entry["through"] == 20 for entry in reviews):
         from forecast_errors import reference_table
         context += "\n" + reference_table() + "\n"
+    if any(entry["through"] == 30 for entry in reviews):
+        from forecast_errors import reference_table
+        context += "\n" + reference_table(30, 21) + "\n"
     target = args.series / "knowledge"
     sha = hashlib.sha256(context.encode("utf-8")).hexdigest()
     publish(target / "snapshots" / (sha + ".md"), context)

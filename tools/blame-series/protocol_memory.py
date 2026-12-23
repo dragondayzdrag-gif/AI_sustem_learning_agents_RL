@@ -27,13 +27,25 @@ def registered_sections(text, receipt, number):
     return forecast, criterion
 
 
+def verify_tables(memo, number):
+    """Проверяем содержимое каждой завершённой таблицы до следующего обучения."""
+    if number <= 20:
+        return
+    from forecast_errors import reference_table
+    previous = -1
+    for first, last in ((12, 20), (21, 30)):
+        if number <= last:
+            break
+        table = reference_table(last, first).encode("utf-8")
+        if memo.count(table) != 1 or memo.find(table) <= previous:
+            raise ValueError(f"Пропущена, продублирована или перемещена сверка численных прогнозов {first:03}–{last:03}")
+        previous = memo.find(table)
+
+
 def verify_memory(series, memo, evidence, number):
     if [r["number"] for r in evidence] != list(range(1, number)):
         raise ValueError("Память должна включать все предыдущие раунды по порядку")
-    if number > 20:
-        from forecast_errors import reference_table
-        if memo.count(reference_table().encode("utf-8")) != 1:
-            raise ValueError("Пропущена или продублирована сверка численных прогнозов 012–020")
+    verify_tables(memo, number)
     for entry in evidence:
         prior = entry["number"]
         forecast, criterion = entry["forecast"], entry.get("support_criterion")

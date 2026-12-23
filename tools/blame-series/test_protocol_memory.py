@@ -11,6 +11,31 @@ DOCS = Path(__file__).resolve().parents[2] / "docs/blame-series"
 
 
 class ProtocolMemoryTest(unittest.TestCase):
+    def test_tables_keep_earlier_snapshot_and_isolate_next_range(self):
+        from forecast_errors import reference_table
+        prior = (DOCS / "scientist-review-020/forecasts.md").read_text(encoding="utf-8")
+        self.assertEqual(reference_table() + "\n", prior)
+        recent = reference_table(22, 21)
+        self.assertIn("| 021 |", recent)
+        self.assertIn("| 022 |", recent)
+        self.assertNotIn("| 020 |", recent)
+        self.assertNotIn("| 023 |", recent)
+        with self.assertRaises(ValueError):
+            reference_table(20, 21)
+
+    def test_reject_incomplete_or_repeated_history_before_round_031(self):
+        from unittest.mock import patch
+        from protocol_memory import verify_tables
+        def table(last, first):
+            return {(12, 20): "first", (21, 30): "second"}[first, last]
+        with patch("forecast_errors.reference_table", side_effect=table):
+            verify_tables(b"", 20)
+            verify_tables(b"first", 30)
+            verify_tables(b"first\nsecond", 31)
+            for bad in (b"first", b"first\nseco", b"second", b"second\nfirst", b"first\nsecond\nsecond"):
+                with self.assertRaisesRegex(ValueError, "сверка численных прогнозов"):
+                    verify_tables(bad, 31)
+
     def test_forecast_scoring_uses_declared_domains_and_missing_values(self):
         from forecast_errors import evaluate, for_round, reference_table
         report = evaluate(16)

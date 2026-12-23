@@ -79,16 +79,19 @@ def evaluate(through):
                 latePP=describe(results, "errorLatePP"))
 
 
-def reference_table(through=20):
-    """Фиксированная сверка второй десятки. Цели и поздние успехи не взаимозаменяемы."""
-    report = evaluate(through)
-    lines = ["## Сверка точечных прогнозов с измерениями", "",
+def reference_table(through=20, from_number=12):
+    """Один фиксированный диапазон, с неизменным заголовком у первой таблицы."""
+    check(12 <= from_number <= through, "Пустой или недопустимый диапазон прогнозов")
+    title = "## Сверка точечных прогнозов с измерениями"
+    if from_number > 12:
+        title += f" за {from_number:03}–{through:03}"
+    lines = [title, "",
              "Каждая строка — один режим. Одни и те же сети и карты могут участвовать в нескольких строках. "
              "Критерии заданы в предрегистрациях соответствующих раундов. "
              "Отдельно оценивать величину ошибки и прохождение порога.", "",
              "| Раунд | Режим | Карты | Прогноз целей | Факт | Прогноз поздних | Факт поздних | Заезды |",
              "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |"]
-    for row in report["rows"]:
+    for row in (r for n in range(from_number, through + 1) for r in for_round(n)):
         area = "сложные" if row["domain"] == "hard" else "все"
         late = row["forecastLate"] if row["forecastLate"] is not None else "—"
         actual = f"{row['actualMean']:.2f}".replace(".", ",")
