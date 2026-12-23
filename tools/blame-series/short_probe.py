@@ -42,15 +42,26 @@ def check_design(cfg, layout):
           "Не соблюдено правило отбора валидационных карт")
 
 
+def observation_budget(cfg, variant):
+    """В первых сериях варьируется горизонт, при повторе на 031–032 число стартов."""
+    starts = cfg["probe"]["starts"]
+    if "probeWidths" in cfg:
+        check(cfg["round"] in (37, 38) and cfg["probeWidths"] == [2, 3]
+              and variant in (2, 3) and len(starts) == 3, "Неизвестный бюджет стартов")
+        return 500, starts[:variant], variant * 4000
+    check(variant in (500, 2000), "Нет такого горизонта")
+    return variant, starts, 12000
+
+
 def validate_packet(cfg, model, steps, packet):
     probe = cfg["probe"]
-    starts = probe["starts"]
+    steps, starts, budget = observation_budget(cfg, steps)
     maps = probe_maps(probe, steps)
     check(packet["model"] == model and packet["steps"] == steps
           and type(packet["wallMs"]) in (int, float) and math.isfinite(packet["wallMs"]) and packet["wallMs"] > 0, "Другая сеть или длина показа")
     rows = packet["cases"]
     check([(r["family"], r["mapSeed"], r["start"]) for r in rows] ==
-          [(f, m, s) for (f, m), s in product(maps, starts)] and len(rows) * steps == 12000,
+          [(f, m, s) for (f, m), s in product(maps, starts)] and len(rows) * steps == budget,
           "Нарушена выборка или бюджет отбора")
     for r in rows:
         check(r["policy"] == "normalized" and r["temperature"] == 1.8 and r["epsilon"] is None
@@ -72,6 +83,13 @@ def decisions(cfg, packets):
     choices = {}
     for model in models:
         block = packets[model]
+        if "probeWidths" in cfg:
+            check(set(block) == {"2", "3"}, "Нет обоих вариантов отбора по стартам")
+            for width in (2, 3):
+                choices.setdefault(str(width), {})[model] = validate_packet(cfg, model, width, block[str(width)])
+            nested = [row for row in block["3"]["cases"] if row["start"] in cfg["probe"]["starts"][:2]]
+            check(nested == block["2"]["cases"], "Общие короткие показы дали разные траектории")
+            continue
         check(set(block) == {"500", "2000"}, "Не хватает режима отбора")
         for steps in (500, 2000):
             score = validate_packet(cfg, model, steps, block[str(steps)])
@@ -89,10 +107,13 @@ def decisions(cfg, packets):
 
 def collect(cfg, folder, model, steps, dotnet, dll):
     probe = cfg["probe"]
-    checkpoint = folder / f"weights/{model}.gz"
+    variant = steps
+    steps, starts, _ = observation_budget(cfg, variant)
+    source = folder.parent / f"round-{cfg['sourceRound']:03}" if "sourceRound" in cfg else folder
+    checkpoint = source / f"weights/{model}.gz"
     check(digest(checkpoint) == cfg["weights"][model + ".gz"], "Изменились веса до отбора")
     maps = ",".join(f"{f}:{m}" for f, m in probe_maps(probe, steps))
-    dst = folder / f"screen/{model}-{steps}.json"
+    dst = folder / f"screen/{model}-{variant}.json"
     receipt = dst.with_suffix(".sha256")
     if not receipt.exists():
         dst.parent.mkdir(exist_ok=True)
@@ -100,16 +121,16 @@ def collect(cfg, folder, model, steps, dotnet, dll):
             out = Path(tmp) / "output.json"
             command = [dotnet, str(dll), "eval", "--maps", maps, "--checkpoint", str(checkpoint),
                        "--policy", "normalized", "--temperature", "1.8", "--policy-seed", str(probe["policySeed"]),
-                       "--starts", ",".join(map(str, probe["starts"])), "--steps", str(steps),
+                       "--starts", ",".join(map(str, starts)), "--steps", str(steps),
                        "--target-count", str(evaluation_targets(cfg)), "--out", str(out)]
             start = time.perf_counter_ns()
             subprocess.run(command, check=True, stdout=subprocess.DEVNULL, timeout=300)
             ms = (time.perf_counter_ns() - start) / 1e6
             packet = dict(model=model, steps=steps, wallMs=ms, cases=read_json(out))
-            validate_packet(cfg, model, steps, packet)
+            validate_packet(cfg, model, variant, packet)
             if dst.exists():
                 old = read_json(dst)
-                validate_packet(cfg, model, steps, old)
+                validate_packet(cfg, model, variant, old)
                 check(packet["cases"] == old["cases"], "Повтор не подтвердил незавершённый пакет")
             else:
                 save(dst, packet)
@@ -134,8 +155,9 @@ def validate_screen(cfg, folder, local):
         check(digest(archive) == cfg["probeDatabase"], "Изменена БД коротких заездов")
         with closing(sqlite3.connect(archive.resolve(strict=True).as_uri() + "?mode=ro", uri=True)) as db:
             check(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "Ошибка архива отбора")
-            restored = {(model, steps): json.loads(body) for model, steps, body in db.execute(
-                "SELECT model,steps,payload FROM packets")}
+            column = "starts" if "probeWidths" in cfg else "steps"
+            restored = {(model, variant): json.loads(body) for model, variant, body in db.execute(
+                f"SELECT model,{column},payload FROM packets")}
         check(len(restored) == len(packets) * 2, "Неполная база заездов отбора")
         for model, block in packets.items():
             for length, packet in block.items():
@@ -162,7 +184,8 @@ def run_screen(cfg, folder, dotnet, dll):
     for j, s in enumerate(cfg["trainingSeeds"]):
         for i, g in enumerate(cfg["orders"][j]):
             model = f"{g}-seed{s}"
-            lengths = (500, 2000) if (i + j) % 2 == 0 else (2000, 500)
+            choices = tuple(cfg.get("probeWidths", (500, 2000)))
+            lengths = choices if (i + j) % 2 == 0 else choices[::-1]
             packets[model] = {str(h): collect(cfg, folder, model, h, dotnet, dll) for h in lengths}
     result = decisions(cfg, packets)
     evidence = store / "selection.json"
@@ -170,7 +193,9 @@ def run_screen(cfg, folder, dotnet, dll):
     archive = store / "probes.sqlite3"
     if not archive.exists():
         with publish_new(archive) as tmp, closing(sqlite3.connect(tmp)) as db, db:
-            db.execute("CREATE TABLE packets(model TEXT,steps INTEGER,payload TEXT NOT NULL, PRIMARY KEY(model, steps))")
+            column = "starts" if "probeWidths" in cfg else "steps"
+            db.execute(f"CREATE TABLE packets(model TEXT,{column} INTEGER,payload TEXT NOT NULL, "
+                       f"PRIMARY KEY(model, {column}))")
             db.executemany("INSERT INTO packets VALUES (?,?,?)", [
                 (model, int(h), json.dumps(packet, ensure_ascii=False, allow_nan=False))
                 for model, block in packets.items() for h, packet in block.items()])
@@ -190,7 +215,7 @@ def check_receipt(cfg):
     check(read_json(path) == receipt(cfg), "Другой набор сетей, карт или результатов отбора")
 
 
-def selection_outcomes(arms, primary, cfg):
+def selection_outcomes(arms, primary, cfg, mode="normalized:1.8"):
     """Один заранее выбранный запуск на группу против равновероятного выбора из шести."""
     selected = cfg["probeDecisions"]["chosen"]
     results = {}
@@ -202,7 +227,7 @@ def selection_outcomes(arms, primary, cfg):
             x = primary[group]
             full = x["goals"] / x["count"]
             chosen = x["means"][seeds.index(seed)]
-            cases = [r for r in arms[group + "/normalized:1.8"] if r["family"] and r["trainSeed"] == seed]
+            cases = [r for r in arms[group + "/" + mode] if r["family"] and r["trainSeed"] == seed]
             check(x["count"] == 144 and len(cases) == 24, "Неполный набор сложных карт")
             late = sum(r["tailCaptures"] >= 2 for r in cases)
             active = sum(sum(v > 0 for v in r["bins"]) for r in cases)

@@ -32,6 +32,8 @@ NAMES = {
     34: "Один или два слоя при одной цели",
     35: "Перенос случайных действий при трёх целях",
     36: "Перенос случайных действий при одной цели",
+    37: "Два старта для отбора при трёх целях",
+    38: "Два старта для отбора при одной цели",
 }
 
 
@@ -79,6 +81,10 @@ def study(n):
         packets = read_json(folder / "Короткий отбор.json")["packets"]
         probes = [r for pair in packets.values() for p in pair.values() for r in p["cases"]]
         screen = dict(screenRuns=len(probes), screenSteps=sum(r["horizon"] for r in probes))
+    if "routingReceipt" in reg:
+        screen.update(repeatedNetworks=2, repeatedSteps=2 * reg["steps"])
+    if "probeWidths" in reg:
+        screen.update(screenCriterion=result["screenCriterion"], recoveryCriterion=result["recoveryCriterion"])
     if "recovery" in result:
         r = result["recovery"]["A"]
         screen.update(recoveryDifference=r["meanDifference"], recoveryInterval95=r["interval95"],
@@ -130,6 +136,9 @@ def markdown(studies):
                      f"{'Все' if s['primaryDomain']=='all' else 'Сложные'} | {fmt(s['difference'])} | "
                      f"{fmt(lo)} … {fmt(hi)} | {s['improvedSeeds']}/6 | {time} | "
                      f"{'Выполнен' if s['criterionMet'] else 'Не выполнен'} |")
+    if any("screenCriterion" in s for s in studies):
+        lines += ["", "Для 037 и 038 в строке показано сравнение выбора действий на всех шести сетях A. "
+                  "Решение дополнительно требует успешного отбора по двум стартам среди четырёх профилей."]
     lines += ["", "Критерий включает все условия, записанные до запуска. Время — медиана шести парных отношений. "
               "В 013 для решения использовано отношение медиан по исходному протоколу. "
               "Интервалы описывают разброс от инициализаций при фиксированных картах и стартах.", "",

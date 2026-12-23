@@ -194,7 +194,7 @@ def _thresholds(effect, differences, a, b, beats):
 
 
 def _group(index, cfg, group):
-    control, adaptive, hot = [index[group + "/" + mode] for mode in (CONTROL, ADAPTIVE, HOT)]
+    control, adaptive = [index[group + "/" + mode] for mode in (CONTROL, ADAPTIVE)]
     seeds = cfg["trainingSeeds"]
     hard = [m for f, m in cfg["maps"] if f != 0]
     pairs = {}
@@ -215,23 +215,29 @@ def _group(index, cfg, group):
                     goals=sum(arm[k]["captures"] for k in pairs),
                     late=sum(arm[k]["tailCaptures"] >= 2 for k in pairs), count=len(pairs))
 
-    a, b, c = map(counts, (control, adaptive, hot))
+    a, b = map(counts, (control, adaptive))
     uniform = index["uniform"]
     beats = all(sum(r["captures"] for r in adaptive.values() if r["family"] == f) >
                 len(seeds) * sum(r["captures"] for r in uniform.values() if r["family"] == f)
                 for f in (0, 1, 2))
     thresholds = _thresholds(effect, differences, a, b, beats)
-    return dict(**effect, blocks=blocks, totals=totals, pairedDifferences=diffs, interval95=interval,
-                excludingMap=omitted, control=a, adaptive=b, hot=c, thresholds=thresholds,
-                criterionMet=all(thresholds.values()),
-                betterThanHot=b["goals"] > c["goals"] and b["late"] >= c["late"])
+    result = dict(**effect, blocks=blocks, totals=totals, pairedDifferences=diffs, interval95=interval,
+                  excludingMap=omitted, control=a, adaptive=b, thresholds=thresholds,
+                  criterionMet=all(thresholds.values()))
+    if HOT in cfg["modes"]:
+        c = counts(index[group + "/" + HOT])
+        result.update(hot=c, betterThanHot=b["goals"] > c["goals"] and b["late"] >= c["late"])
+    return result
 
 
 def recovery_outcomes(arms, cfg):
     """Итог A задаёт решение. Дополнительная группа B и фиксированная T = 6 его не меняют."""
     seeds, maps, starts = cfg["trainingSeeds"], cfg["maps"], cfg["starts"]
-    check(cfg["groups"] == ["A", "B"] and cfg["pair"] == ["A/" + CONTROL, "A/" + ADAPTIVE]
-          and sorted(cfg["modes"]) == sorted((CONTROL, ADAPTIVE, HOT, "uniform"))
+    repeat = cfg.get("round") in (37, 38, 39, 40)
+    policies = (CONTROL, ADAPTIVE) if repeat else (CONTROL, ADAPTIVE, HOT)
+    check(cfg["groups"] == (list("ABCD") if repeat else ["A", "B"])
+          and cfg["pair"] == ["A/" + CONTROL, "A/" + ADAPTIVE]
+          and sorted(cfg["modes"]) == sorted((*policies, "uniform"))
           and cfg["horizon"] == HORIZON and cfg["recoveryPause"] == cfg["adaptive"]["patience"] == PAUSE
           and cfg["adaptive"]["hotTemperature"] == 6, "Чужая схема сравнения восстановления")
     check(len(set(seeds)) == len(seeds) == 6 and len(set(starts)) == len(starts) == 3
@@ -240,7 +246,7 @@ def recovery_outcomes(arms, cfg):
           and sorted(f for f, m in maps) == [0] * 4 + [1] * 4 + [2] * 4
           and len({m for f, m in maps}) == 12, "Нужны шесть блоков и по четыре карты каждого семейства")
     families = {m: f for f, m in maps}
-    expected = {g + "/" + mode for g, mode in product(cfg["groups"], (CONTROL, ADAPTIVE, HOT))}
+    expected = {g + "/" + mode for g, mode in product(cfg["groups"], policies)}
     check(set(arms) == expected | {"uniform"}, "Неполный набор политик")
     index = {}
     for name, rows in arms.items():

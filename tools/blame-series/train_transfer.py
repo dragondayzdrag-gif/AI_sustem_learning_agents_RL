@@ -191,6 +191,23 @@ def design(number):
         del cfg["probe"]
         cfg.update(design_fields())
         return cfg
+    if number in (37, 38):
+        source = number - 6
+        cfg = design(source)
+        cfg.update(sourceRound=source, probeWidths=[2, 3],
+                   probe=dict(maps=[[1 + i // 4, 37122500 + d] for i, d in
+                                    enumerate((25, 26, 28, 29, 49, 52, 55, 56))],
+                              starts=[937201, 937223, 937247], policySeed=320037),
+                   starts=[837201, 837223, 837247], policySeed=220037,
+                   maps=[[i // 4, 37122000 + d] for i, d in
+                         enumerate((1, 2, 3, 5, 26, 28, 29, 31, 51, 54, 55, 56))],
+                   evaluationTargets=cfg["defaults"]["TargetCount"], recoveryPause=1000,
+                   adaptive=dict(hotTemperature=6, patience=1000),
+                   modes=["normalized:1.8", "adaptive:1.8", "uniform"],
+                   pair=["A/normalized:1.8", "A/adaptive:1.8"],
+                   forecastArms=[g + "/" + mode for g in cfg["groups"]
+                                 for mode in ("normalized:1.8", "adaptive:1.8")])
+        return cfg
     raise ValueError("Нет заранее зафиксированного дизайна")
 
 
@@ -292,9 +309,13 @@ def train(number, dotnet, dll):
         weights = {model + ".gz": origin["weights"][model + ".gz"] for model in models}
         check(digest(prior / "training.sqlite3") == origin["trainingDatabase"] and all(
               digest(prior / "weights" / name) == sha for name, sha in weights.items()), "Повреждён исходный архив")
-        save(folder / "registration/registration.json", dict(cfg, weights=weights,
+        final = dict(cfg, weights=weights,
              designSha256=digest(folder / "registration/design.json"), trainingDatabase=origin["trainingDatabase"],
-             trainMs={k: origin["trainMs"][k] for k in models}))
+             trainMs={k: origin["trainMs"][k] for k in models})
+        if "probe" in cfg:
+            from short_probe import run_screen
+            final = run_screen(final, folder, dotnet, dll)
+        save(folder / "registration/registration.json", final)
         print("Зарегистрированы замороженные сети", len(weights), "повторное обучение не проводилось")
         return
     weights, stats = {}, {}
