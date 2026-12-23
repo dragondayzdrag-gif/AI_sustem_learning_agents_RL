@@ -1,0 +1,102 @@
+{
+  "round": 38,
+  "designSha256": "0c33870a1a8d2beaf6d465b4ac0df96ed48b65167d970aad53c7c9bce09fecc9",
+  "probeGeometry": "91d6f925740eadf6904d37a6395561bed0745f240a343ba6b1704d33d2201355",
+  "probeReport": "680af1bae5fc13814ef24c9c9c4bcd9d7f983257776dd6ee81cd94f40fe46078",
+  "probeDecisions": {
+    "scores": {
+      "2": {
+        "A-seed1141": 77,
+        "A-seed1142": 64,
+        "A-seed1143": 54,
+        "A-seed1144": 76,
+        "A-seed1145": 59,
+        "A-seed1146": 67,
+        "B-seed1141": 66,
+        "B-seed1142": 71,
+        "B-seed1143": 81,
+        "B-seed1144": 46,
+        "B-seed1145": 54,
+        "B-seed1146": 48,
+        "C-seed1141": 73,
+        "C-seed1142": 54,
+        "C-seed1143": 68,
+        "C-seed1144": 44,
+        "C-seed1145": 47,
+        "C-seed1146": 72,
+        "D-seed1141": 77,
+        "D-seed1142": 59,
+        "D-seed1143": 52,
+        "D-seed1144": 63,
+        "D-seed1145": 61,
+        "D-seed1146": 52
+      },
+      "3": {
+        "A-seed1141": 120,
+        "A-seed1142": 109,
+        "A-seed1143": 84,
+        "A-seed1144": 120,
+        "A-seed1145": 99,
+        "A-seed1146": 101,
+        "B-seed1141": 101,
+        "B-seed1142": 113,
+        "B-seed1143": 121,
+        "B-seed1144": 78,
+        "B-seed1145": 89,
+        "B-seed1146": 77,
+        "C-seed1141": 107,
+        "C-seed1142": 77,
+        "C-seed1143": 101,
+        "C-seed1144": 80,
+        "C-seed1145": 78,
+        "C-seed1146": 104,
+        "D-seed1141": 119,
+        "D-seed1142": 95,
+        "D-seed1143": 82,
+        "D-seed1144": 87,
+        "D-seed1145": 86,
+        "D-seed1146": 87
+      }
+    },
+    "chosen": {
+      "2": {
+        "A": 1141,
+        "B": 1143,
+        "C": 1141,
+        "D": 1141
+      },
+      "3": {
+        "A": 1141,
+        "B": 1143,
+        "C": 1141,
+        "D": 1141
+      }
+    }
+  },
+  "weights": {
+    "A-seed1141.gz": "4ce67cacc3f5c0783b923936acd490945b252143ba16a605ef6c43e2905435e8",
+    "A-seed1142.gz": "4e36639fcd3dd2b0ee93daa8d9992c026b15cdf1f0fc4fc2179b761993f60e29",
+    "A-seed1143.gz": "2edda75cade4ca0ac1ef9720d8c6b217944d37eb394af1112ce90cda8db91a25",
+    "A-seed1144.gz": "fbba9cd208bd01687c2eeca8ad7f7fde427a0bee4f6f072cbb1f74ac4e4a70a3",
+    "A-seed1145.gz": "0580d22bb51aad5ce21b6531a1c46f7a8a82bd6d9b1d9439229b6d70c0387006",
+    "A-seed1146.gz": "d9e12170f4fd0ddaea613ff8d7fecb1dff5c53c8d3fdd9c8597efeccda5c5837",
+    "B-seed1141.gz": "243552025afe946f7128e8d28135e049f529ac042fd9a1cd779beb5bb4be8a1d",
+    "B-seed1142.gz": "81a267ae9f8302c064c9324689a31bca5d543df61539be94e2c93e928f6ff96d",
+    "B-seed1143.gz": "347be17cbdf1c2e91a1fa81c8c3e405e901103ee0785b70658167414b31b6d95",
+    "B-seed1144.gz": "11decbc9296fb761be4e2d7fa2cda5938a8de27c5e7b827ea9e5f79e6d64cea8",
+    "B-seed1145.gz": "725f08ff83ef8f514f65cdf12931e81bdfc8d5ba91bd416ff53e9b1f9b43a36c",
+    "B-seed1146.gz": "55fd82eb4706cb1b0e648415f658d6cc348bd3e01605fb23daad92b6345efd93",
+    "C-seed1141.gz": "0743531c8a57fbd4348db0dff0e8ece36c932d7edd575a785f9ac5e93e4ce072",
+    "C-seed1142.gz": "33b7105b52d3cc933df30211112b3309bedb549f464b5ad02bb4725baf926096",
+    "C-seed1143.gz": "513cc8655e5063022296f9c0800500aabf849df3b02675b31de80795a6501056",
+    "C-seed1144.gz": "a3e0e37ad643b44e59c163fd728f668d18493f05d64df6b6be576ada6f2caf77",
+    "C-seed1145.gz": "6452028c9548250c14d83787537461849ae31fb3f505d6d8e90e09382002f973",
+    "C-seed1146.gz": "0c7d288e0724fc3f55a92fe0be3a68064f320683dc3dfc9a13b04e64c87bfd1c",
+    "D-seed1141.gz": "c8bd45347feb809b0a1a987e959a817fe503004cf7236488954f6ea746c5a35b",
+    "D-seed1142.gz": "89b95831e53ba04bcde3912d62bdf999d7d902e2e026bd6a77bdb948ce9bb4f3",
+    "D-seed1143.gz": "7580c9c6c50dd500d03d6e142ba6edb659e6c33c39622b513391c39433e7c554",
+    "D-seed1144.gz": "73af78af14e44c61c079d365f347853aa8a3b869e44be79872087a3049eb3cf3",
+    "D-seed1145.gz": "69bc0ae8c8ab2b9575d624dc69904e78057fd406210bf14330cd1c8d8601ad13",
+    "D-seed1146.gz": "c3acfbaa2d0148ffa935d3b38de5e808fc0221bb29fd1761bb413540cc6d4d52"
+  }
+}
