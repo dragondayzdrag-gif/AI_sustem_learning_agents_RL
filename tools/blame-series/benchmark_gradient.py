@@ -12,6 +12,14 @@ from transfer_round import SERIES, DOCS, check, digest, read_json
 
 
 REFERENCE = "964b3721f437bac683c1687f09e0f955982fee92ce95b17069414352febe8d61"
+SIMD_ONLY = "3189a47633d586a1ef2adaa0ef40617f00df3408826928ed17225590d2506cb5"
+OPTIMIZED = "de50dfa46235913d73ad7a971000abfb9c8b61342b4acd232e1dab8f14323f7c"
+
+
+def identify(signature):
+    check(signature["reference"] in (REFERENCE, SIMD_ONLY) and signature["candidate"] == OPTIMIZED,
+          "Сравниваем только проверенные сборки")
+    return "onlySimd" if signature["reference"] == SIMD_ONLY else "original"
 
 
 def cases():
@@ -47,8 +55,7 @@ def aggregate(rows):
 
 
 def verify(data):
-    check(data["binaries"]["reference"] == REFERENCE and data["binaries"]["candidate"] != REFERENCE,
-          "Нужны разные версии обратного прохода")
+    identify(data["binaries"])
     check(data["results"] == aggregate(data["runs"]), "Пересчёт времени не совпал")
     for record in data["runs"]:
         cfg = read_json(DOCS / f"review-{record['round']:03}/registration.json")
@@ -62,7 +69,7 @@ def verify(data):
 def compare(dotnet, reference, candidate, scratch):
     binaries = dict(reference=reference, candidate=candidate)
     signature = {k: digest(v) for k, v in binaries.items()}
-    check(signature["reference"] == REFERENCE and signature["candidate"] != REFERENCE, "Версии не совпали")
+    identify(signature)
     runs = []
     for n, model, first in cases():
         folder = SERIES / f"round-{n:03}"
@@ -105,8 +112,9 @@ if __name__ == "__main__":
     cli.add_argument("--dotnet", default="dotnet")
     args = cli.parse_args()
     if args.verify:
-        verify(read_json(args.verify))
-        print("Сверены контрольные суммы и время в 16 парах")
+        record = read_json(args.verify)
+        verify(record)
+        print("Сверены контрольные суммы и время в 16 парах", identify(record["binaries"]))
     elif args.reference and args.candidate and args.scratch:
         print(json.dumps(compare(args.dotnet, args.reference.resolve(strict=True), args.candidate.resolve(strict=True),
                                  args.scratch.resolve(strict=True)), indent=2, allow_nan=False, ensure_ascii=False))
